@@ -1,7 +1,8 @@
 import network
 
-ssid = "LAPTOP-R22"
-password = "135791113"
+# Connect to Wi-Fi (Replace with your hotspot credentials)
+ssid = "hotspot_username"
+password = "hotspot_password"
 
 wlan = network.WLAN(network.STA_IF)
 wlan.active(True)
