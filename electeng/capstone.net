@@ -1,0 +1,31 @@
+* C:\Users\Damian\Documents\GitHub\capstone-project-2025-team_27\electeng\capstone.asc
+V1 N002 0 12
+Ra N002 Vs1 33k
+Rb Vs1 0 12k
+RL N002 Is1 4
+Rsense Is1 0 0.05
+XU1 Vs1 N001 5V 0 Vs2 level2 Avol=1Meg GBW=10Meg Slew=10Meg Ilimit=25m Rail=0 Vos=0 En=0 Enk=0 In=0 Ink=0 Rin=500Meg
+C1 0 N003 22p
+R2 N003 Vs2 560
+R1 Vs2 N001 10k
+C2 Vs2 N001 10n
+XU2 N006 N004 5V 0 Is2 level2 Avol=1Meg GBW=10Meg Slew=10Meg Ilimit=25m Rail=0 Vos=0 En=0 Enk=0 In=0 Ink=0 Rin=500Meg
+C3 0 N005 22p
+R3 N005 Is2 560
+R4 Is2 N004 22k
+XU3 0 5V 12V LT1085-5
+C5 12V 0 220p
+C6 5V 0 100p
+Vsupply 12V 0 12
+D1 N007 0 D
+R5 5V N007 100
+R6 N006 Is1 1k
+R8 0 N004 1k
+R7 N006 0 22k
+.model D D
+.lib C:\Users\Damian\Documents\LTspiceXVII\lib\cmp\standard.dio
+.tran 2
+.lib LT1083.lib
+.lib UniversalOpAmp2.lib
+.backanno
+.end
