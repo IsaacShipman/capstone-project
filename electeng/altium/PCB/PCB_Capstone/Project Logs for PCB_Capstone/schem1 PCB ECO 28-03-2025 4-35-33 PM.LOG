@@ -1,0 +1,3 @@
+Removed Pin From Net: NetName=GND Pin=RPI_PICO-28
+Added Pin To Net: NetName=GND Pin=RPI_PICO-38
+Added Member To Class: ClassName=schem Member=Component J2 1581-5

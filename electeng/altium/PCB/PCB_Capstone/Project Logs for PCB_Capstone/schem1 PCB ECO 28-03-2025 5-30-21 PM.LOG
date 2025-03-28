@@ -1,0 +1,7 @@
+Added Component: Designator=RPI_PICO(RPI PICO 2020)
+Added Pin To Net: NetName=Vs2 Pin=RPI_PICO-31
+Added Pin To Net: NetName=Is2 Pin=RPI_PICO-32
+Added Pin To Net: NetName=GND Pin=RPI_PICO-38
+Added Pin To Net: NetName=Vreg Pin=RPI_PICO-40
+Added Member To Class: ClassName=schem Member=Component D1 LTST-C190GKT
+Added Member To Class: ClassName=schem Member=Component RPI_PICO

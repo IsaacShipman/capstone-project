@@ -1,0 +1,5 @@
+Removed Pin From Net: NetName=Vs2 Pin=RPI_PICO-31
+Removed Pin From Net: NetName=Is2 Pin=RPI_PICO-32
+Added Pin To Net: NetName=Is2 Pin=RPI_PICO-31
+Added Pin To Net: NetName=Vs2 Pin=RPI_PICO-32
+Added Member To Class: ClassName=schem Member=Component RPI_PICO
