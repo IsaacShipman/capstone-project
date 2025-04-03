@@ -1,7 +1,7 @@
 Protel Design System Design Rule Check
-PCB File : C:\Users\dlee886\OneDrive - The University of Auckland\Documents\GitHub\capstone-project-2025-team_27\electeng\altium\PCB\PCBv3\schem.PcbDoc
-Date     : 2/04/2025
-Time     : 3:44:42 PM
+PCB File : C:\Users\dlee886\Documents\GitHub\capstone-project-2025-team_27\electeng\altium\PCB\PCBv3\schem.PcbDoc
+Date     : 3/04/2025
+Time     : 12:42:28 PM
 
 Processing Rule : Clearance Constraint (Gap=10mil) (All),(All)
 Rule Violations :0
@@ -88,7 +88,7 @@ Processing Rule : Silk To Solder Mask (Clearance=10mil) (IsPad),(All)
    Violation between Silk To Solder Mask Clearance Constraint: (Collision < 10mil) Between Pad R7-2(3355mil,4149.488mil) on Top Layer And Text "R7" (3324.99mil,4130.016mil) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mil]
    Violation between Silk To Solder Mask Clearance Constraint: (Collision < 10mil) Between Pad R8-1(3235mil,4149.488mil) on Top Layer And Text "R7" (3324.99mil,4130.016mil) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mil]
    Violation between Silk To Solder Mask Clearance Constraint: (3.435mil < 10mil) Between Pad R8-1(3235mil,4149.488mil) on Top Layer And Text "R8" (3199.99mil,4125.016mil) on Top Overlay [Top Overlay] to [Top Solder] clearance [3.435mil]
-   Violation between Silk To Solder Mask Clearance Constraint: (9.502mil < 10mil) Between Pad R8-2(3235mil,4210.512mil) on Top Layer And Text "R10" (3199.99mil,4240.024mil) on Top Overlay [Top Overlay] to [Top Solder] clearance [9.502mil]
+   Violation between Silk To Solder Mask Clearance Constraint: (9.501mil < 10mil) Between Pad R8-2(3235mil,4210.512mil) on Top Layer And Text "R10" (3199.99mil,4240.024mil) on Top Overlay [Top Overlay] to [Top Solder] clearance [9.502mil]
    Violation between Silk To Solder Mask Clearance Constraint: (Collision < 10mil) Between Pad R8-2(3235mil,4210.512mil) on Top Layer And Text "R7" (3324.99mil,4130.016mil) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mil]
    Violation between Silk To Solder Mask Clearance Constraint: (3.435mil < 10mil) Between Pad R8-2(3235mil,4210.512mil) on Top Layer And Text "R8" (3199.99mil,4125.016mil) on Top Overlay [Top Overlay] to [Top Solder] clearance [3.435mil]
    Violation between Silk To Solder Mask Clearance Constraint: (Collision < 10mil) Between Pad R9-1(3355mil,4284.488mil) on Top Layer And Text "R9" (3324.99mil,4260.016mil) on Top Overlay [Top Overlay] to [Top Solder] clearance [0mil]
