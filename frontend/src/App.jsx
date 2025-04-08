@@ -1,12 +1,12 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import OriginalLogin from './components/OriginalLogin';
-import MainPage from './components/MainPage';
-import Dashboard from './components/Dashboard';
-import TeamList from './components/TeamList';
-import TeamDetail from './components/TeamDetail';
-import EnergyMonitor from './components/EnergyMonitor';
-import Result from './components/Result';
+import OriginalLogin from './pages/OriginalLogin';
+import MainPage from './pages/MainPage';
+import Dashboard from './pages/Dashboard';
+import TeamList from './pages/TeamList';
+import TeamDetail from './pages/TeamDetail';
+import EnergyMonitor from './pages/EnergyMonitor';
+import Result from './pages/Result';
 
 function App() {
   return (
