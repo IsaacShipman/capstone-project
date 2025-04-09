@@ -8,10 +8,12 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = () => {
     return (
-        <>
-            <Sidebar />
-            <Outlet />
-        </>
+        <div className="flex flex-col h-screen">
+            <div className='flex flex-1'>
+                <Sidebar />
+                <Outlet />
+            </div>
+        </div>
     );
 }
 
