@@ -6,6 +6,8 @@ import TeamDetail from './pages/TeamDetail';
 import EnergyMonitor from './pages/EnergyMonitor';
 import Result from './pages/Result';
 import Layout from './Layout';
+import EventsList from './pages/EventsList';
+import EventDetails from './pages/EventDetails';
 
 function App() {
   return (
@@ -14,8 +16,12 @@ function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<MainPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/teams" element={<TeamList />} />
-          <Route path="/teams/:teamId" element={<TeamDetail />} />
+          <Route path="/events" element={<EventsList />} />
+          <Route path="/events/:eventId" element={<EventDetails />} />
+          <Route path="/events/:eventId/results" element={<Result />} />
+          <Route path="/events/:eventId/teams" element={<TeamList />} />
+          <Route path="/events/:eventId/teams/:teamId" element={<TeamDetail />} />
+
           <Route path="/monitor" element={<EnergyMonitor />} />
           <Route path="/result" element={<Result />} />
         </Route>

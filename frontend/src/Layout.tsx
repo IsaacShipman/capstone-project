@@ -11,7 +11,9 @@ const Layout: React.FC<LayoutProps> = () => {
         <div className="flex flex-col h-screen">
             <div className='flex flex-1'>
                 <Sidebar />
-                <Outlet />
+                <div className='p-4'>
+                    <Outlet />
+                </div>
             </div>
         </div>
     );

@@ -1,11 +1,13 @@
 import { useParams } from 'react-router-dom';
 
 export default function TeamDetail() {
-    const id = Number(useParams().teamId);
+    const { eventId, teamId } = useParams<{ eventId: string; teamId: string }>();
     return (
         <div>
-            <h1>Team detail Page</h1>
-            <p>This is the team detail page of team {id}.</p>
+            <header>
+                <h1 className="text-3xl font-black">Team {teamId} for Event {eventId}</h1>
+            </header>
+            <p>This is the team detail page of team {teamId} for event {eventId}.</p>
         </div>
     );
 }

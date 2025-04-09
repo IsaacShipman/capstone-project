@@ -1,8 +1,16 @@
 export default function Dashboard() {
     return (
         <div>
-            <h1>Dashboard Page</h1>
-            <p>This is the dashboard page of the application.</p>
+            <header>
+                <h1 className="text-3xl font-black">Dashboard</h1>
+                {/* Search component */}
+            </header>
+
+            {/* Array of statistics component */}
+
+            {/* Create new Event button component */}
+
+            {/* List of Upcoming Events component */}
         </div>
     );
 }
