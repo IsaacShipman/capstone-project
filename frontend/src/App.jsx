@@ -291,3 +291,24 @@ function App() {
 }
 
 export default App;
+
+{
+  "Version": "2008-10-17",
+  "Id": "PolicyForCloudFrontPrivateContent",
+  "Statement": [
+      {
+          "Sid": "AllowCloudFrontServicePrincipal",
+          "Effect": "Allow",
+          "Principal": {
+              "Service": "cloudfront.amazonaws.com"
+          },
+          "Action": "s3:GetObject",
+          "Resource": "arn:aws:s3:::aeronet-portal-synergy-prod/*",
+          "Condition": {
+              "StringEquals": {
+                "AWS:SourceArn": "arn:aws:cloudfront::813879668314:distribution/E1X8COG7FBDZJZ"
+              }
+          }
+      }
+  ]
+}
