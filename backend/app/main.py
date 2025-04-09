@@ -9,9 +9,7 @@ from app.models import event, race, team, team_data
 from app.database import engine
 
 
-# CORS Middleware to allow requests from the React app
-
-# Create database tables
+# Create database tables from models 
 event.Base.metadata.create_all(bind=engine)
 race.Base.metadata.create_all(bind=engine)
 team.Base.metadata.create_all(bind=engine)
@@ -28,8 +26,7 @@ app.add_middleware(
 )
 
 
-
-# Include routers from separate modules
+# Set the routes for the API, these are the endpoints that will be available ie /events/{id}
 app.include_router(events.router, prefix="/events", tags=["events"])
 app.include_router(races.router, prefix="/races", tags=["races"])
 app.include_router(teams.router, prefix="/teams", tags=["teams"])
