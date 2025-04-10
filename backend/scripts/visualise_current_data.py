@@ -178,6 +178,29 @@ def display_team_participation():
     except Exception as e:
         print(f"Could not retrieve team participation data: {str(e)}")
 
+def display_team_data():
+    """Display team data"""
+    print("\n\n")
+    print(f"{'=' * 80}")
+    print("TEAM DATA".center(80))
+    print(f"{'=' * 80}")
+    
+    try:
+        team_data = db.execute(text("""
+            SELECT td.team_id, td.race_id, td.time, td.voltage, td.current, td.power
+            FROM team_data td
+            JOIN teams t ON td.team_id = t.id
+            ORDER BY td.time DESC
+        """)).fetchall()
+        
+        if team_data:
+            team_data_df = pd.DataFrame(team_data, columns=['Team ID', 'race ID', 'Time', 'Voltage', 'Current', 'Power'])
+            print(tabulate(team_data_df, headers="keys", tablefmt="pretty", showindex=False))
+        else:
+            print("No team data available.")
+    except Exception as e:
+        print(f"Could not retrieve team data: {str(e)}")
+
 
 def main():
     print("\n\n" + "=" * 80)
@@ -196,6 +219,9 @@ def main():
         display_table_data("teams") if "teams" in table_names else print("Teams table not found")
         display_table_data("events") if "events" in table_names else print("Events table not found")
         display_table_data("races") if "races" in table_names else print("Races table not found")
+
+        # Display team data
+        display_team_data() if "team_data" in table_names else print("Team Data table not found")
         
         # Display junction tables
         print("\nRELATIONSHIP TABLES:")

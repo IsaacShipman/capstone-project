@@ -9,6 +9,8 @@ class TeamBase(BaseModel):
     name: str
     vehicle_type: VehicleType
     vehicle_class: VehicleClass
+    position: Optional[int] = None  # Added position
+    lap_time: Optional[float] = None  # Added lap_time
 
 class TeamCreate(TeamBase):
     pass
