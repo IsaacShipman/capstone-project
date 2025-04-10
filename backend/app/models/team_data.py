@@ -10,10 +10,10 @@ class TeamData(Base):
     id = Column(Integer, primary_key=True, index=True)
     race_id = Column(Integer, ForeignKey("races.id"), nullable=False)
     team_id = Column(Integer, ForeignKey("teams.id"), nullable=False)
-    power = Column(Float, nullable=True)
-    current = Column(Float, nullable=True)
-    lap_time = Column(Float, nullable=True)
-    position = Column(Integer, nullable=True)
+    time = Column(DateTime, nullable=False)
+    voltage = Column(Float, nullable=False)
+    current = Column(Float, nullable=False)
+    power = Column(Float, nullable=False)
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -21,9 +21,3 @@ class TeamData(Base):
     # Relationships
     race = relationship("Race", back_populates="team_data")
     team = relationship("Team", back_populates="team_data")
-    
-    # Define composite primary key
-    __table_args__ = (
-        # This ensures race_id and team_id are unique together
-        {'sqlite_autoincrement': True},
-    )

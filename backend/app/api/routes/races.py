@@ -10,6 +10,7 @@ from app.schemas.race import RaceCreate, RaceUpdate, Race as RaceSchema, RaceWit
 
 router = APIRouter()
 
+
 @router.post("/", response_model=RaceSchema, status_code=status.HTTP_201_CREATED)
 def create_race(race: RaceCreate, db: Session = Depends(get_db)):
     # Check if event exists

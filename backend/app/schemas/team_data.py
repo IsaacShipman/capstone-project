@@ -7,19 +7,19 @@ from datetime import datetime
 class TeamDataBase(BaseModel):
     race_id: int
     team_id: int
-    power: Optional[float] = None
-    current: Optional[float] = None
-    lap_time: Optional[float] = None
-    position: Optional[int] = None
+    time: datetime
+    voltage: float
+    current: float
+    power: float
 
 class TeamDataCreate(TeamDataBase):
     pass
 
 class TeamDataUpdate(BaseModel):
-    power: Optional[float] = None
+    time: Optional[datetime] = None
+    voltage: Optional[float] = None
     current: Optional[float] = None
-    lap_time: Optional[float] = None
-    position: Optional[int] = None
+    power: Optional[float] = None
 
 class TeamData(TeamDataBase):
     id: int

@@ -1,5 +1,5 @@
 # app/models/team.py
-from sqlalchemy import Column, Integer, String, DateTime, Enum
+from sqlalchemy import Column, Integer, String, DateTime, Enum, Float
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 import enum
@@ -24,6 +24,8 @@ class Team(Base):
     name = Column(String, nullable=False)
     vehicle_type = Column(Enum(VehicleType), nullable=False)
     vehicle_class = Column(Enum(VehicleClass), nullable=False)
+    position = Column(Integer, nullable=True)  # Added position
+    lap_time = Column(Float, nullable=True)   # Added lap_time
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
