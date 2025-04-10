@@ -6,17 +6,19 @@ const theme = createTheme({
         primary: {
             main: '#1976d2',
         },
-        red: {
-            main: '#ff0000',
-        },
-        green: {
-            main: '#00ff00',
-        },
+        secondary: {
+            main: '#57c441',
+        }
     },
+
 })
 
+interface EventListItemProps {
+    event: any;
+}
 
-export default function EventListItem({event}) {
+
+export default function EventListItem({ event }: EventListItemProps) {
     if (!event) {
         return null; // Handle the case where team is undefined
     }
@@ -27,7 +29,7 @@ export default function EventListItem({event}) {
                 secondaryAction={
                     <>
                         <ListItemButton style={{ gap: '10px' }}>
-                            <Button variant="contained" color="green" >
+                            <Button variant="contained" color="secondary" >
                                 Start
                             </Button> {/* This makes the button stick to the right, according to the MUI settings */}
 
@@ -37,18 +39,18 @@ export default function EventListItem({event}) {
                         </ListItemButton>
                     </>
                 }
-                style={{border: '1px solid #eee', margin: '9px', borderRadius: '5px'}}
+                style={{ border: '1px solid #eee', margin: '9px', borderRadius: '5px' }}
             >
                 <ListItemButton>
-                
+
                     <ListItemAvatar>
                         <Avatar>
                         </Avatar>
                     </ListItemAvatar>
-                    
-                    <ListItemText primary={event.name} secondary={event.time +" | " + (event.teams).length + " Teams | " + event.length} />
+
+                    <ListItemText primary={event.name} secondary={event.time + " | " + (event.teams).length + " Teams | " + event.length} />
                 </ListItemButton>
-                
+
             </ListItem>
         </ThemeProvider>
     )
