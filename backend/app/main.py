@@ -1,0 +1,37 @@
+from fastapi import FastAPI, HTTPException, Body
+from fastapi.middleware.cors import CORSMiddleware
+
+# app/main.py
+from fastapi import FastAPI
+from app.api.routes import events, races, teams
+from app.api.routes import team_data as team_data_router
+from app.models import event, race, team, team_data
+from app.database import engine
+
+
+# Create database tables from models 
+event.Base.metadata.create_all(bind=engine)
+race.Base.metadata.create_all(bind=engine)
+team.Base.metadata.create_all(bind=engine)
+team_data.Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="Evolocity API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],  # React app running on this port
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["*"],
+)
+
+
+# Set the routes for the API, these are the endpoints that will be available ie /events/{id}
+app.include_router(events.router, prefix="/events", tags=["events"])
+app.include_router(races.router, prefix="/races", tags=["races"])
+app.include_router(teams.router, prefix="/teams", tags=["teams"])
+app.include_router(team_data_router.router, prefix="/team-data", tags=["team-data"])
+
+@app.get("/")
+def read_root():
+    return {"message": "Welcome to the Racing API"}
