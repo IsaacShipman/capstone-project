@@ -27,7 +27,7 @@ const NavGroup: React.FC<NavGroupProps> = ({ title, children, depth, route, isOp
                     onToggle();
                     handleClick();
                 }}
-                className={`text-sm text-left px-[10%] py-3 ${depth !== 0 ? "border-l-2" : ""} ${isOpen ? "text-gray-400" : "text-white"}`}
+                className={`text-sm text-left px-[10%] py-3 ${depth !== 0 ? "border-l-2 border-gray-500" : ""} ${isOpen ? "text-gray-400" : "text-white"}`}
                 style={{ marginLeft: `${depth * 0.5}rem` }}
             >
                 {title}
