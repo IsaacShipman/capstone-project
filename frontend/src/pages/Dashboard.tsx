@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import ListView from '../components/ListView';
+import { fetchEvents } from '../handlers/EventHandlers';
 
 const fake_events = [
     { id: 1, name: 'Event 1', time: '1:00 PM', teams: [1, 2, 6, 4], length: '5 laps' },
@@ -7,6 +9,21 @@ const fake_events = [
 ]
 
 export default function Dashboard() {
+    const [events, setEvents] = useState([]);
+    
+        useEffect(() => {
+            // Fetch teams from the database
+            const loadEvents = async () => {
+                try {
+                    const fetchedEvents = await fetchEvents();
+                    setEvents(fetchedEvents);
+                } catch (error) {
+                    console.error("Failed to fetch teams:", error);
+                }
+            };
+    
+            loadEvents();
+        }, []);
     return (
         <div>
             <header>
@@ -19,7 +36,7 @@ export default function Dashboard() {
             {/* Create new Event button component */}
 
             {/* List of Upcoming Events component */}
-            <ListView items={fake_events} items_type={"events"} />
+            <ListView items={events} items_type={"events"} />
         </div>
     );
 }
