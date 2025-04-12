@@ -38,18 +38,32 @@ export default function EventListItem({ event }: EventListItemProps) {
                             </Button> {/* This makes the button stick to the right, according to the MUI settings */}
                         </ListItemButton>
                     </>
-                }
-                style={{ border: '1px solid #eee', margin: '9px', borderRadius: '5px' }}
+                }   
+                style={{ border: '1px solid #eee', margin: '9px', borderRadius: '5px', display: 'flex', flexDirection: 'row', padding: '10px', backgroundColor: '#fff' }}
             >
-                <ListItemButton>
+                <div style={{display: 'flex', alignItems: 'left', width: '70%'}}>
+                    <ListItemButton href={`/events/${event.id}`}>
 
-                    <ListItemAvatar>
-                        <Avatar>
-                        </Avatar>
-                    </ListItemAvatar>
+                        <ListItemAvatar>
+                            <Avatar>
+                            </Avatar>
+                        </ListItemAvatar>
 
-                    <ListItemText primary={event.name} secondary={event.time + " | " + (event.teams).length + " Teams | " + event.length} />
-                </ListItemButton>
+                        <ListItemText primary={event.name} secondary={"Time"+ event.time + " | Event date: " + event.date + " | Event Location: " + event.location} />
+                    </ListItemButton>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'right', gap:'3px', width: '25%' }}>
+                    
+                    <Button variant="contained" color="secondary">
+                        Start
+                    </Button> 
+                
+                    <Button href={`/events/${event.id}`} variant="contained" color="primary" >
+                        Details
+                    </Button> 
+                   
+                </div>
+  
 
             </ListItem>
         </ThemeProvider>

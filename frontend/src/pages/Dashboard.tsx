@@ -1,8 +1,11 @@
+
 import Button from '@mui/material/Button';
 import DashboardSummary from '../components/dashboard/DashboardSummary';
 import ListView from '../components/ListView';
 import AddIcon from '@mui/icons-material/Add';
 import EventListItem from '../components/listitems/EventListItem';
+import { useEffect, useState } from 'react';
+import { fetchEvents } from '../handlers/EventHandlers';
 
 // Fake event list for visualisation
 const fake_events = [
@@ -17,6 +20,21 @@ const fake_events = [
 const ongoing_event = { id: 1, name: 'Event 1', time: '1:00 PM', teams: [1, 2, 6, 4], length: '5 laps' };
 
 export default function Dashboard() {
+    const [events, setEvents] = useState([]);
+    
+        useEffect(() => {
+            // Fetch teams from the database
+            const loadEvents = async () => {
+                try {
+                    const fetchedEvents = await fetchEvents();
+                    setEvents(fetchedEvents);
+                } catch (error) {
+                    console.error("Failed to fetch teams:", error);
+                }
+            };
+    
+            loadEvents();
+        }, []);
     return (
         <div className='flex flex-col gap-4 rounded-lg p-4'>
             <header className='mb-4'>
@@ -47,10 +65,15 @@ export default function Dashboard() {
             </Button>
 
             {/* List of Upcoming Events component */}
+<<<<<<< HEAD
             <h1 className='font-bold text-lg ml-2 mt-2'>Upcoming Events</h1>
             <div className='overflow-auto max-h-[58vh] rounded-lg'>
                 <ListView items={fake_events} items_type={"events"} />
             </div>
         </div >
+=======
+            <ListView items={events} items_type={"events"} />
+        </div>
+>>>>>>> 34512d970520c86a9ed1b4b4961ad2a934005c55
     );
 }

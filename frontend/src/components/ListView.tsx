@@ -15,12 +15,8 @@ const ListView = ({ items, items_type }: ListViewProps) => {
 
                 {/*Create a list of Events using EventListItem component*/}
                 <List>
-                    {/*  */}
                     {items.map((item) => (
-                        <div style={{ border: '1px solid #eee', padding: '6px', margin: '9px', borderRadius: '5px' }}>
-                            <EventListItem key={item.id} event={item} />
-                        </div>
-
+                        <EventListItem key={item.id} event={item} />
                     ))}
                 </List>
             </div >

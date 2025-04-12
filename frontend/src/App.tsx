@@ -22,6 +22,7 @@ function App() {
           <Route path="/events/:eventId/results" element={<Result />} />
           <Route path="/events/:eventId/teams" element={<TeamList />} />
           <Route path="/events/:eventId/teams/:teamId" element={<TeamDetail />} />
+          <Route path="/teams/:teamId" element={<TeamDetail />} />
 
           <Route path="/monitor" element={<EnergyMonitor />} />
           <Route path="/result" element={<Result />} />
