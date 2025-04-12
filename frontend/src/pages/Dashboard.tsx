@@ -1,9 +1,10 @@
 import Button from '@mui/material/Button';
-import DashboardSummary from '../components/DashboardSummary';
+import DashboardSummary from '../components/dashboard/DashboardSummary';
 import ListView from '../components/ListView';
 import AddIcon from '@mui/icons-material/Add';
 import EventListItem from '../components/listitems/EventListItem';
 
+// Fake event list for visualisation
 const fake_events = [
     { id: 1, name: 'Event 1', time: '1:00 PM', teams: [1, 2, 6, 4], length: '5 laps' },
     { id: 2, name: 'Event 2', time: '2:00 PM', teams: [1, 2, 3], length: '10 laps' },
@@ -12,6 +13,7 @@ const fake_events = [
     { id: 5, name: 'Event 5', time: '5:00 PM', teams: [1, 2], length: '25 laps' },
 ]
 
+// Fake ongoing event for visualisation
 const ongoing_event = { id: 1, name: 'Event 1', time: '1:00 PM', teams: [1, 2, 6, 4], length: '5 laps' };
 
 export default function Dashboard() {

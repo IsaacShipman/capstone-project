@@ -8,7 +8,7 @@ module.exports = {
       keyframes: {
         pulseGlow: {
           '0%, 100%': {
-            boxShadow: '0 1px 10px 1px rgba(256, 256, 256, 0.4)',
+            boxShadow: '0 1px 1px 1px rgba(25, 118, 210, 0.2)',
           },
           '50%': {
             boxShadow: '0 1px 10px 1px rgba(25, 118, 210, 0.4)',
