@@ -2,7 +2,6 @@ import List from '@mui/material/List';
 import TeamListItem from './listitems/TeamListItem';
 import EventListItem from './listitems/EventListItem';
 import './listview.css';
-import { NoEncryption } from '@mui/icons-material';
 
 interface ListViewProps {
     items: any[]; // Array of items to display
@@ -12,11 +11,10 @@ interface ListViewProps {
 const ListView = ({ items, items_type }: ListViewProps) => {
     if (items_type === "events") {
         return (
-            <div className="list-view">
+            <div>
 
                 {/*Create a list of Events using EventListItem component*/}
                 <List>
-                    <h1>Events</h1>
                     {/*  */}
                     {items.map((item) => (
                         <div style={{ border: '1px solid #eee', padding: '6px', margin: '9px', borderRadius: '5px' }}>
@@ -25,7 +23,7 @@ const ListView = ({ items, items_type }: ListViewProps) => {
 
                     ))}
                 </List>
-            </div>
+            </div >
         );
     } else if (items_type === "teams") {
         return (

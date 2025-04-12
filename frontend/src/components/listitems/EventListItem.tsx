@@ -29,11 +29,11 @@ export default function EventListItem({ event }: EventListItemProps) {
                 secondaryAction={
                     <>
                         <ListItemButton style={{ gap: '10px' }}>
-                            <Button variant="contained" color="secondary" >
+                            <Button variant="contained" color="primary" >
                                 Start
                             </Button> {/* This makes the button stick to the right, according to the MUI settings */}
 
-                            <Button variant="contained" color="primary" >
+                            <Button variant="outlined" color="primary">
                                 Details
                             </Button> {/* This makes the button stick to the right, according to the MUI settings */}
                         </ListItemButton>

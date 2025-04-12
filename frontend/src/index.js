@@ -16,6 +16,11 @@ const theme = createTheme({
       main: '#dc004e',
     },
   },
+  typography: {
+    button: {
+      textTransform: 'none'
+    },
+  },
 });
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

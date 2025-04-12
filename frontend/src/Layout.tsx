@@ -1,5 +1,5 @@
 import React, { ReactNode, useEffect } from 'react';
-import Sidebar from './components/Sidebar';
+import Sidebar from './components/navigation/Sidebar';
 import { Outlet, useLocation } from 'react-router-dom';
 
 interface LayoutProps {
