@@ -65,15 +65,10 @@ export default function Dashboard() {
             </Button>
 
             {/* List of Upcoming Events component */}
-<<<<<<< HEAD
             <h1 className='font-bold text-lg ml-2 mt-2'>Upcoming Events</h1>
             <div className='overflow-auto max-h-[58vh] rounded-lg'>
                 <ListView items={fake_events} items_type={"events"} />
             </div>
         </div >
-=======
-            <ListView items={events} items_type={"events"} />
-        </div>
->>>>>>> 34512d970520c86a9ed1b4b4961ad2a934005c55
     );
 }
