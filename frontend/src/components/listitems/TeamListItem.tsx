@@ -1,10 +1,13 @@
 import { Avatar, Button, ListItemAvatar, ListItemButton, ListItemText } from '@mui/material';
+import { useParams } from 'react-router-dom';
 import ListItem from '@mui/material/ListItem';
 
 interface TeamListItemProps {
     team: any;
 }
 export default function TeamListItem({ team }: TeamListItemProps) {
+    const { eventId } = useParams<{ eventId: string }>();
+
     if (!team) {
         return null; // Handle the case where team is undefined
     }
@@ -13,7 +16,7 @@ export default function TeamListItem({ team }: TeamListItemProps) {
         <ListItem key={team.id} disablePadding
             secondaryAction={
                 <ListItemButton>
-                    <Button href={`/teams/${team.id}`} variant="contained" color="primary">
+                    <Button href={`/events/${eventId}/teams/${team.id}`} variant="contained" color="primary">
                         Details
                     </Button> {/* This makes the button stick to the right, according to the MUI settings */}
                 </ListItemButton>

@@ -11,16 +11,15 @@ interface ListViewProps {
 const ListView = ({ items, items_type }: ListViewProps) => {
     if (items_type === "events") {
         return (
-            <div className="list-view">
+            <div>
 
                 {/*Create a list of Events using EventListItem component*/}
                 <List>
-                    <h1>Events</h1>
                     {items.map((item) => (
                         <EventListItem key={item.id} event={item} />
                     ))}
                 </List>
-            </div>
+            </div >
         );
     } else if (items_type === "teams") {
         return (

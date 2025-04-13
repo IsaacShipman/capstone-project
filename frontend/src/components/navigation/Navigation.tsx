@@ -123,7 +123,7 @@ const Navigation: React.FC = () => {
     };
 
     return (
-        <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg inset-10 h-[95%] overflow-y-auto">
+        <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg inset-10 h-[95%] overflow-y-aut w-full">
             {renderNav(navStructure, "root", 0)}
         </nav>
     );

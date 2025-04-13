@@ -26,34 +26,33 @@ export default function EventListItem({ event }: EventListItemProps) {
     return (
         <ThemeProvider theme={theme}>
             <ListItem key={event.id} disablePadding
+                    style={{ border: '1px solid #eee', margin: '9px', borderRadius: '5px', display: 'flex', flexDirection: 'row', padding: '10px', backgroundColor: '#fff', width: '100%', justifyContent: 'space-between'}}
+                >
+                    <div style={{display: 'flex', alignItems: 'left'}}>
+                        <ListItemButton href={`/events/${event.id}`}>
+    
+                            <ListItemAvatar>
+                                <Avatar>
+                                </Avatar>
+                            </ListItemAvatar>
+    
+                            <ListItemText primary={event.name} secondary={"Time"+ event.time + " | Event date: " + event.date + " | Event Location: " + event.location} />
+                        </ListItemButton>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'right', gap:'3px', paddingRight: '10px'}}>
+                        
+                        <Button variant="contained" color="secondary">
+                            Start
+                        </Button> 
                     
-                style={{ border: '1px solid #eee', margin: '9px', borderRadius: '5px', display: 'flex', flexDirection: 'row', padding: '10px', backgroundColor: '#fff' }}
-            >
-                <div style={{display: 'flex', alignItems: 'left', width: '70%'}}>
-                    <ListItemButton href={`/events/${event.id}`}>
-
-                        <ListItemAvatar>
-                            <Avatar>
-                            </Avatar>
-                        </ListItemAvatar>
-
-                        <ListItemText primary={event.name} secondary={"Time"+ event.time + " | Event date: " + event.date + " | Event Location: " + event.location} />
-                    </ListItemButton>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'right', gap:'3px', width: '25%' }}>
-                    
-                    <Button variant="contained" color="secondary">
-                        Start
-                    </Button> 
-                
-                    <Button href={`/events/${event.id}`} variant="contained" color="primary" >
-                        Details
-                    </Button> 
-                   
-                </div>
-  
-
-            </ListItem>
+                        <Button href={`/events/${event.id}`} variant="contained" color="primary" >
+                            Details
+                        </Button> 
+                       
+                    </div>
+      
+    
+                </ListItem>
         </ThemeProvider>
     )
 }

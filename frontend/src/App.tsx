@@ -8,6 +8,7 @@ import Result from './pages/Result';
 import Layout from './Layout';
 import EventsList from './pages/EventsList';
 import EventDetails from './pages/EventDetails';
+import NotFoundPage from './pages/404Page';
 
 function App() {
   return (
@@ -21,12 +22,11 @@ function App() {
           <Route path="/events/:eventId/results" element={<Result />} />
           <Route path="/events/:eventId/teams" element={<TeamList />} />
           <Route path="/events/:eventId/teams/:teamId" element={<TeamDetail />} />
-          <Route path="/teams/:teamId" element={<TeamDetail />} />
 
           <Route path="/monitor" element={<EnergyMonitor />} />
           <Route path="/result" element={<Result />} />
         </Route>
-        <Route path="*" element={<h1>404 - Page not found</h1>} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );

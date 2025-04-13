@@ -13,7 +13,7 @@ const NavItem: React.FC<NavItemProps> = ({ title, route, depth }) => {
     return (
         <button
             onClick={() => navigate(route)}
-            className={`text-sm text-white text-left px-[10%] py-3 ${depth !== 0 ? "border-l-2" : ""}`}
+            className={`text-sm text-white text-left px-[10%] py-3 ${depth !== 0 ? "border-l-2 border-gray-500" : ""}`}
             style={{ marginLeft: `${depth * 0.5}rem` }}
         >
             {title}
