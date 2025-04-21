@@ -51,7 +51,10 @@ const navStructure: NavNode[] = [
                 ],
             },
         ],
-    },
+    },{
+        title: "Energy Monitor",
+        route: "/monitor",
+    }
 ];
 
 const Navigation: React.FC = () => {

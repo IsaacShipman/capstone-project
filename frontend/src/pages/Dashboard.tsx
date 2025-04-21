@@ -1,4 +1,3 @@
-
 import Button from '@mui/material/Button';
 import DashboardSummary from '../components/dashboard/DashboardSummary';
 import ListView from '../components/ListView';
@@ -6,35 +5,31 @@ import AddIcon from '@mui/icons-material/Add';
 import EventListItem from '../components/listitems/EventListItem';
 import { useEffect, useState } from 'react';
 import { fetchEvents } from '../handlers/EventHandlers';
+import { Event } from '../types/Types';
 
-// Fake event list for visualisation
-const fake_events = [
-    { id: 1, name: 'Event 1', time: '1:00 PM', teams: [1, 2, 6, 4], length: '5 laps' },
-    { id: 2, name: 'Event 2', time: '2:00 PM', teams: [1, 2, 3], length: '10 laps' },
-    { id: 3, name: 'Event 3', time: '3:00 PM', teams: [2, 3], length: '15 laps' },
-    { id: 4, name: 'Event 4', time: '4:00 PM', teams: [1, 2, 3, 4], length: '20 laps' },
-    { id: 5, name: 'Event 5', time: '5:00 PM', teams: [1, 2], length: '25 laps' },
-]
-
-// Fake ongoing event for visualisation
-const ongoing_event = { id: 1, name: 'Event 1', time: '1:00 PM', teams: [1, 2, 6, 4], length: '5 laps' };
 
 export default function Dashboard() {
-    const [events, setEvents] = useState([]);
-    
-        useEffect(() => {
-            // Fetch teams from the database
-            const loadEvents = async () => {
-                try {
-                    const fetchedEvents = await fetchEvents();
-                    setEvents(fetchedEvents);
-                } catch (error) {
-                    console.error("Failed to fetch teams:", error);
-                }
-            };
-    
-            loadEvents();
-        }, []);
+    const [events, setEvents] = useState<Event[]>([]);
+    const [ongoingEvent, setOngoingEvent] = useState<Event | null>(null);
+
+    useEffect(() => {
+        const loadEvents = async () => {
+            try {
+                const fetchedEvents = await fetchEvents();
+                console.log("Fetched events:", fetchedEvents);
+                setEvents(fetchedEvents);
+
+                // Determine the ongoing event (if any)
+                const ongoing = fetchedEvents.find((event: Event) => event.is_ongoing);
+                setOngoingEvent(ongoing || null);
+            } catch (error) {
+                console.error("Failed to fetch events:", error);
+            }
+        };
+
+        loadEvents();
+    }, []);
+
     return (
         <div className='flex flex-col gap-4 rounded-lg p-4'>
             <header className='mb-4'>
@@ -47,15 +42,13 @@ export default function Dashboard() {
                 <DashboardSummary />
             </div>
 
-            {/* If an event is ongoing, show that events details. We can expect at most one event to be ongoing at a time */}
-            {ongoing_event && (
+            {/* If an event is ongoing, show that event's details */}
+            {ongoingEvent && (
                 <div className='mb-6 p-2 rounded-lg shadow-sm bg-white animate-pulse-glow '>
                     <h1 className='font-bold text-lg ml-2'>Ongoing Event</h1>
                     <div className='w-[98%]'>
-                        {/* Need to have some method to adjust buttons shown in event list item, so that start can be removed.*/}
-                        <EventListItem event={ongoing_event} />
+                        <EventListItem event={ongoingEvent} />
                     </div>
-
                 </div>
             )}
 
@@ -67,7 +60,7 @@ export default function Dashboard() {
             {/* List of Upcoming Events component */}
             <h1 className='font-bold text-lg ml-2 mt-2'>Upcoming Events</h1>
             <div className='overflow-auto max-h-[58vh] rounded-lg'>
-                <ListView items={fake_events} items_type={"events"} />
+                <ListView items={events} items_type={"events"} />
             </div>
         </div >
     );

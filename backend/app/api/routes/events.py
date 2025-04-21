@@ -12,6 +12,7 @@ router = APIRouter()
 @router.post("/", response_model=EventSchema, status_code=status.HTTP_201_CREATED)
 def create_event(event: EventCreate, db: Session = Depends(get_db)):
     db_event = Event(**event.dict())
+    db_event.is_ongoing = False  # Ensure is_ongoing is handled
     db.add(db_event)
     db.commit()
     db.refresh(db_event)
@@ -43,6 +44,10 @@ def update_event(event_id: int, event: EventUpdate, db: Session = Depends(get_db
     
     for key, value in event.dict(exclude_unset=True).items():
         setattr(db_event, key, value)
+    
+    # Ensure is_ongoing is handled
+    if "is_ongoing" in event.dict(exclude_unset=True):
+        db_event.is_ongoing = event.is_ongoing
     
     db.commit()
     db.refresh(db_event)
