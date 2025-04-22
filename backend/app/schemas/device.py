@@ -10,5 +10,8 @@ class Command(BaseModel):
 class Device(BaseModel):
     ip: str
     name: str
-    type: str
     status: str
+    last_seen: float  # Add last_seen field to the schema
+
+    class Config:
+        from_attributes = True  # Enable from_orm functionality

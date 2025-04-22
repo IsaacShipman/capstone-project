@@ -43,10 +43,10 @@ const ListView = ({ items, items_type }: ListViewProps) => {
                     {items.map((item) => (
                         <MonitorListItem 
                             key={item.id} 
-                            device={item} 
-                            linkDevice={() => {/* Add logic to link the device */}} 
+                            team={item} 
+                            linkDevice={(deviceId) => {/* Add logic to link the device */}} 
                             unlinkDevice={() => {/* Add logic to unlink the device */}} 
-                            fetchData={() => {/* Add logic to fetch data */}}
+                            fetchData={(deviceId) => {/* Add logic to fetch data */}}
                         />
                     ))}
                 </List>

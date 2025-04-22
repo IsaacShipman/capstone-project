@@ -1,64 +1,121 @@
 import React, { useState } from 'react';
-import { Button, Grid, Typography, Paper } from '@mui/material';
+import { Button, Grid, Typography, Paper, Modal, Box } from '@mui/material';
+import { DeviceList } from '../EnergyMonitor/DeviceList';
 
 interface MonitorListItemProps {
-    device: {
+    team: {
         id: number;
         name: string;
-        status: "connected" | "disconnected";
+        linkedDevice?: {
+            id: number;
+            name: string;
+            status: "connected" | "disconnected";
+        };
     };
     linkDevice: (deviceId: number) => void;
-    unlinkDevice: (deviceId: number) => void;
-    fetchData: (deviceId: number) => void; // New prop for fetching data
+    unlinkDevice: () => void;
+    fetchData: (deviceId: number) => void;
 }
 
-const MonitorListItem = ({ device, linkDevice, unlinkDevice, fetchData }: MonitorListItemProps) => {
-    const [isLinked, setIsLinked] = useState(device.status === "connected"); // Initialize based on device status
+const MonitorListItem = ({ team, linkDevice, unlinkDevice, fetchData }: MonitorListItemProps) => {
+    const [isLinked, setIsLinked] = useState(!!team.linkedDevice);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const handleLinkButtonClick = () => {
         if (isLinked) {
-            unlinkDevice(device.id);
+            unlinkDevice();
+            setIsLinked(false);
         } else {
-            linkDevice(device.id);
+            setIsModalOpen(true); // Open the modal to select a device
         }
-        setIsLinked(!isLinked); // Toggle the linked state
+    };
+
+    const handleDeviceSelect = (deviceId: number) => {
+        linkDevice(deviceId); // Link the selected device
+        setIsLinked(true);
+        setIsModalOpen(false); // Close the modal
     };
 
     const handleFetchDataClick = () => {
-        fetchData(device.id); // Trigger fetch data action
+        if (team.linkedDevice) {
+            fetchData(team.linkedDevice.id);
+        }
     };
 
     return (
-        <Paper elevation={3} style={{ padding: '16px', marginBottom: '16px' }}>
-            <Grid container alignItems="center" spacing={2}>
-                <Grid item xs={8}>
-                    <Typography variant="h6">{device.name}</Typography>
-                    <Typography variant="body2">
-                        Status: <span className={device.status}>{isLinked ? "connected" : "disconnected"}</span>
+        <>
+            <Paper elevation={3} style={{ padding: '16px', marginBottom: '16px' }}>
+                <Grid container alignItems="center" spacing={2}>
+                    <Grid item xs={8}>
+                        <Typography variant="h6">{team.name}</Typography>
+                        <Typography variant="body2">
+                            Status:{" "}
+                            <span className={team.linkedDevice?.status || "disconnected"}>
+                                {isLinked ? "Device Linked" : "No Device Linked"}
+                            </span>
+                        </Typography>
+                    </Grid>
+                    <Grid item xs={4} container spacing={1} justifyContent="flex-end">
+                        {!isLinked ? (
+                            <Grid item>
+                                <Button
+                                    variant="contained"
+                                    color="success"
+                                    onClick={handleLinkButtonClick}
+                                >
+                                    Establish Link
+                                </Button>
+                            </Grid>
+                        ) : (
+                            <>
+                                <Grid item>
+                                    <Button
+                                        variant="outlined"
+                                        color="primary"
+                                        onClick={handleFetchDataClick}
+                                    >
+                                        Fetch Data
+                                    </Button>
+                                </Grid>
+                                <Grid item>
+                                    <Button
+                                        variant="contained"
+                                        color="error"
+                                        onClick={handleLinkButtonClick}
+                                    >
+                                        Unlink
+                                    </Button>
+                                </Grid>
+                            </>
+                        )}
+                    </Grid>
+                </Grid>
+            </Paper>
+
+            {/* Modal for selecting a device */}
+            <Modal open={isModalOpen} onClose={() => setIsModalOpen(false)}>
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: 400,
+                        bgcolor: 'background.paper',
+                        boxShadow: 24,
+                        p: 4,
+                        borderRadius: 2,
+                    }}
+                >
+                    <Typography variant="h6" gutterBottom>
+                        Select a Device to Link
                     </Typography>
-                </Grid>
-                <Grid item xs={4} container spacing={1} justifyContent="flex-end">
-                    <Grid item>
-                        <Button
-                            variant="contained"
-                            color={isLinked ? "error" : "success"}
-                            onClick={handleLinkButtonClick}
-                        >
-                            {isLinked ? "Unlink" : "Link"}
-                        </Button>
-                    </Grid>
-                    <Grid item>
-                        <Button
-                            variant="outlined"
-                            color="primary"
-                            onClick={handleFetchDataClick}
-                        >
-                            Fetch Data
-                        </Button>
-                    </Grid>
-                </Grid>
-            </Grid>
-        </Paper>
+                    <DeviceList
+                        onDeviceSelect={handleDeviceSelect} // Pass the handler for selecting a device
+                    />
+                </Box>
+            </Modal>
+        </>
     );
 };
 
