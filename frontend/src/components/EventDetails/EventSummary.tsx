@@ -1,11 +1,26 @@
 import EventSummaryNode from "./EventSummaryNode";
+import { Event } from "../../types/Types";
 
-const EventSummary: React.FC = () => {
+interface EventSummaryProps {
+    event: Event | undefined;
+}
+
+const EventSummary: React.FC<EventSummaryProps> = ({ event }) => {
     return (
-        <div className='flex flex-1 gap-4 max-h-[15vh]'>
-            <EventSummaryNode title="Total Teams" value={28} />
-            <EventSummaryNode title="Race Status" value="2/3 Completed" />
-        </div>
+        <>
+            {
+                event ? (
+                    <div className='flex flex-1 gap-4 max-h-[14vh]' >
+                        <EventSummaryNode title="Event Name" value={event.name} />
+                        <EventSummaryNode title="Event Date" value={event.date} />
+                        <EventSummaryNode title="Location" value={event.location} />
+                    </div>
+                ) : (
+                    <div>
+                        <EventSummaryNode title="" value={"Loading..."} />
+                    </div>
+                )}
+        </>
     );
 }
 

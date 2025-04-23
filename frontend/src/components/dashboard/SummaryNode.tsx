@@ -6,7 +6,7 @@ interface SummaryNodeProps {
 
 const SummaryNode: React.FC<SummaryNodeProps> = ({ title, data, description }) => {
     return (
-        <div className="flex flex-col flex-1 p-3 px-6 bg-white text-black rounded-lg shadow-md max-w-[30vw] h-full">
+        <div className="flex flex-col flex-1 p-6 px-6 bg-white text-black rounded-lg shadow-md max-w-[30vw] h-full">
             {/* Heading */}
             <h2 className="text-md text-[#7F8C8D] mb-1">{title}</h2>
 
