@@ -64,7 +64,7 @@ export default function Dashboard() {
 
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
-            <div className="overflow-auto max-h-[58vh] rounded-lg">
+            <div className="overflow-auto max-h-[48vh] rounded-lg">
                 <EventsView items={events} />
             </div>
         </div>

@@ -7,7 +7,7 @@ interface EventsViewProps {
 
 const EventsView: React.FC<EventsViewProps> = ({ items }) => {
     return (
-        <List>
+        <List sx={{ pr: 2 }}>
             {items.map((item) => (
                 <EventListItem key={item.id} event={item} />
             ))}

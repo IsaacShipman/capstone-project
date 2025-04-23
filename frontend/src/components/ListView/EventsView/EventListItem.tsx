@@ -39,55 +39,36 @@ export default function EventListItem({ event }: { event: Event }) {
 
     return (
         <ThemeProvider theme={theme}>
-            <ListItem
-                key={event.id}
-                disablePadding
-                style={{
-                    border: '1px solid #eee',
-                    margin: '9px',
-                    borderRadius: '5px',
-                    display: 'flex',
-                    flexDirection: 'row',
-                    padding: '10px',
-                    backgroundColor: '#fff',
-                    width: '100%',
-                    justifyContent: 'space-between',
-                }}
-            >
-                <div style={{ display: 'flex', alignItems: 'left' }}>
-                    <ListItemButton href={`/events/${event.id}`}>
-                        <ListItemAvatar>
-                            <Avatar></Avatar>
-                        </ListItemAvatar>
+            <ListItemButton href={`/events/${event.id}`} className={`shadow-md`} sx={{ borderLeft: "6px solid #39a6f2", p: 2, mb: 2, borderRadius: 2, backgroundColor: '#ffffff', '&:hover': { backgroundColor: '#f8f8f8' } }}>
+                <ListItemAvatar>
+                    <Avatar>E</Avatar>
+                </ListItemAvatar>
 
-                        <ListItemText
-                            primary={event.name}
-                            secondary={
-                                'Event date: ' +
-                                formatDate(event.date) +
-                                ' | Event Location: ' +
-                                event.location
-                            }
-                        />
-                    </ListItemButton>
-                </div>
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'right',
-                        gap: '3px',
-                        paddingRight: '10px',
+                <ListItemText
+                    primary={event.name}
+                    secondary={
+                        'Event date: ' +
+                        formatDate(event.date) +
+                        ' | Event Location: ' +
+                        event.location
+                    }
+                    slotProps={{
+                        primary: {
+                            sx: {
+                                fontWeight: 'bold',
+                                color: '#333',
+                            },
+                        },
+                        secondary: {
+                            sx: {
+                                color: '#ababab',
+                            },
+                        },
                     }}
-                >
-                    <Button variant="contained" color="secondary">
-                        Start
-                    </Button>
+                />
+            </ListItemButton>
 
-                    <Button href={`/events/${event.id}`} variant="contained" color="primary">
-                        Details
-                    </Button>
-                </div>
-            </ListItem>
+
         </ThemeProvider>
     );
 }
