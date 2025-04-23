@@ -1,17 +1,18 @@
 import Navigation from './Navigation';
 import { SidebarItem } from './Sidebaritem';
-import { NavItem } from '../../types/Types';
 
-interface SidebarProps {}
+interface SidebarProps { }
 
 const Sidebar: React.FC<SidebarProps> = () => {
-  return (
-    <div className="w-64 bg-[#2C3E50] flex flex-col">
-      <h2 className="text-lg font-black text-white w-[60%] tracking-wider p-4">EVOLOCITY RACING</h2>
-      <div className="border-b-2 w-full border-gray-500" />
-      <Navigation />
-    </div>
-  );
+    return (
+        <div className="w-64 bg-[#2C3E50] flex flex-col">
+            <h2 className="text-lg font-black text-white w-[60%] tracking-wider p-4">
+                EVOLOCITY RACING
+            </h2>
+            <div className="border-b-2 w-full border-gray-500" />
+            <Navigation />
+        </div>
+    );
 };
 
 export default Sidebar;
