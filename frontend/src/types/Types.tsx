@@ -1,7 +1,12 @@
+export interface Team {
+    id: number;
+    name: string;
+}
+
 export interface Event {
     id: number;
     name: string;
-    date: string; // Use string because dates are typically serialized as strings in JSON
+    date: string;
     location: string;
     description?: string;
     is_ongoing: boolean;
@@ -9,9 +14,13 @@ export interface Event {
     updated_at?: string;
 }
 
+export interface EventWithTeams extends Event {
+    teams: Team[];
+}
+
 export interface NavItem {
     title: string;
-    destination: string;
+    destination?: string;
     icon?: React.ReactNode;
     children?: NavItem[];
 }

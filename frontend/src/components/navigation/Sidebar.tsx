@@ -1,5 +1,4 @@
 import Navigation from './Navigation';
-import { SidebarItem } from './Sidebaritem';
 
 interface SidebarProps { }
 
