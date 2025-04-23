@@ -11,6 +11,7 @@ import generateNavItems from './util/NavItemCreator';
 const Navigation: React.FC = () => {
     const [isPopupVisible, setIsPopupVisible] = useState(false);
     const [navItems, setNavItems] = useState<NavItem[]>([])
+    const [isLoading, setIsLoading] = useState(true);
     const currentPath = useLocation().pathname;
 
     const togglePopup = () => {
@@ -20,12 +21,10 @@ const Navigation: React.FC = () => {
     // Fetch events and teams data to generate nav on mount
     useEffect(() => {
         const loadEvents = async () => {
+            setIsLoading(true);
             try {
                 const fetchedEvents: Event[] = await fetchEvents();
-                console.log('Fetched events:', fetchedEvents);
-
                 const fetchedTeams: Team[] = await fetchTeams();
-                console.log('Fetched teams:', fetchedTeams);
 
                 const eventsWithTeams: EventWithTeams[] = fetchedEvents.map(event => ({
                     ...event,
@@ -33,6 +32,8 @@ const Navigation: React.FC = () => {
                 }));
 
                 setNavItems(generateNavItems(eventsWithTeams));
+
+                setIsLoading(false);
             } catch (error) {
                 console.error('Failed to fetch events:', error);
             }
@@ -43,9 +44,13 @@ const Navigation: React.FC = () => {
 
     return (
         <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg h-[90vh] w-full overflow-y-auto scroll-container">
-            {navItems.map((item, index) => (
-                <NavButton key={index} item={item} currentPath={currentPath} />
-            ))}
+            {isLoading ? (
+                <h1 className="text-md text-center mt-5 font-medium text-white">Loading...</h1>
+            ) : (
+                navItems.map((item, index) => (
+                    <NavButton key={index} item={item} currentPath={currentPath} />
+                ))
+            )}
 
             <div className="flex-grow flex items-end select-none">
                 <button

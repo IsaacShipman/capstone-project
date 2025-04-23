@@ -1,5 +1,5 @@
 import Button from '@mui/material/Button';
-import DashboardSummary from '../components/dashboard/DashboardSummary';
+import DashboardSummary from '../components/Dashboard/DashboardSummary';
 import AddIcon from '@mui/icons-material/Add';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
 import { useEffect, useState } from 'react';

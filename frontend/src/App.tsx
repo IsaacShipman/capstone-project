@@ -8,6 +8,8 @@ import Layout from './Layout';
 import EventsList from './pages/EventsList';
 import EventDetails from './pages/EventDetails';
 import NotFoundPage from './pages/404Page';
+import RacesList from './pages/RacesList';
+import RaceDetails from './pages/RaceDetails';
 
 function App() {
   return (
@@ -20,6 +22,9 @@ function App() {
           <Route path="/events/:eventId" element={<EventDetails />} />
           <Route path="/events/:eventId/teams" element={<TeamList />} />
           <Route path="/events/:eventId/teams/:teamId" element={<TeamDetail />} />
+
+          <Route path="/events/:eventId/races" element={<RacesList />} />
+          <Route path="/events/:eventId/races/:raceId" element={<RaceDetails />} />
 
           <Route path="/monitors" element={<EnergyMonitor />} />
         </Route>
