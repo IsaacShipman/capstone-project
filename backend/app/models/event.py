@@ -1,5 +1,5 @@
 # app/models/event.py
-from sqlalchemy import Column, Integer, String, DateTime, Table, ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Table, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.database import Base
@@ -20,6 +20,7 @@ class Event(Base):
     date = Column(DateTime, nullable=False)
     location = Column(String, nullable=False)
     description = Column(String, nullable=True)
+    is_ongoing = Column(Boolean, default=False)  # New property to indicate if the event is ongoing
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 

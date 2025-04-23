@@ -9,6 +9,7 @@ class EventBase(BaseModel):
     date: datetime
     location: str
     description: Optional[str] = None
+    is_ongoing: bool = False
 
 class EventCreate(EventBase):
     # Creating an event is the same as the event base hence the pass function, this just makes the wording in the API cleaner and more explicit 
@@ -19,6 +20,7 @@ class EventUpdate(BaseModel):
     date: Optional[datetime] = None
     location: Optional[str] = None
     description: Optional[str] = None
+    is_ongoing: Optional[bool] = None  
 
 class Event(EventBase):
     id: int

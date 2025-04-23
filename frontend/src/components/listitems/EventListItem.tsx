@@ -1,5 +1,7 @@
 import { Avatar, Button, createTheme, ListItemAvatar, ListItemButton, ListItemText, ThemeProvider } from '@mui/material';
 import ListItem from '@mui/material/ListItem';
+import { Event } from '../../types/Types';
+
 
 const theme = createTheme({
     palette: {
@@ -11,14 +13,20 @@ const theme = createTheme({
         }
     },
 
-})
+});
 
-interface EventListItemProps {
-    event: any;
+function formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(date);
 }
 
-
-export default function EventListItem({ event }: EventListItemProps) {
+export default function EventListItem({ event }: { event: Event }) {
     if (!event) {
         return null; // Handle the case where team is undefined
     }
@@ -36,7 +44,10 @@ export default function EventListItem({ event }: EventListItemProps) {
                                 </Avatar>
                             </ListItemAvatar>
     
-                            <ListItemText primary={event.name} secondary={"Time"+ event.time + " | Event date: " + event.date + " | Event Location: " + event.location} />
+                            <ListItemText 
+                                primary={event.name} 
+                                secondary={"Event date: " + formatDate(event.date) + " | Event Location: " + event.location} 
+                            />
                         </ListItemButton>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'right', gap:'3px', paddingRight: '10px'}}>

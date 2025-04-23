@@ -3,9 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 # app/main.py
 from fastapi import FastAPI
-from app.api.routes import events, races, teams
+from app.api.routes import events, races, teams, devices
 from app.api.routes import team_data as team_data_router
-from app.models import event, race, team, team_data
+from app.models import event, race, team, team_data, device
 from app.database import engine
 
 
@@ -31,6 +31,7 @@ app.include_router(events.router, prefix="/events", tags=["events"])
 app.include_router(races.router, prefix="/races", tags=["races"])
 app.include_router(teams.router, prefix="/teams", tags=["teams"])
 app.include_router(team_data_router.router, prefix="/team-data", tags=["team-data"])
+app.include_router(devices.router, prefix="/devices", tags=["devices"])
 
 @app.get("/")
 def read_root():

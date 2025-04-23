@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import NavItem from "./NavItem";
 import NavGroup from "./NavGroup";
+import DeviceManagerPopup from "../EnergyMonitor/DeviceManagerPopup"; // Import the popup component
+import { Button } from "@mui/material";
 
 // Type definition for navigation items to ensure type safety
 type NavNode = {
@@ -51,13 +53,21 @@ const navStructure: NavNode[] = [
                 ],
             },
         ],
-    },
+    },{
+        title: "Energy Monitor",
+        route: "/monitor",
+    }
 ];
 
 const Navigation: React.FC = () => {
     const location = useLocation();
     const hasAutoOpened = useRef(false);
     const [openKeys, setOpenKeys] = useState<Record<string, string | null>>({});
+    const [isPopupVisible, setIsPopupVisible] = useState(false); // State to manage popup visibility
+
+    const togglePopup = () => {
+        setIsPopupVisible((prev) => !prev);
+    };
 
     // Opens to appropraite NavItem or NavGroup based on route
     // Need to fix case where route has children
@@ -123,11 +133,19 @@ const Navigation: React.FC = () => {
     };
 
     return (
-        <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg inset-10 h-[95%] overflow-y-aut w-full">
+        <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg h-[90vh] w-full overflow-y-auto">
             {renderNav(navStructure, "root", 0)}
+            <div className="flex-grow flex items-end">
+                <button
+                    onClick={togglePopup}
+                    className="bg-blue-500 text-white px-4 py-2 rounded-lg w-full"
+                >
+                    Manage Devices
+                </button>
+            </div>
+            {isPopupVisible && <DeviceManagerPopup onClose={togglePopup} />}
         </nav>
     );
 };
-
 
 export default Navigation;
