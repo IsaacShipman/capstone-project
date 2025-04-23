@@ -1,7 +1,7 @@
 // DeviceList.tsx
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { Button } from "@mui/material";
+import { useEffect, useState } from 'react';
+import axios from 'axios';
+import { Button } from '@mui/material';
 
 type Device = {
   id: number;
@@ -17,13 +17,11 @@ export function DeviceList({ onDeviceSelect }: DeviceListProps) {
   const [devices, setDevices] = useState<Device[]>([]);
 
   const [devicesFake] = useState<Device[]>([
-    { id: 1, ip: "192.168.1.101", last_seen: 1698765600 },
-    { id: 2, ip: "192.168.1.102", last_seen: 1698769200 },
-    { id: 3, ip: "192.168.1.103", last_seen: 1698772800 },
-      // axios.get<Device[]>("http://localhost:8000/devices")
+    { id: 1, ip: '192.168.1.101', last_seen: 1698765600 },
+    { id: 2, ip: '192.168.1.102', last_seen: 1698769200 },
+    { id: 3, ip: '192.168.1.103', last_seen: 1698772800 },
+    // axios.get<Device[]>("http://localhost:8000/devices")
   ]);
-
-
 
   return (
     <div>

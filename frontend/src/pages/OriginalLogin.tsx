@@ -65,7 +65,6 @@
 //     }
 //   };
 
-
 //   const handleAddTeam = async (e) => {
 //     e.preventDefault();
 
