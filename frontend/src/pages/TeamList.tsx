@@ -3,12 +3,6 @@ import { useEffect, useState } from 'react';
 import { fetchTeams } from '../handlers/TeamHandlers';
 import TeamsView from '../components/ListView/TeamsView';
 
-const fake_teams = [
-    { id: 1, name: 'Team 1', vehicle_type: 'Kart', vehicle_class: 'Open' },
-    { id: 2, name: 'Team 2', vehicle_type: 'Kart', vehicle_class: 'Open' },
-    { id: 3, name: 'Team 3', vehicle_type: 'Bike', vehicle_class: 'Standard' },
-];
-
 export default function TeamList() {
     const { eventId } = useParams<{ eventId: string }>();
     const [teams, setTeams] = useState([]);
@@ -26,12 +20,12 @@ export default function TeamList() {
 
         loadTeams();
     }, []);
+
     return (
-        <div>
-            <header>
-                <h1 className="text-3xl font-black">Teams for Event {eventId}</h1>
+        <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
+            <header className="mb-4">
+                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">Event {eventId} | Teams</h1>
             </header>
-            <p>This is the teamList page of the application.</p>
             <TeamsView items={teams} />
         </div>
     );

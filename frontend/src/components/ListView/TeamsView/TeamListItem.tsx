@@ -13,29 +13,15 @@ export default function TeamListItem({ team }: TeamListItemProps) {
     }
 
     return (
-        <ListItem
-            key={team.id}
-            disablePadding
-            secondaryAction={
-                <ListItemButton>
-                    <Button href={`/events/${eventId}/teams/${team.id}`} variant="contained" color="primary">
-                        Details
-                    </Button>{' '}
-                    {/* This makes the button stick to the right, according to the MUI settings */}
-                </ListItemButton>
-            }
-            style={{ border: '1px solid #eee', margin: '9px', borderRadius: '5px' }}
-        >
-            <ListItemButton href={`/teams/${team.id}`}>
-                <ListItemAvatar>
-                    <Avatar></Avatar>
-                </ListItemAvatar>
+        <ListItemButton href={`/events/${eventId}/teams/${team.id}`} className={`shadow-md`} sx={{ borderLeft: "6px solid #39a6f2", p: 2, mb: 2, borderRadius: 2, backgroundColor: '#ffffff', '&:hover': { backgroundColor: '#f8f8f8' } }}>
+            <ListItemAvatar>
+                <Avatar>T</Avatar>
+            </ListItemAvatar>
 
-                <ListItemText
-                    primary={team.name}
-                    secondary={team.vehicle_class + ' | ' + team.vehicle_type}
-                />
-            </ListItemButton>
-        </ListItem>
+            <ListItemText
+                primary={team.name}
+                secondary={team.vehicle_class + ' | ' + team.vehicle_type}
+            />
+        </ListItemButton>
     );
 }
