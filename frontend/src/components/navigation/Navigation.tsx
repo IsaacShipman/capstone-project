@@ -42,7 +42,7 @@ const Navigation: React.FC = () => {
     }, []);
 
     return (
-        <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg h-[90vh] w-full overflow-y-auto">
+        <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg h-[90vh] w-full overflow-y-auto scroll-container">
             {navItems.map((item, index) => (
                 <NavButton key={index} item={item} currentPath={currentPath} />
             ))}

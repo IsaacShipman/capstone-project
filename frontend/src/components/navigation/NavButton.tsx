@@ -25,14 +25,14 @@ const NavButton = ({ item, currentPath }: NavButtonProps) => {
     const [open, setOpen] = useState(false);
     const isActive = ((currentPath === item.destination) || (currentPath === item.destination + "/"))
 
-    // if current path matches item destination, set open to true
+    // recursively check if any child should be open, so that we can open the parent
     useEffect(() => {
         setOpen(hasMatchingDescendant(item, currentPath));
     }, [currentPath, item]);
 
     const renderButton = () => (
         <div
-            className={`flex items-center cursor-pointer text-md text-white hover:bg-[#1C2E40] px-2 py-1 rounded-md transition-all duration-200 ${isActive ? "bg-[#1C2E40]" : ""}
+            className={`text-sm flex items-center cursor-pointer text-md text-white hover:bg-[#1C2E40] px-2 py-1 rounded-md transition-all duration-200 ${isActive ? "bg-[#1C2E40]" : ""}
                 `}
             onClick={() => item.children && setOpen(!open)}
         >
@@ -53,7 +53,7 @@ const NavButton = ({ item, currentPath }: NavButtonProps) => {
 
     return (
         <div className="py-1 select-none">
-            {/* If item has children, just render the button, otherwise wrap with Link */}
+            {/* No need to have Link if NavItem has no path (has children)*/}
             {item.children ? (
                 renderButton()
             ) : (
