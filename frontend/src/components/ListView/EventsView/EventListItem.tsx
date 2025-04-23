@@ -1,6 +1,6 @@
 import { Avatar, Button, createTheme, ListItemAvatar, ListItemButton, ListItemText, ThemeProvider } from '@mui/material';
 import ListItem from '@mui/material/ListItem';
-import { Event } from '../../types/Types';
+import { Event } from '../../../types/Types';
 
 
 const theme = createTheme({

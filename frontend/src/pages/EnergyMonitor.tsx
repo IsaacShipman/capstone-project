@@ -1,13 +1,8 @@
 import { useState, useEffect } from 'react';
-import ListView from '../components/ListView';
-import Button from '@mui/material/Button';
-import TeamListItem from '../components/listitems/TeamListItem';
-import { Monitor } from '@mui/icons-material';
-import MonitorListItem from '../components/listitems/MonitorListItem';
+import MonitorListItem from '../components/ListView/MonitorsView/MonitorListItem';
 import { Typography } from '@mui/material';
-
 import { fetchTeams } from '../handlers/TeamHandlers'; // Import fetchTeams from TeamHandlers
-import { DeviceList } from '../components/EnergyMonitor/DeviceList';
+import MonitorsView from '../components/ListView/MonitorsView';
 
 export default function EnergyMonitor() {
     const [teams, setTeams] = useState<any[]>([]); 
@@ -64,17 +59,8 @@ export default function EnergyMonitor() {
 
             <Typography fontSize={20} style={{ marginTop: '20px' }}> Currently linked devices:</Typography>
           
-            <div style={{ marginTop: '20px' }}>
-                {teams.map((team) => (
-                    <MonitorListItem
-                        key={team.id}
-                        team={team}
-                        linkDevice={(deviceId) => linkRaspberryPi(team.id, deviceId)}
-                        unlinkDevice={() => unlinkRaspberryPi(team.id)}
-                        fetchData={(deviceId) => console.log(`Fetching data for device ${deviceId}`)} // Placeholder for fetch data action
-                    />
-                ))}
-            </div>
+            <MonitorsView items={teams} />
+
             <Typography fontSize={20} style={{ marginTop: '20px' }}>Available devices:</Typography>
             <div style={{ marginTop: '20px' }}>
               

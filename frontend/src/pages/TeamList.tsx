@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
-import ListView from "../components/ListView";
 import { useEffect, useState } from "react";
 import { fetchTeams } from "../handlers/TeamHandlers";
+import TeamsView from "../components/ListView/TeamsView";
 
 const fake_teams = [
     { id: 1, name: 'Team 1', vehicle_type: 'Kart', vehicle_class: 'Open' },
@@ -32,7 +32,7 @@ export default function TeamList() {
                 <h1 className="text-3xl font-black">Teams for Event {eventId}</h1>
             </header>
             <p>This is the teamList page of the application.</p>
-            <ListView items={teams} items_type={"teams"} />
+            <TeamsView items={teams} />
         </div>
     );
 }

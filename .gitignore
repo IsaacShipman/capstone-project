@@ -1,5 +1,6 @@
 .qodo
 node_modules
+backend/evolocity_app.db
 __pycache__/
 *.pyc
 *.pyo

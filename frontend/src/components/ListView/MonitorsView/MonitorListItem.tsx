@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Grid, Typography, Paper, Modal, Box } from '@mui/material';
-import { DeviceList } from '../EnergyMonitor/DeviceList';
+import { DeviceList } from '../../EnergyMonitor/DeviceList';
 
 interface MonitorListItemProps {
     team: {

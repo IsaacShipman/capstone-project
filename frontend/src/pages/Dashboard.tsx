@@ -1,11 +1,11 @@
 import Button from '@mui/material/Button';
 import DashboardSummary from '../components/dashboard/DashboardSummary';
-import ListView from '../components/ListView';
 import AddIcon from '@mui/icons-material/Add';
-import EventListItem from '../components/listitems/EventListItem';
+import EventListItem from '../components/ListView/EventsView/EventListItem';
 import { useEffect, useState } from 'react';
 import { fetchEvents } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
+import EventsView from '../components/ListView/EventsView';
 
 
 export default function Dashboard() {
@@ -60,7 +60,7 @@ export default function Dashboard() {
             {/* List of Upcoming Events component */}
             <h1 className='font-bold text-lg ml-2 mt-2'>Upcoming Events</h1>
             <div className='overflow-auto max-h-[58vh] rounded-lg'>
-                <ListView items={events} items_type={"events"} />
+                <EventsView items={events} />
             </div>
         </div >
     );
