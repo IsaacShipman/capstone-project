@@ -60,6 +60,7 @@ export default function EventsList() {
             <div className="overflow-auto max-h-[58vh] rounded-lg">
                 <EventsView items={events} />
             </div>
+
         </div>
     );
 }
