@@ -26,7 +26,6 @@ const usePageTitle = () => {
             const page = pathToTitle[location.pathname];
             document.title = `EVolocity | ${page}`;
         }
-
     }, [location.pathname]);
 };
 
@@ -34,14 +33,14 @@ const Layout: React.FC<LayoutProps> = () => {
     usePageTitle();
     return (
         <div className="flex flex-col h-screen">
-            <div className='flex flex-1'>
+            <div className="flex flex-1">
                 <Sidebar />
-                <div className='flex-1 p-4'>
+                <div className="flex-1 p-4 bg-[#f3f3f3]">
                     <Outlet />
                 </div>
             </div>
         </div>
     );
-}
+};
 
-export default Layout
+export default Layout;

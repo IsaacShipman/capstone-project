@@ -1,13 +1,7 @@
-import { useParams } from "react-router-dom";
-import ListView from "../components/ListView";
-import { useEffect, useState } from "react";
-import { fetchTeams } from "../handlers/TeamHandlers";
-
-const fake_teams = [
-    { id: 1, name: 'Team 1', vehicle_type: 'Kart', vehicle_class: 'Open' },
-    { id: 2, name: 'Team 2', vehicle_type: 'Kart', vehicle_class: 'Open' },
-    { id: 3, name: 'Team 3', vehicle_type: 'Bike', vehicle_class: 'Standard' },
-]
+import { useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { fetchTeams } from '../handlers/TeamHandlers';
+import TeamsView from '../components/ListView/TeamsView';
 
 export default function TeamList() {
     const { eventId } = useParams<{ eventId: string }>();
@@ -20,19 +14,25 @@ export default function TeamList() {
                 const fetchedTeams = await fetchTeams();
                 setTeams(fetchedTeams);
             } catch (error) {
-                console.error("Failed to fetch teams:", error);
+                console.error('Failed to fetch teams:', error);
             }
         };
 
         loadTeams();
     }, []);
+
     return (
-        <div>
-            <header>
-                <h1 className="text-3xl font-black">Teams for Event {eventId}</h1>
+        <div className="flex flex-col gap-4 rounded-lg p-4 select-none h-full">
+            <header className="mb-4">
+                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">Event {eventId} | Teams</h1>
             </header>
-            <p>This is the teamList page of the application.</p>
-            <ListView items={teams} items_type={"teams"} />
+
+            <div className='overflow-y-auto h-[85vh]'>
+                <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
+                <div className="overflow-auto rounded-lg">
+                    <TeamsView items={teams} />
+                </div>
+            </div>
         </div>
     );
 }

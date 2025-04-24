@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Grid, Typography, Paper, Modal, Box } from '@mui/material';
-import { DeviceList } from '../EnergyMonitor/DeviceList';
+import { DeviceList } from '../../EnergyMonitor/DeviceList';
 
 interface MonitorListItemProps {
     team: {
@@ -9,7 +9,7 @@ interface MonitorListItemProps {
         linkedDevice?: {
             id: number;
             name: string;
-            status: "connected" | "disconnected";
+            status: 'connected' | 'disconnected';
         };
     };
     linkDevice: (deviceId: number) => void;
@@ -49,9 +49,9 @@ const MonitorListItem = ({ team, linkDevice, unlinkDevice, fetchData }: MonitorL
                     <Grid item xs={8}>
                         <Typography variant="h6">{team.name}</Typography>
                         <Typography variant="body2">
-                            Status:{" "}
-                            <span className={team.linkedDevice?.status || "disconnected"}>
-                                {isLinked ? "Device Linked" : "No Device Linked"}
+                            Status:{' '}
+                            <span className={team.linkedDevice?.status || 'disconnected'}>
+                                {isLinked ? 'Device Linked' : 'No Device Linked'}
                             </span>
                         </Typography>
                     </Grid>

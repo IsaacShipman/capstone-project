@@ -6,9 +6,11 @@ const NotFoundPage = () => {
             <p className="mt-4 text-lg">Sorry, the page you are looking for does not exist.</p>
 
             <p className="mt-2 text-lg">Please check the URL or return to the homepage.</p>
-            <a href="/" className="mt-4 text-blue-500 hover:underline">Go to Homepage</a>
+            <a href="/" className="mt-4 text-blue-500 hover:underline">
+                Go to Homepage
+            </a>
         </div>
     );
-}
+};
 
 export default NotFoundPage;
