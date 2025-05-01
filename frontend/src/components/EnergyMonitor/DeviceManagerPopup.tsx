@@ -1,5 +1,12 @@
-import React, { useEffect, useState } from "react";
-import { Button, TextField, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import React, { useEffect, useState } from 'react';
+import {
+    Button,
+    TextField,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+} from '@mui/material';
 
 interface DeviceManagerPopupProps {
     onClose: () => void;
@@ -8,17 +15,17 @@ interface DeviceManagerPopupProps {
 const DeviceManagerPopup: React.FC<DeviceManagerPopupProps> = ({ onClose }) => {
     const [devices, setDevices] = useState<{ name: string; status: string; details: string }[]>([]);
     const [isAddDeviceOpen, setIsAddDeviceOpen] = useState(false);
-    const [newDeviceName, setNewDeviceName] = useState("");
-    const [newDeviceDetails, setNewDeviceDetails] = useState("");
+    const [newDeviceName, setNewDeviceName] = useState('');
+    const [newDeviceDetails, setNewDeviceDetails] = useState('');
 
     useEffect(() => {
         // Simulate fetching Raspberry Pi devices from the local network
         const fetchDevices = async () => {
             // Replace this with actual API call or network discovery logic
             const mockDevices = [
-                { name: "FAKE DATA FOR NOW", status: "Connected", details: "192.168.1.2" },
-                { name: "Raspberry Pi 2", status: "Connected", details: "192.168.1.3" },
-                { name: "Raspberry Pi 3", status: "Connected", details: "192.168.1.4" },
+                { name: 'FAKE DATA FOR NOW', status: 'Connected', details: '192.168.1.2' },
+                { name: 'Raspberry Pi 2', status: 'Connected', details: '192.168.1.3' },
+                { name: 'Raspberry Pi 3', status: 'Connected', details: '192.168.1.4' },
             ];
             setDevices(mockDevices);
         };
@@ -28,9 +35,12 @@ const DeviceManagerPopup: React.FC<DeviceManagerPopupProps> = ({ onClose }) => {
 
     const handleAddDevice = () => {
         if (newDeviceName && newDeviceDetails) {
-            setDevices([...devices, { name: newDeviceName, status: "Disconnected", details: newDeviceDetails }]);
-            setNewDeviceName("");
-            setNewDeviceDetails("");
+            setDevices([
+                ...devices,
+                { name: newDeviceName, status: 'Disconnected', details: newDeviceDetails },
+            ]);
+            setNewDeviceName('');
+            setNewDeviceDetails('');
             setIsAddDeviceOpen(false);
         }
     };
@@ -56,11 +66,7 @@ const DeviceManagerPopup: React.FC<DeviceManagerPopupProps> = ({ onClose }) => {
                     >
                         Add Device
                     </Button>
-                    <Button
-                        variant="contained"
-                        color="secondary"
-                        onClick={onClose}
-                    >
+                    <Button variant="contained" color="secondary" onClick={onClose}>
                         Close
                     </Button>
                 </div>

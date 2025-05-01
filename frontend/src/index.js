@@ -8,27 +8,27 @@ import './index.css';
 
 // Create a theme
 const theme = createTheme({
-  palette: {
-    primary: {
-      main: '#1976d2',
+    palette: {
+        primary: {
+            main: '#1976d2',
+        },
+        secondary: {
+            main: '#dc004e',
+        },
     },
-    secondary: {
-      main: '#dc004e',
+    typography: {
+        button: {
+            textTransform: 'none',
+        },
     },
-  },
-  typography: {
-    button: {
-      textTransform: 'none'
-    },
-  },
 });
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
-  <React.StrictMode>
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <App />
-    </ThemeProvider>
-  </React.StrictMode>
+    <React.StrictMode>
+        <ThemeProvider theme={theme}>
+            <CssBaseline />
+            <App />
+        </ThemeProvider>
+    </React.StrictMode>
 );
