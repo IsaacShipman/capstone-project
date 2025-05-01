@@ -8,6 +8,63 @@ import { useLocation } from 'react-router-dom';
 import generateNavItems from './util/NavItemCreator';
 
 
+// Removed duplicate import of DeviceManagerPopup
+import { Button } from "@mui/material";
+
+// Type definition for navigation items to ensure type safety
+type NavNode = {
+    title: string;
+    route?: string;
+    children?: NavNode[];
+};
+
+// Hardcoded navigation structure
+// Actual structure will be gathered from backend
+const navStructure: NavNode[] = [
+    { title: "Dashboard", route: "/dashboard", children: [] },
+    {
+        title: "Events",
+        route: "/events",
+        children: [
+            {
+                title: "Event 1",
+                route: "/events/1",
+                children: [
+                    {
+                        title: "Teams",
+                        route: "/events/1/teams",
+                        children: [
+                            { title: "Team 1", route: "/events/1/teams/1" },
+                            { title: "Team 2", route: "/events/1/teams/2" },
+                        ],
+                    },
+                    { title: "Races", route: "/events/1/races" },
+                    { title: "Results", route: "/events/1/results" },
+                ]
+            },
+            {
+                title: "Event 2",
+                route: "/events/2",
+                children: [
+                    {
+                        title: "Teams",
+                        route: "/events/2/teams",
+                        children: [
+                            { title: "Team 1", route: "/events/2/teams/1" },
+                            { title: "Team 2", route: "/events/2/teams/2" },
+                        ],
+                    },
+                    { title: "Races", route: "/events/2/races" },
+                    { title: "Results", route: "/events/2/results" },
+                ],
+            },
+        ],
+    },{
+        title: "Energy Monitor",
+        route: "/monitor",
+    }
+];
+
 const Navigation: React.FC = () => {
     const [isPopupVisible, setIsPopupVisible] = useState(false);
     const [navItems, setNavItems] = useState<NavItem[]>([])

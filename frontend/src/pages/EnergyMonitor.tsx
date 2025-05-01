@@ -1,8 +1,13 @@
 import { useState, useEffect } from 'react';
-import MonitorListItem from '../components/ListView/MonitorsView/MonitorListItem';
+
+import { Monitor } from '@mui/icons-material';
+import MonitorListItem from '../components/listitems/MonitorListItem';
 import { Typography } from '@mui/material';
+
 import { fetchTeams } from '../handlers/TeamHandlers'; // Import fetchTeams from TeamHandlers
+import { DeviceList } from '../components/EnergyMonitor/DeviceList';
 import MonitorsView from '../components/ListView/MonitorsView';
+
 
 export default function EnergyMonitor() {
     const [teams, setTeams] = useState<any[]>([]);
