@@ -133,13 +133,9 @@ def create_races(events):
     return created_races
 
 def register_teams_to_events(teams, events):
-
+    """Ensure all teams are registered to all events."""
     for event in events:
-        # Register 2-4 random teams to each event (adjusted for smaller team count)
-        num_teams = random.randint(2, min(4, len(teams)))
-        selected_teams = random.sample(teams, num_teams)
-        
-        for team in selected_teams:
+        for team in teams:
             try:
                 response = requests.post(f"{BASE_URL}/events/{event['id']}/register-team/{team['id']}")
                 response.raise_for_status()
@@ -148,40 +144,9 @@ def register_teams_to_events(teams, events):
                 print(f"Failed to register team {team['name']} to event {event['name']}: {str(e)}")
 
 def register_teams_to_races(teams, races, events):
- 
-    # Create a mapping of event_id to teams registered for that event
-    event_teams = {}
-    
-    # First, get all teams registered for each event
-    for event in events:
-        try:
-            response = requests.get(f"{BASE_URL}/events/{event['id']}")
-            response.raise_for_status()
-            event_data = response.json()
-            if 'teams' in event_data:
-                event_teams[event['id']] = event_data['teams']
-            else:
-                # If API doesn't return teams, get it from our local registration
-                event_teams[event['id']] = []
-        except requests.exceptions.RequestException as e:
-            print(f"Failed to get teams for event {event['name']}: {str(e)}")
-            event_teams[event['id']] = []
-    
-    # Now register teams to races
+    """Ensure all teams are registered to all races."""
     for race in races:
-        event_id = race['event_id']
-        # Get teams registered for this race's event
-        available_teams = event_teams.get(event_id, [])
-        
-        if not available_teams:
-            # If we couldn't get the teams from the API, use all teams
-            available_teams = teams
-        
-        # Register 1-3 teams to each race
-        num_teams = random.randint(1, min(3, len(available_teams)))
-        selected_teams = random.sample(available_teams, num_teams)
-        
-        for team in selected_teams:
+        for team in teams:
             try:
                 response = requests.post(f"{BASE_URL}/races/{race['id']}/register-team/{team['id']}")
                 response.raise_for_status()

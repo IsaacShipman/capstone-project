@@ -9,9 +9,11 @@ class Command(BaseModel):
 
 class Device(BaseModel):
     ip: str
+    mac_address: str  # Add mac_address field
     name: str
     status: str
     last_seen: float  # Add last_seen field to the schema
+    assigned_team: Optional[int] = None  # Add assigned_team field (nullable)
 
     class Config:
         from_attributes = True  # Enable from_orm functionality

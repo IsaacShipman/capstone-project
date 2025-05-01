@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
 
 import { Monitor } from '@mui/icons-material';
-import MonitorListItem from '../components/listitems/MonitorListItem';
 import { Typography } from '@mui/material';
 
 import { fetchTeams } from '../handlers/TeamHandlers'; // Import fetchTeams from TeamHandlers
-import { DeviceList } from '../components/EnergyMonitor/DeviceList';
-import MonitorsView from '../components/ListView/MonitorsView';
+
+import EnergyMonitorDeviceList from '../components/ListView/MonitorsView/MonitorListItem'; // Import the MonitorListItem component
 
 
 export default function EnergyMonitor() {
@@ -74,7 +73,7 @@ export default function EnergyMonitor() {
                 Currently linked devices:
             </Typography>
 
-            <MonitorsView items={teams} />
+            <EnergyMonitorDeviceList />
 
             <Typography fontSize={20} style={{ marginTop: '20px' }}>
                 Available devices:

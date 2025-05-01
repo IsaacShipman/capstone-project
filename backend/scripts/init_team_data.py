@@ -14,7 +14,7 @@ API_ENDPOINT = "/team-data/csv"
 # CHANGE THESE TO WHATEVER TEAM YOU WANT
 DEFAULT_EVENT_ID = 1
 DEFAULT_TEAM_ID = 1
-DEFAULT_RACE_ID = 2
+DEFAULT_RACE_ID = 1
 
 # Data generation parameters
 DEFAULT_START_TIME = datetime.datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)

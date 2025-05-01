@@ -32,3 +32,14 @@ export interface Race {
     id: number;
     name: string;
 }
+
+export interface Device {
+    id: number;
+    ip: string;
+    mac_address: string;
+    name: string;
+    assigned_team?: number;
+    status: string;
+    created_at: string;
+    updated_at?: string;
+}
