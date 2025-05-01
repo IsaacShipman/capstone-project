@@ -1,6 +1,9 @@
 export interface Team {
     id: number;
     name: string;
+    vehicle_type: string;
+    vehicle_class: string;
+    races: Race[];
 }
 
 export interface Event {
@@ -23,4 +26,9 @@ export interface NavItem {
     destination?: string;
     icon?: React.ReactNode;
     children?: NavItem[];
+}
+
+export interface Race {
+    id: number;
+    name: string;
 }

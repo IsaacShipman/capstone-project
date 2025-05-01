@@ -28,7 +28,7 @@ export default function TeamList() {
             </header>
 
             <div className='overflow-y-auto h-[85vh]'>
-                <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
+                <h1 className="font-bold text-lg ml-2 mt-2">Participating Teams</h1>
                 <div className="overflow-auto rounded-lg">
                     <TeamsView items={teams} />
                 </div>

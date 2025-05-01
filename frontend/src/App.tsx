@@ -10,6 +10,7 @@ import EventDetails from './pages/EventDetails';
 import NotFoundPage from './pages/404Page';
 import RacesList from './pages/RacesList';
 import RaceDetails from './pages/RaceDetails';
+import Result from './pages/Result';
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
           <Route path="/events/:eventId/races/:raceId" element={<RaceDetails />} />
 
           <Route path="/monitors" element={<EnergyMonitor />} />
+          <Route path="/results" element={<Result />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

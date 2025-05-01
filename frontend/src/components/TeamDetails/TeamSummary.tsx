@@ -7,15 +7,17 @@ interface TeamSummaryProps {
 }
 
 const TeamSummary: React.FC<TeamSummaryProps> = ({ team }) => {
+    console.log("Found team:", team);
     return (
-        <div className="flex flex-col flex-1 p-3 px-6 bg-white text-black rounded-lg shadow-md max-w-[30vw] h-full">
+        <div>
             {/* Show team data or loading message */}
             {team ? (
                 <div className="flex flex-col gap-2">
-                    <h1 className="text-2xl font-bold text-[#2C3E50]">{team.name}</h1>
+                    <h1 className="text-2xl font-bold text-[#2C3E50]">Team Name: {team.name}</h1>
                     <div className="flex flex-col gap-1 text-[#7b7e81]">
                         <h2 className="text-md">Team ID: {team.id}</h2>
-                        <h2>List remaining details here...</h2>
+                        <h2>Vehicle Class: {team.vehicle_class}</h2>
+                        <h2>Vehicle Type: {team.vehicle_type}</h2>
                     </div>
                 </div>
             ) : (
