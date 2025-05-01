@@ -7,11 +7,8 @@ import { fetchTeams } from '../../handlers/TeamHandlers';
 import { useLocation } from 'react-router-dom';
 import generateNavItems from './util/NavItemCreator';
 
-import React, { useState, useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
-import NavItem from "./NavItem";
-import NavGroup from "./NavGroup";
-import DeviceManagerPopup from "../EnergyMonitor/DeviceManagerPopup"; // Import the popup component
+
+// Removed duplicate import of DeviceManagerPopup
 import { Button } from "@mui/material";
 
 // Type definition for navigation items to ensure type safety

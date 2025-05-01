@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import ListView from '../components/ListView';
 
 import { Monitor } from '@mui/icons-material';
 import MonitorListItem from '../components/listitems/MonitorListItem';
