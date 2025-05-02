@@ -43,3 +43,10 @@ export interface Device {
     created_at: string;
     updated_at?: string;
 }
+
+export interface teamRaceData {
+    times: string[];
+    voltages: number[];
+    currents: number[];
+    powers: number[];
+}

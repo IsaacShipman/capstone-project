@@ -74,7 +74,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamId }) => {
           <TeamSummary team={teamData} />
         </TabPanel>
         <TabPanel value={value} index={1}>
-          <TeamRaces team={teamData} />
+          <TeamRaces team={teamData} eventId={Number(eventId)}/>
         </TabPanel>
         <TabPanel value={value} index={2}>
           Item Three
