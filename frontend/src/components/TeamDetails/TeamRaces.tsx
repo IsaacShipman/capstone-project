@@ -49,9 +49,9 @@ const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId }) => {
                     <ul className="divide-y divide-gray-300">
                         {team.races.map((race, index) => {
                             // If the race does not belong to this event, skip it
-                            // if (race.event_id != eventId) {
-                            //     return null;
-                            // }
+                            if (race.event_id != eventId) {
+                                return null;
+                            }
                             // If there is no data for the race, do not render the chart
                             console.log(team.races[0]);
                             if (!teamRaceData[race.id] || !teamRaceData[race.id]?.times) {
