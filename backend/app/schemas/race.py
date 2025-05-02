@@ -30,6 +30,7 @@ class RaceInEvent(BaseModel):
     race_type: RaceType
     start_time: datetime
     end_time: Optional[datetime] = None
+    event_id: int 
 
     class Config:
         orm_mode = True
@@ -45,6 +46,17 @@ class Race(RaceBase):
 # Schema for race with teams information
 class RaceWithTeams(Race):
     teams: List["TeamInRace"] = []
+
+    class Config:
+        orm_mode = True
+
+class RaceInTeam(BaseModel):
+    id: int
+    name: str
+    race_type: RaceType
+    start_time: datetime
+    end_time: Optional[datetime] = None
+    event_id: int  
 
     class Config:
         orm_mode = True
