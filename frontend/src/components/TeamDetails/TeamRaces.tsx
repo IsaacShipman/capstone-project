@@ -48,8 +48,13 @@ const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId }) => {
                 <div className="flex flex-col gap-2">
                     <ul className="divide-y divide-gray-300">
                         {team.races.map((race, index) => {
+                            // If the race does not belong to this event, skip it
+                            // if (race.event_id != eventId) {
+                            //     return null;
+                            // }
                             // If there is no data for the race, do not render the chart
-                            if (!teamRaceData[index] || !teamRaceData[index]?.times) {
+                            console.log(team.races[0]);
+                            if (!teamRaceData[race.id] || !teamRaceData[race.id]?.times) {
                                 return (
                                     <li key={index} className="py-4">
                                         <h1 className="text-2xl font-bold text-[#2C3E50]">{race.name}</h1>
@@ -64,26 +69,26 @@ const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId }) => {
                                     data: ["Voltage (V)", "Current (A)", "Power (W)"],
                                 },
                                 xAxis: {
-                                    data: teamRaceData[index]?.times || [],
+                                    data: teamRaceData[race.id]?.times || [],
                                 },
                                 yAxis: {},
                                 series: [
                                     {
                                         name: "Voltage (V)",
                                         type: "line",
-                                        data: teamRaceData[index]?.voltages || [],
+                                        data: teamRaceData[race.id]?.voltages || [],
                                         sampling: "average",
                                     },
                                     {
                                         name: "Current (A)",
                                         type: "line",
-                                        data: teamRaceData[index]?.currents || [],
+                                        data: teamRaceData[race.id]?.currents || [],
                                         sampling: "average",
                                     },
                                     {
                                         name: "Power (W)",
                                         type: "line",
-                                        data: teamRaceData[index]?.powers || [],
+                                        data: teamRaceData[race.id]?.powers || [],
                                         sampling: "average",
                                     },
                                 ],

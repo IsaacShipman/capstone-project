@@ -31,6 +31,7 @@ export interface NavItem {
 export interface Race {
     id: number;
     name: string;
+    event_id: number;
 }
 
 export interface Device {
