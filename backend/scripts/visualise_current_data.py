@@ -179,13 +179,19 @@ def display_team_participation():
         print(f"Could not retrieve team participation data: {str(e)}")
 
 def display_team_data():
-    """Display team data"""
+    """Display team data and print column names."""
     print("\n\n")
     print(f"{'=' * 80}")
     print("TEAM DATA".center(80))
     print(f"{'=' * 80}")
     
     try:
+        # Get column names
+        result = db.execute(text("SELECT * FROM team_data LIMIT 1"))
+        columns = result.keys()
+        print(f"Columns in team_data table: {', '.join(columns)}\n")
+        
+        # Fetch and display team data
         team_data = db.execute(text("""
             SELECT td.team_id, td.race_id, td.time, td.voltage, td.current, td.power
             FROM team_data td
@@ -194,7 +200,7 @@ def display_team_data():
         """)).fetchall()
         
         if team_data:
-            team_data_df = pd.DataFrame(team_data, columns=['Team ID', 'race ID', 'Time', 'Voltage', 'Current', 'Power'])
+            team_data_df = pd.DataFrame(team_data, columns=['Team ID', 'Race ID', 'Time', 'Voltage', 'Current', 'Power'])
             print(tabulate(team_data_df, headers="keys", tablefmt="pretty", showindex=False))
         else:
             print("No team data available.")

@@ -1,83 +1,138 @@
 # app/api/routes/team_data.py
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
 from datetime import datetime
+import csv
+import io
 from app.api.dependancies import get_db
 from app.models.team_data import TeamData
 from app.models.race import Race
 from app.models.team import Team
+from app.models.event import Event
 from app.schemas.team_data import TeamDataCreate, TeamDataUpdate, TeamData as TeamDataSchema
 
 router = APIRouter()
 
 
-@router.post("/", response_model=TeamDataSchema, status_code=status.HTTP_201_CREATED)
-def create_team_data(team_data: TeamDataCreate, db: Session = Depends(get_db)):
-    # Check if race exists
-    race = db.query(Race).filter(Race.id == team_data.race_id).first()
+
+@router.post("/csv/{event_id}/{team_id}/{race_id}", status_code=status.HTTP_201_CREATED)
+async def upload_csv_data(
+    event_id: int, 
+    team_id: int, 
+    race_id: int, 
+    file: UploadFile = File(...), 
+    db: Session = Depends(get_db)
+):
+    """Upload team data from a CSV file for a specific event, team, and race."""
+    # Validate event, race, and team exist
+    event = db.query(Event).filter(Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    race = db.query(Race).filter(Race.id == race_id).first()
     if not race:
         raise HTTPException(status_code=404, detail="Race not found")
     
-    # Check if team exists
-    team = db.query(Team).filter(Team.id == team_data.team_id).first()
+    team = db.query(Team).filter(Team.id == team_id).first()
     if not team:
         raise HTTPException(status_code=404, detail="Team not found")
+    
+    # Check if race belongs to event
+    if race.event_id != event_id:
+        raise HTTPException(status_code=400, detail="Race does not belong to the specified event")
     
     # Check if team is registered for the race
     if team not in race.teams:
         raise HTTPException(status_code=400, detail="Team is not registered for this race")
     
-    # Check if team data already exists for this team and race
-    existing_data = db.query(TeamData).filter(
-        TeamData.race_id == team_data.race_id,
-        TeamData.team_id == team_data.team_id
-    ).first()
+    # Delete existing data for the event/team/race combination
+    try:
+        db.query(TeamData).filter(
+            TeamData.event_id == event_id,
+            TeamData.team_id == team_id,
+            TeamData.race_id == race_id
+        ).delete(synchronize_session=False)  # Use synchronize_session=False for bulk deletes
+        db.commit()  # Ensure the deletion is committed
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error deleting existing data: {str(e)}")
     
-    if existing_data:
-        raise HTTPException(status_code=400, detail="Team data already exists for this team and race")
+    # Process CSV file
+    content = await file.read()
+    csv_file = io.StringIO(content.decode('utf-8'))
     
-    db_team_data = TeamData(**team_data.dict())
-    db.add(db_team_data)
-    db.commit()
-    db.refresh(db_team_data)
-    return db_team_data
+    try:
+        # Parse CSV
+        csv_reader = csv.DictReader(csv_file)
+        required_headers = ["time", "voltage", "current", "power"]
+        
+        # Validate headers
+        headers = csv_reader.fieldnames
+        if not headers or not all(header in headers for header in required_headers):
+            raise HTTPException(
+                status_code=400,
+                detail=f"CSV must contain all required columns: {', '.join(required_headers)}"
+            )
+        
+        # Process each row in the CSV
+        team_data_objects = []
+        new_records = 0
+        error_records = 0
+        
+        for row in csv_reader:
+            try:
+                # Parse time
+                try:
+                    time_value = datetime.fromisoformat(row["time"])
+                except ValueError:
+                    # Try another common format if ISO format fails
+                    time_value = datetime.strptime(row["time"], "%Y-%m-%d %H:%M:%S")
+                
+                # Create team data object
+                team_data_obj = TeamData(
+                    event_id=event_id,
+                    team_id=team_id,
+                    race_id=race_id,
+                    time=time_value,
+                    voltage=float(row["voltage"]),
+                    current=float(row["current"]),
+                    power=float(row["power"])
+                )
+                
+                team_data_objects.append(team_data_obj)
+                new_records += 1
+                
+            except (ValueError, KeyError) as e:
+                error_records += 1
+                continue
+        
+        # Bulk save all objects
+        if team_data_objects:
+            db.bulk_save_objects(team_data_objects)
+            db.commit()
+        
+        return {
+            "message": "CSV processed successfully",
+            "new_records": new_records,
+            "error_records": error_records
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error processing CSV file: {str(e)}")
 
-
-# Get team data with optional filters
-@router.get("/", response_model=List[TeamDataSchema])
-def read_team_data(
-    skip: int = 0, 
-    limit: int = 100, 
-    race_id: Optional[int] = None, 
-    team_id: Optional[int] = None, 
-    start_time: Optional[datetime] = None,  # Added start_time filter
-    end_time: Optional[datetime] = None,    # Added end_time filter
-    db: Session = Depends(get_db)
-):
-    query = db.query(TeamData)
-    if race_id:
-        query = query.filter(TeamData.race_id == race_id)
-    if team_id:
-        query = query.filter(TeamData.team_id == team_id)
-    if start_time:
-        query = query.filter(TeamData.time >= start_time)
-    if end_time:
-        query = query.filter(TeamData.time <= end_time)
-    
-    team_data = query.offset(skip).limit(limit).all()
-    return team_data
 
 # Get aggregated team data
 @router.get("/aggregate", response_model=dict)
 def aggregate_team_data(
+    event_id: Optional[int] = None,
     race_id: Optional[int] = None,
     team_id: Optional[int] = None,
     start_time: Optional[datetime] = None,
     end_time: Optional[datetime] = None,
     db: Session = Depends(get_db)
 ):
+    """Get statistical aggregations of team data with optional filters."""
     query = db.query(
         func.avg(TeamData.voltage).label("avg_voltage"),
         func.avg(TeamData.current).label("avg_current"),
@@ -88,7 +143,11 @@ def aggregate_team_data(
         func.max(TeamData.current).label("max_current"),
         func.min(TeamData.power).label("min_power"),
         func.max(TeamData.power).label("max_power"),
+        func.count(TeamData.id).label("total_records")
     )
+    
+    if event_id:
+        query = query.filter(TeamData.event_id == event_id)
     if race_id:
         query = query.filter(TeamData.race_id == race_id)
     if team_id:
@@ -99,55 +158,196 @@ def aggregate_team_data(
         query = query.filter(TeamData.time <= end_time)
     
     result = query.first()
+    
+    # Handle case where no data is found
+    if not result or result.total_records == 0:
+        return {
+            "avg_voltage": None,
+            "avg_current": None,
+            "avg_power": None,
+            "min_voltage": None,
+            "max_voltage": None,
+            "min_current": None,
+            "max_current": None,
+            "min_power": None,
+            "max_power": None,
+            "total_records": 0
+        }
+    
     return {
-        "avg_voltage": result.avg_voltage,
-        "avg_current": result.avg_current,
-        "avg_power": result.avg_power,
-        "min_voltage": result.min_voltage,
-        "max_voltage": result.max_voltage,
-        "min_current": result.min_current,
-        "max_current": result.max_current,
-        "min_power": result.min_power,
-        "max_power": result.max_power,
+        "avg_voltage": float(result.avg_voltage) if result.avg_voltage else None,
+        "avg_current": float(result.avg_current) if result.avg_current else None,
+        "avg_power": float(result.avg_power) if result.avg_power else None,
+        "min_voltage": float(result.min_voltage) if result.min_voltage else None,
+        "max_voltage": float(result.max_voltage) if result.max_voltage else None,
+        "min_current": float(result.min_current) if result.min_current else None,
+        "max_current": float(result.max_current) if result.max_current else None,
+        "min_power": float(result.min_power) if result.min_power else None,
+        "max_power": float(result.max_power) if result.max_power else None,
+        "total_records": result.total_records
     }
 
-# Bulk create team data
-@router.post("/bulk", status_code=status.HTTP_201_CREATED)
-def bulk_create_team_data(team_data_list: List[TeamDataCreate], db: Session = Depends(get_db)):
-    db_team_data = [TeamData(**data.dict()) for data in team_data_list]
-    db.bulk_save_objects(db_team_data)
-    db.commit()
-    return {"message": f"{len(db_team_data)} records inserted successfully"}
 
-# Get team data by ID
-@router.get("/{team_data_id}", response_model=TeamDataSchema)
-def read_single_team_data(team_data_id: int, db: Session = Depends(get_db)):
-    team_data = db.query(TeamData).filter(TeamData.id == team_data_id).first()
-    if team_data is None:
-        raise HTTPException(status_code=404, detail="Team data not found")
-    return team_data
 
-# Update team data
-@router.put("/{team_data_id}", response_model=TeamDataSchema)
-def update_team_data(team_data_id: int, team_data: TeamDataUpdate, db: Session = Depends(get_db)):
-    db_team_data = db.query(TeamData).filter(TeamData.id == team_data_id).first()
-    if db_team_data is None:
-        raise HTTPException(status_code=404, detail="Team data not found")
+@router.get("/{event_id}/{team_id}/{race_id}/data", response_model=dict)
+def get_complete_team_data(
+    event_id: int,
+    team_id: int,
+    race_id: int,
+    db: Session = Depends(get_db)
+):
+    """Get all data (times, voltages, currents, powers) for a specific event/team/race combination."""
+    # First check if data exists for this combination
+    data_count = db.query(func.count(TeamData.id)).filter(
+        TeamData.event_id == event_id,
+        TeamData.team_id == team_id,
+        TeamData.race_id == race_id
+    ).scalar()
     
-    for key, value in team_data.dict(exclude_unset=True).items():
-        setattr(db_team_data, key, value)
+    if data_count == 0:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"No data found for event_id={event_id}, team_id={team_id}, race_id={race_id}"
+        )
+    
+    # Get all data in one query to improve performance
+    results = db.query(
+        TeamData.time,
+        TeamData.voltage,
+        TeamData.current,
+        TeamData.power
+    ).filter(
+        TeamData.event_id == event_id,
+        TeamData.team_id == team_id,
+        TeamData.race_id == race_id
+    ).order_by(TeamData.time).all()
+    
+    # Format the data
+    times = [result[0].isoformat() for result in results]
+    voltages = [float(result[1]) for result in results]
+    currents = [float(result[2]) for result in results]
+    powers = [float(result[3]) for result in results]
+    
+    return {
+        "times": times,
+        "voltages": voltages,
+        "currents": currents,
+        "powers": powers,
+        "count": len(results)
+    }
+
+
+@router.get("/{event_id}/{team_id}/{race_id}/time", response_model=List[str])
+def get_times(
+    event_id: int,
+    team_id: int,
+    race_id: int,
+    db: Session = Depends(get_db)
+):
+    """Get all time values for a specific event/team/race combination."""
+    times = db.query(TeamData.time).filter(
+        TeamData.event_id == event_id,
+        TeamData.team_id == team_id,
+        TeamData.race_id == race_id
+    ).order_by(TeamData.time).all()
+    
+    if not times:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"No data found for event_id={event_id}, team_id={team_id}, race_id={race_id}"
+        )
+    
+    return [time[0].isoformat() for time in times]
+
+
+@router.get("/{event_id}/{team_id}/{race_id}/voltage", response_model=List[float])
+def get_voltages(
+    event_id: int,
+    team_id: int,
+    race_id: int,
+    db: Session = Depends(get_db)
+):
+    """Get all voltage values for a specific event/team/race combination."""
+    voltages = db.query(TeamData.voltage).filter(
+        TeamData.event_id == event_id,
+        TeamData.team_id == team_id,
+        TeamData.race_id == race_id
+    ).order_by(TeamData.time).all()
+    
+    if not voltages:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"No data found for event_id={event_id}, team_id={team_id}, race_id={race_id}"
+        )
+    
+    return [float(voltage[0]) for voltage in voltages]
+
+
+@router.get("/{event_id}/{team_id}/{race_id}/current", response_model=List[float])
+def get_currents(
+    event_id: int,
+    team_id: int,
+    race_id: int,
+    db: Session = Depends(get_db)
+):
+    """Get all current values for a specific event/team/race combination."""
+    currents = db.query(TeamData.current).filter(
+        TeamData.event_id == event_id,
+        TeamData.team_id == team_id,
+        TeamData.race_id == race_id
+    ).order_by(TeamData.time).all()
+    
+    if not currents:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"No data found for event_id={event_id}, team_id={team_id}, race_id={race_id}"
+        )
+    
+    return [float(current[0]) for current in currents]
+
+
+@router.get("/{event_id}/{team_id}/{race_id}/power", response_model=List[float])
+def get_powers(
+    event_id: int,
+    team_id: int,
+    race_id: int,
+    db: Session = Depends(get_db)
+):
+    """Get all power values for a specific event/team/race combination."""
+    powers = db.query(TeamData.power).filter(
+        TeamData.event_id == event_id,
+        TeamData.team_id == team_id,
+        TeamData.race_id == race_id
+    ).order_by(TeamData.time).all()
+    
+    if not powers:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"No data found for event_id={event_id}, team_id={team_id}, race_id={race_id}"
+        )
+    
+    return [float(power[0]) for power in powers]
+
+
+@router.delete("/{event_id}/{team_id}/{race_id}", status_code=status.HTTP_200_OK)
+def delete_team_data(
+    event_id: int,
+    team_id: int,
+    race_id: int,
+    db: Session = Depends(get_db)
+):
+    """Delete all team data for a specific event/team/race combination."""
+    result = db.query(TeamData).filter(
+        TeamData.event_id == event_id,
+        TeamData.team_id == team_id,
+        TeamData.race_id == race_id
+    ).delete()
+    
+    if result == 0:
+        raise HTTPException(
+            status_code=404, 
+            detail=f"No data found for event_id={event_id}, team_id={team_id}, race_id={race_id}"
+        )
     
     db.commit()
-    db.refresh(db_team_data)
-    return db_team_data
-
-# Delete team data
-@router.delete("/{team_data_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_team_data(team_data_id: int, db: Session = Depends(get_db)):
-    db_team_data = db.query(TeamData).filter(TeamData.id == team_data_id).first()
-    if db_team_data is None:
-        raise HTTPException(status_code=404, detail="Team data not found")
-    
-    db.delete(db_team_data)
-    db.commit()
-    return None
+    return {"message": f"Successfully deleted {result} records"}

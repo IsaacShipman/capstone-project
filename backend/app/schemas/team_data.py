@@ -5,6 +5,7 @@ from datetime import datetime
 
 # TeamData schemas
 class TeamDataBase(BaseModel):
+    event_id: int  # Add event_id
     race_id: int
     team_id: int
     time: datetime
