@@ -21,12 +21,19 @@ def read_teams(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     teams = db.query(Team).offset(skip).limit(limit).all()
     return teams
 
+# ...existing code...
+
 @router.get("/{team_id}", response_model=TeamWithRaces)
 def read_team(team_id: int, db: Session = Depends(get_db)):
     team = db.query(Team).filter(Team.id == team_id).first()
     if team is None:
         raise HTTPException(status_code=404, detail="Team not found")
-    return team
+    
+    # Fetch event IDs
+    event_ids = [event.id for event in team.events]
+    
+    # Return the team with event IDs
+    return TeamWithRaces(**team.__dict__, event_ids=event_ids)
 
 @router.put("/{team_id}", response_model=TeamSchema)
 def update_team(team_id: int, team: TeamUpdate, db: Session = Depends(get_db)):

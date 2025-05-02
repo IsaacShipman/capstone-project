@@ -40,9 +40,14 @@ class Team(TeamBase):
 # Schema for team with races information
 class TeamWithRaces(Team):
     races: List["RaceInEvent"] = []
+    event_ids: List[int] = []  # Add event IDs
 
     class Config:
         orm_mode = True
+
+# This is needed to avoid circular imports
+from app.schemas.race import RaceInEvent
+TeamWithRaces.update_forward_refs()
 
 # This is needed to avoid circular imports
 from app.schemas.race import RaceInEvent
