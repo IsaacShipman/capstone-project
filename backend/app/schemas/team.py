@@ -37,9 +37,18 @@ class Team(TeamBase):
     class Config:
         orm_mode = True
 
-# Schema for team with races information
+class EventInTeam(BaseModel):
+    id: int
+    name: str
+    date: datetime
+    
+    class Config:
+        orm_mode = True
+
+# Schema for team with events and races information
 class TeamWithRaces(Team):
     races: List["RaceInEvent"] = []
+    events: List[EventInTeam] = [] 
 
     class Config:
         orm_mode = True
