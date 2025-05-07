@@ -45,7 +45,7 @@ export interface Device {
     updated_at?: string;
 }
 
-export interface teamRaceData {
+export interface TeamRaceData {
     times: string[];
     voltages: number[];
     currents: number[];

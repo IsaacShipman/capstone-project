@@ -7,40 +7,28 @@ import TeamSummary from '../TeamDetails/TeamSummary';
 import TeamRaces from '../TeamDetails/TeamRaces';
 import { useEffect, useState } from 'react';
 import { fetchTeamById } from '../../handlers/TeamHandlers';
-import { Team } from '../../types/Types';
+import { Team, TeamRaceData } from '../../types/Types';
 
 interface TeamDetailTabsProps {
-  eventId: string;
-  teamId: string;
+  eventId: number;
+  teamData: Team | undefined;
+  teamRaceData: Record<number, TeamRaceData | null>;
 }
 
-const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamId }) => {
+const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, teamRaceData }) => {
   const [value, setValue] = React.useState(0);
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
   };
 
-  const [teamData, setTeamData] = useState<Team>();
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-      const fetchTeamData = async () => {
-          try {
-              if (!teamId) {
-                  console.error('Team ID is not defined');
-                  return;
-              }
-              const data = await fetchTeamById(Number(teamId));
-              setTeamData(data);
-          } catch (error) {
-              console.error('Error fetching team data:', error);
-          } finally {
-              setLoading(false);
-          }
-      };
-      fetchTeamData();
-  }, [teamId]);
+  if (!teamData) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-bold text-[#2C3E50]">Loading...</h1>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-xl p-2 shadow-md">
@@ -71,10 +59,10 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamId }) => {
           </Tabs>
         </Box>
         <TabPanel value={value} index={0}>
-          <TeamSummary team={teamData} />
+          <TeamSummary team={teamData} totalRaces={Object.values(teamRaceData).length} averageEfficiency={1} bestRaceTime={1} />
         </TabPanel>
         <TabPanel value={value} index={1}>
-          <TeamRaces team={teamData} eventId={Number(eventId)}/>
+          <TeamRaces team={teamData} eventId={eventId} teamRaceData={teamRaceData}/>
         </TabPanel>
         <TabPanel value={value} index={2}>
           Item Three

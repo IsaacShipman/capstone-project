@@ -1,45 +1,15 @@
-import { data } from "react-router-dom";
 import { Team } from "../../types/Types"
 import EChartsReact from "echarts-for-react";
-import { useEffect, useState } from 'react';
-import { fetchTeamRaceDataById } from "../../handlers/TeamRaceDataHandlers";
-import { teamRaceData } from "../../types/Types";
+import { TeamRaceData } from "../../types/Types";
 
 
 interface TeamRacesProps {
     team: Team | undefined;
     eventId: number;
+    teamRaceData: Record<number, TeamRaceData | null>;
 }
 
-const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId }) => {
-
-    const [teamRaceData, setTeamRaceData] = useState<Record<number, teamRaceData | null>>({});
-
-    useEffect(() => {
-        const fetchAllRaces = async () => {
-            if (!team) return;
-    
-            const newRaceData: Record<number, teamRaceData | null> = {};
-    
-            for (const race of team.races) {
-                const data = await fetchTeamRaceDataById(eventId, team.id, race.id);
-                // parse the dates to timestamps
-                if (data && data.times) {
-                    data.times = data.times.map((time: string) => new Date(time).getTime().toString());
-                    // Set the first timestamp to 0 and the rest to the difference from the first timestamp
-                    const firstTimestamp = parseInt(data.times[0]);
-                    data.times = data.times.map((time: string) => (parseInt(time) - firstTimestamp).toString());
-                    // Change to seconds
-                    data.times = data.times.map((time: string) => (parseInt(time) / 1000).toString());
-                }
-                newRaceData[race.id] = data ?? null;
-            }
-    
-            setTeamRaceData(newRaceData);
-        };
-    
-        fetchAllRaces();
-    }, [team]);
+const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId, teamRaceData }) => {
     
     return (
         <div>
