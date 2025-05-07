@@ -32,6 +32,7 @@ export interface Race {
     id: number;
     name: string;
     event_id: number;
+    race_type: string;
 }
 
 export interface Device {
