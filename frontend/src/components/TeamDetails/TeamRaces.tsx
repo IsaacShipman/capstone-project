@@ -12,11 +12,10 @@ interface TeamRacesProps {
 const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId, teamRaceData }) => {
     
     return (
-        <div>
+        <div className="mt-4 mb-4">
             {/* Show team data or loading message */}
             {team ? (
-                <div className="flex flex-col gap-2">
-                    <ul className="divide-y divide-gray-300">
+                    <ul>
                         {team.races.map((race, index) => {
                             // If the race does not belong to this event, skip it
                             if (race.event_id != eventId) {
@@ -26,7 +25,7 @@ const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId, teamRaceData }) =>
                             console.log(team.races[0]);
                             if (!teamRaceData[race.id] || !teamRaceData[race.id]?.times) {
                                 return (
-                                    <li key={index} className="py-4">
+                                    <li key={index} className="flex flex-col gap-2 border-2 border-[#F3F3F3] rounded-lg text-[#7b7e81] p-4 mt-4 mb-4">
                                         <h1 className="text-2xl font-bold text-[#2C3E50]">{race.name}</h1>
                                         <h1 className="text-1.5xl text-[#2C3E50]">No available data for this race</h1>
                                     </li>
@@ -68,7 +67,7 @@ const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId, teamRaceData }) =>
                                 ]
                             };
                             return (
-                                <li key={index} className="py-4">
+                                <li key={index} className="flex flex-col gap-2 border-2 border-[#F3F3F3] rounded-lg text-[#7b7e81] p-4 mt-4 mb-4">
                                     <h1 className="text-2xl font-bold text-[#2C3E50]">{race.name}</h1>
                                     <EChartsReact
                                         option={option}
@@ -78,7 +77,6 @@ const TeamRaces: React.FC<TeamRacesProps> = ({ team, eventId, teamRaceData }) =>
                             );
                         })}
                     </ul>
-                </div>
             ) : (
                 <div className="flex flex-col gap-4">
                     <h1 className="text-2xl font-bold text-[#2C3E50]">Loading...</h1>

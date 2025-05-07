@@ -52,22 +52,19 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                 gap: '30px',
               },
             }}>
-            <Tab label="Overview"/>
-            <Tab label="Races" />
+            <Tab label="Dashboard"/>
             <Tab label="Results" />
             <Tab label="Team Details" />
           </Tabs>
         </Box>
         <TabPanel value={value} index={0}>
           <TeamSummary team={teamData} totalRaces={Object.values(teamRaceData).length} averageEfficiency={1} bestRaceTime={1} />
-        </TabPanel>
-        <TabPanel value={value} index={1}>
           <TeamRaces team={teamData} eventId={eventId} teamRaceData={teamRaceData}/>
         </TabPanel>
-        <TabPanel value={value} index={2}>
+        <TabPanel value={value} index={1}>
           Item Three
         </TabPanel>
-        <TabPanel value={value} index={3}>
+        <TabPanel value={value} index={2}>
           Item Four
         </TabPanel>
       </Box>
