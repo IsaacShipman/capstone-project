@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fetchEvents } from '../handlers/EventHandlers';
+import { createEvent, fetchEvents } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
@@ -46,20 +46,14 @@ export default function EventsList() {
         setNewEvent((prev) => ({ ...prev, [name]: value }));
     };
 
-    const handleCreateEvent = () => {
-        console.log('Creating event:', newEvent);
-        setIsModalOpen(false);
-        setEvents((prev) => [
-            ...prev,
-            {
-                id: events.length + 1,
-                ...newEvent,
-                is_ongoing: false,
-                date: new Date().toISOString(), // Example date
-                location: 'Unknown', // Placeholder location
-                created_at: new Date().toISOString(), // Example created_at
-            },
-        ]);
+    const handleCreateEvent = async (eventData: typeof newEvent) => {
+        try {
+            const createdEvent = await createEvent(eventData);
+            setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
+            console.log('Event created successfully:', createdEvent);
+        } catch (error) {
+            console.error('Failed to create event:', error);
+        }
     };
 
     return (

@@ -3,7 +3,7 @@ import DashboardSummary from '../components/Dashboard/DashboardSummary';
 import AddIcon from '@mui/icons-material/Add';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
 import { useEffect, useState } from 'react';
-import { fetchEvents } from '../handlers/EventHandlers';
+import { createEvent, fetchEvents } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import CreateEventModal from '../components/Modal/CreateEventModal';
@@ -23,18 +23,20 @@ export default function Dashboard() {
     const handleOpenModal = () => setIsModalOpen(true);
     const handleCloseModal = () => setIsModalOpen(false);
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value, type, checked } = e.target;
-        setNewEvent((prev) => ({
-            ...prev,
-            [name]: type === 'checkbox' ? checked : value,
-        }));
-    };
-
-    const handleCreateEvent = (eventData: typeof newEvent) => {
-        console.log('Creating event:', eventData);
-        // Add logic to update the dashboard state or make an API call
-    };
+   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+           const { name, value } = e.target;
+           setNewEvent((prev) => ({ ...prev, [name]: value }));
+       };
+   
+       const handleCreateEvent = async (eventData: typeof newEvent) => {
+           try {
+               const createdEvent = await createEvent(eventData);
+               setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
+               console.log('Event created successfully:', createdEvent);
+           } catch (error) {
+               console.error('Failed to create event:', error);
+           }
+       };
 
     useEffect(() => {
         const loadEvents = async () => {
