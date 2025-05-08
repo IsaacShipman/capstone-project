@@ -5,7 +5,7 @@ import EventsView from '../components/ListView/EventsView';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
-import { Box, Checkbox, FormControlLabel, Modal, TextField } from '@mui/material';
+import CreateEventModal from '../components/Modal/CreateEventModal';
 
 export default function EventsList() {
     const [events, setEvents] = useState<Event[]>([]);
@@ -47,10 +47,8 @@ export default function EventsList() {
     };
 
     const handleCreateEvent = () => {
-        // Add logic to create a new event (e.g., API call)
         console.log('Creating event:', newEvent);
         setIsModalOpen(false);
-        // Optionally, update the events list with the new event
         setEvents((prev) => [
             ...prev,
             {
@@ -92,108 +90,13 @@ export default function EventsList() {
                 Create New Event
             </Button>
 
-            <Modal open={isModalOpen} onClose={handleCloseModal} >
-                <Box
-                    sx={{
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        width: 400,
-                        bgcolor: 'background.paper',
-                        boxShadow: 24,
-                        p: 4,
-                        borderRadius: 2,
-                        position: 'relative',
-                    }}
-                >
-                    {/* Close Button */}
-                    <Button
-                        onClick={handleCloseModal}
-                        sx={{
-                            position: 'absolute',
-                            top: 8,
-                            right: 8,
-                            minWidth: 'auto',
-                            padding: 0,
-                            fontSize: '1.2rem',
-                            lineHeight: 1,
-                        }}
-                    >
-                        ✖
-                    </Button>
-
-                    <h2 className="text-xl font-bold mb-4">Create New Event</h2>
-                    <TextField
-                        label="Event Name"
-                        name="name"
-                        fullWidth
-                        margin="normal"
-                        value={newEvent.name}
-                        onChange={handleInputChange}
-                        InputLabelProps={{
-                            style: { fontSize: '1.2rem' },
-                        }}
-
-                    />
-                    <TextField
-                        label="Event Date"
-                        name="date"
-                        type="datetime-local"
-                        fullWidth
-                        margin="normal"
-                        InputLabelProps={{ shrink: true }}
-                        value={newEvent.date}
-                        onChange={handleInputChange}
-                    />
-                    <TextField
-                        label="Event Location"
-                        name="location"
-                        fullWidth
-                        margin="normal"
-                        value={newEvent.location}
-                        onChange={handleInputChange}
-                        InputLabelProps={{
-                            style: { fontSize: '1.2rem' },
-                        }}
-                    />
-                    <TextField
-                        label="Event Description"
-                        name="description"
-                        fullWidth
-                        margin="normal"
-                        multiline
-                        rows={3}
-                        value={newEvent.description}
-                        onChange={handleInputChange}
-                        InputLabelProps={{
-                            style: { fontSize: '1.2rem' },
-                        }}
-                    />
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                name="is_ongoing"
-                                checked={newEvent.is_ongoing}
-                                onChange={handleInputChange}
-                            />
-                        }
-                        label="Is Ongoing"
-                    />
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        fullWidth
-                        className="mt-4"
-                        onClick={handleCreateEvent}
-                        sx={{
-                            fontSize: '1.2rem', // Increase the font size
-                            fontWeight: 'bold', // Optional: Make the text bold
-                        }}
-                    >
-                        Create Event
-                    </Button>
-                </Box>
-            </Modal>
+            <CreateEventModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                onCreate={handleCreateEvent}
+                eventData={newEvent}
+                onInputChange={handleInputChange}
+            />
 
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
