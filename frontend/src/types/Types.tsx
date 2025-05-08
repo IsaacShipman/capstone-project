@@ -31,6 +31,8 @@ export interface NavItem {
 export interface Race {
     id: number;
     name: string;
+    event_id: number;
+    race_type: string;
 }
 
 export interface Device {
@@ -42,4 +44,11 @@ export interface Device {
     status: string;
     created_at: string;
     updated_at?: string;
+}
+
+export interface TeamRaceData {
+    times: string[];
+    voltages: number[];
+    currents: number[];
+    powers: number[];
 }
