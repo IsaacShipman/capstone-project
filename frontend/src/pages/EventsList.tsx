@@ -92,7 +92,7 @@ export default function EventsList() {
                 Create New Event
             </Button>
 
-            <Modal open={isModalOpen} onClose={handleCloseModal}>
+            <Modal open={isModalOpen} onClose={handleCloseModal} >
                 <Box
                     sx={{
                         top: '50%',
@@ -103,7 +103,7 @@ export default function EventsList() {
                         boxShadow: 24,
                         p: 4,
                         borderRadius: 2,
-                        position: 'relative', // Ensure relative positioning for the close button
+                        position: 'relative',
                     }}
                 >
                     {/* Close Button */}
@@ -130,6 +130,10 @@ export default function EventsList() {
                         margin="normal"
                         value={newEvent.name}
                         onChange={handleInputChange}
+                        InputLabelProps={{
+                            style: { fontSize: '1.2rem' },
+                        }}
+
                     />
                     <TextField
                         label="Event Date"
@@ -148,6 +152,9 @@ export default function EventsList() {
                         margin="normal"
                         value={newEvent.location}
                         onChange={handleInputChange}
+                        InputLabelProps={{
+                            style: { fontSize: '1.2rem' },
+                        }}
                     />
                     <TextField
                         label="Event Description"
@@ -158,6 +165,9 @@ export default function EventsList() {
                         rows={3}
                         value={newEvent.description}
                         onChange={handleInputChange}
+                        InputLabelProps={{
+                            style: { fontSize: '1.2rem' },
+                        }}
                     />
                     <FormControlLabel
                         control={
@@ -175,6 +185,10 @@ export default function EventsList() {
                         fullWidth
                         className="mt-4"
                         onClick={handleCreateEvent}
+                        sx={{
+                            fontSize: '1.2rem', // Increase the font size
+                            fontWeight: 'bold', // Optional: Make the text bold
+                        }}
                     >
                         Create Event
                     </Button>
