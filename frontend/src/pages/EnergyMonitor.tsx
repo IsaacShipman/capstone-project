@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react';
 
 import { Typography, Box, Button } from '@mui/material';
 
-import EnergyMonitorDeviceList from '../components/EnergyMonitor/EnergyMonitorDeviceList'; // Correct import
-import { fetchRegisteredDevices as fetchDevicesFromAPI } from '../handlers/DeviceHandlers'; // Rename the import to avoid conflict
+import EnergyMonitorDeviceList from '../components/EnergyMonitor/EnergyMonitorDeviceList'; 
+import { fetchRegisteredDevices as fetchDevicesFromAPI } from '../handlers/DeviceHandlers'; 
 import AddDevicePopup from '../components/EnergyMonitor/AddDevicePopup';
 
 export default function EnergyMonitor() {

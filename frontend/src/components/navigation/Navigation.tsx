@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import DeviceManagerPopup from '../EnergyMonitor/DeviceManagerPopup';
 import NavButton from './NavButton';
 import { EventWithTeams, Team, Event, NavItem } from '../../types/Types';
 import { fetchEvents } from '../../handlers/EventHandlers';

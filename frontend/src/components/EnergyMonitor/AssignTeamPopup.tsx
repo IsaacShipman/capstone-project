@@ -2,8 +2,8 @@ import React, { useEffect } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import TeamsView from '../ListView/TeamsView';
 import TeamListItem from '../ListView/TeamsView/TeamListItem';
-import { assignDeviceToTeam } from '../../handlers/DeviceHandlers'; // Adjust the import path as necessary
-import { fetchTeams } from '../../handlers/TeamHandlers'; // Adjust the import path as necessary
+import { assignDeviceToTeam } from '../../handlers/DeviceHandlers'; 
+import { fetchTeams } from '../../handlers/TeamHandlers'; 
 
 interface AssignTeamPopupProps {
     deviceId: number; 
