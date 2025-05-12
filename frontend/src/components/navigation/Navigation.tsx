@@ -109,15 +109,7 @@ const Navigation: React.FC = () => {
                 ))
             )}
 
-            <div className="flex-grow flex items-end select-none">
-                <button
-                    onClick={togglePopup}
-                    className="bg-[#3C5E70] text-white px-4 py-3 rounded-lg w-full"
-                >
-                    Manage Devices
-                </button>
-            </div>
-            {isPopupVisible && <DeviceManagerPopup onClose={togglePopup} />}
+       
         </nav>
     );
 };

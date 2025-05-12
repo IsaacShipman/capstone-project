@@ -4,17 +4,8 @@ from typing import List
 from app.api.dependancies import get_db
 from app.models.device import Device as DeviceModel
 from app.schemas.device import Device as DeviceSchema  # Import the Device schema
-
-from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import httpx
-import asyncio
-import socket
-import ipaddress
-from typing import List, Dict, Optional
-
 import time
-
 
 router = APIRouter()
 
@@ -80,4 +71,47 @@ def get_registered_devices(db: Session = Depends(get_db)):
     # Query all registered devices
     registered_devices = db.query(DeviceModel).all()
     return [DeviceSchema.from_orm(device) for device in registered_devices]
+
+class AssignDeviceRequest(BaseModel):
+    device_id: int
+    assigned_team: str
+
+@router.post("/assign-team")
+async def assign_device_to_team(request: AssignDeviceRequest, db: Session = Depends(get_db)):
+    """
+    Assign a team to a device by device_id.
+    """
+    device = db.query(DeviceModel).filter(DeviceModel.id == request.device_id).first()
+
+    if not device:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Device with ID {request.device_id} not found."
+        )
+
+    # Update the assigned team
+    device.assigned_team = request.assigned_team
+    print(f"Assigned team {request.assigned_team} to device {request.device_id}")
+    db.commit()
+
+    return {"status": "success", "message": f"Device {request.device_id} assigned to team {request.assigned_team}"}
+
+@router.post("/unlink/{device_id}")
+async def unlink_device(device_id: int, db: Session = Depends(get_db)):
+    """
+    Unlink a device by setting its assigned team to null.
+    """
+    device = db.query(DeviceModel).filter(DeviceModel.id == device_id).first()
+
+    if not device:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Device with ID {device_id} not found."
+        )
+
+    # Set the assigned team to null
+    device.assigned_team = None
+    db.commit()
+
+    return {"status": "success", "message": f"Device {device_id} unlinked successfully."}
 
