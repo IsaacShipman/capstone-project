@@ -1,7 +1,6 @@
 # Import all models to make them available when importing from models
 from app.models.event import Event
 from app.models.race import Race, RaceType
-from app.models.team import Team, VehicleType, VehicleClass
 from app.models.team_data import TeamData
 
 # Import all schemas to make them available when importing from schemas
