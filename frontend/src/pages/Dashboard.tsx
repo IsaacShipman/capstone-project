@@ -3,13 +3,40 @@ import DashboardSummary from '../components/Dashboard/DashboardSummary';
 import AddIcon from '@mui/icons-material/Add';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
 import { useEffect, useState } from 'react';
-import { fetchEvents } from '../handlers/EventHandlers';
+import { createEvent, fetchEvents } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
+import CreateEventModal from '../components/Modal/CreateEventModal';
 
 export default function Dashboard() {
     const [events, setEvents] = useState<Event[]>([]);
     const [ongoingEvent, setOngoingEvent] = useState<Event | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [newEvent, setNewEvent] = useState({
+        name: '',
+        date: '',
+        location: '',
+        description: '',
+        is_ongoing: false,
+    });
+
+    const handleOpenModal = () => setIsModalOpen(true);
+    const handleCloseModal = () => setIsModalOpen(false);
+
+   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+           const { name, value } = e.target;
+           setNewEvent((prev) => ({ ...prev, [name]: value }));
+       };
+   
+       const handleCreateEvent = async (eventData: typeof newEvent) => {
+           try {
+               const createdEvent = await createEvent(eventData);
+               setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
+               console.log('Event created successfully:', createdEvent);
+           } catch (error) {
+               console.error('Failed to create event:', error);
+           }
+       };
 
     useEffect(() => {
         const loadEvents = async () => {
@@ -58,9 +85,18 @@ export default function Dashboard() {
                 startIcon={<AddIcon />}
                 size="medium"
                 className="w-[180px] rounded-md font-bold text-lg"
-            >
-                Create New Event
-            </Button>
+                onClick={handleOpenModal}
+                >
+                    Create New Event
+                </Button>
+    
+                <CreateEventModal
+                    isOpen={isModalOpen}
+                    onClose={handleCloseModal}
+                    onCreate={handleCreateEvent}
+                    eventData={newEvent}
+                    onInputChange={handleInputChange}
+                />
 
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>

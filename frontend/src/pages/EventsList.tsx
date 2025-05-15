@@ -1,14 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { fetchEvents } from '../handlers/EventHandlers';
+import { createEvent, fetchEvents } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
+import CreateEventModal from '../components/Modal/CreateEventModal';
 
 export default function EventsList() {
     const [events, setEvents] = useState<Event[]>([]);
     const [ongoingEvent, setOngoingEvent] = useState<Event | null>(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [newEvent, setNewEvent] = useState({
+        name: '',
+        date: '',
+        location: '',
+        description: '',
+        is_ongoing: false,
+    });
+
 
     useEffect(() => {
         const loadEvents = async () => {
@@ -27,6 +37,24 @@ export default function EventsList() {
 
         loadEvents();
     }, []);
+
+    const handleOpenModal = () => setIsModalOpen(true);
+    const handleCloseModal = () => setIsModalOpen(false);
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setNewEvent((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleCreateEvent = async (eventData: typeof newEvent) => {
+        try {
+            const createdEvent = await createEvent(eventData);
+            setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
+            console.log('Event created successfully:', createdEvent);
+        } catch (error) {
+            console.error('Failed to create event:', error);
+        }
+    };
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">
@@ -51,9 +79,18 @@ export default function EventsList() {
                 startIcon={<AddIcon />}
                 size="medium"
                 className="w-[180px] rounded-md font-bold text-lg"
+                onClick={handleOpenModal}
             >
                 Create New Event
             </Button>
+
+            <CreateEventModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                onCreate={handleCreateEvent}
+                eventData={newEvent}
+                onInputChange={handleInputChange}
+            />
 
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
