@@ -9,6 +9,7 @@ class TeamBase(BaseModel):
     name: str
     vehicle_type: str
     vehicle_class: str
+    event_id: int
     position: Optional[int] = None  # Added position
     lap_time: Optional[float] = None  # Added lap_time
 

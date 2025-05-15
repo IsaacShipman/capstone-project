@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from sqlalchemy.orm import Session
 from typing import List
 from app.api.dependancies import get_db
@@ -6,6 +6,8 @@ from app.models.device import Device as DeviceModel
 from app.schemas.device import Device as DeviceSchema  # Import the Device schema
 from pydantic import BaseModel
 import time
+from app.utils.config import get_ongoing_event_id
+from app.api.routes.team_data import upload_csv_data
 
 router = APIRouter()
 
@@ -114,4 +116,40 @@ async def unlink_device(device_id: int, db: Session = Depends(get_db)):
     db.commit()
 
     return {"status": "success", "message": f"Device {device_id} unlinked successfully."}
+
+
+
+@router.post("/upload", status_code=status.HTTP_201_CREATED)
+async def upload_device_data(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    """
+    Handle CSV uploads from Raspberry Pi Pico devices.
+    """
+    # Extract the MAC address and race number from the file name
+    filename = file.filename
+    try:
+        mac_address, race_number = filename.split("_")
+        race_number = int(race_number.split(".")[0])  # Remove file extension
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid file name format. Expected format: <mac_address>_<race_number>.csv")
+
+    # Find the team ID associated with the MAC address
+    device = db.query(DeviceModel).filter(DeviceModel.mac_address == mac_address).first()
+    if not device or not device.assigned_team:
+        raise HTTPException(status_code=404, detail="Device or assigned team not found.")
+
+    team_id = device.assigned_team
+
+    # Get the ongoing event ID
+    try:
+        event_id = get_ongoing_event_id(db)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+    return await upload_csv_data(event_id, team_id, race_number, file, db)
+
+
+
+
+
 

@@ -4,12 +4,18 @@ from sqlalchemy.orm import Session
 from typing import List
 from app.api.dependancies import get_db
 from app.models.team import Team
+from app.models.event import Event  # Import Event model
 from app.schemas.team import TeamCreate, TeamUpdate, Team as TeamSchema, TeamWithRaces
 
 router = APIRouter()
 
 @router.post("/", response_model=TeamSchema, status_code=status.HTTP_201_CREATED)
 def create_team(team: TeamCreate, db: Session = Depends(get_db)):
+    # Validate event_id
+    event = db.query(Event).filter(Event.id == team.event_id).first()
+    if event is None:
+        raise HTTPException(status_code=400, detail="Invalid event_id")
+    
     db_team = Team(**team.dict())
     db.add(db_team)
     db.commit()
@@ -17,8 +23,11 @@ def create_team(team: TeamCreate, db: Session = Depends(get_db)):
     return db_team
 
 @router.get("/", response_model=List[TeamSchema])
-def read_teams(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    teams = db.query(Team).offset(skip).limit(limit).all()
+def read_teams(skip: int = 0, limit: int = 100, event_id: int = None, db: Session = Depends(get_db)):
+    query = db.query(Team)
+    if event_id is not None:
+        query = query.filter(Team.event_id == event_id)
+    teams = query.offset(skip).limit(limit).all()
     return teams
 
 @router.get("/{team_id}", response_model=TeamWithRaces)
@@ -54,6 +63,18 @@ def delete_team(team_id: int, db: Session = Depends(get_db)):
 
 @router.post("/bulk", response_model=List[TeamSchema], status_code=status.HTTP_201_CREATED)
 def create_teams(teams: List[TeamCreate], db: Session = Depends(get_db)):
+    # Validate all event_ids
+    event_ids = {team.event_id for team in teams}
+    valid_events = db.query(Event.id).filter(Event.id.in_(event_ids)).all()
+    valid_event_ids = {event.id for event in valid_events}
+    
+    invalid_event_ids = event_ids - valid_event_ids
+    if invalid_event_ids:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid event_ids: {', '.join(map(str, invalid_event_ids))}"
+        )
+    
     db_teams = [Team(**team.dict()) for team in teams]
     db.add_all(db_teams)
     db.commit()

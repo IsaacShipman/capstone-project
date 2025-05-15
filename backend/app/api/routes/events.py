@@ -5,8 +5,23 @@ from app.api.dependancies import get_db
 from app.models.event import Event
 from app.models.team import Team
 from app.schemas.event import EventCreate, EventUpdate, Event as EventSchema, EventWithRaces
+from app.utils.config import get_ongoing_event_id, set_ongoing_event_id
 
 router = APIRouter()
+
+
+
+@router.get("/getOnGoing", response_model=int)
+def get_ongoing_event(db: Session = Depends(get_db)):
+    """Get the ID of the ongoing event."""
+    return get_ongoing_event_id(db)
+
+@router.post("/setOnGoing/{event_id}", status_code=status.HTTP_200_OK)
+def set_ongoing_event(event_id: int, db: Session = Depends(get_db)):
+    """Set the ID of the ongoing event."""
+    set_ongoing_event_id(db, event_id)
+    return {"message": f"Ongoing event set to {event_id}"}
+
 
 # Create a new event
 @router.post("/", response_model=EventSchema, status_code=status.HTTP_201_CREATED)

@@ -7,10 +7,11 @@ import { createEvent, fetchEvents } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import CreateEventModal from '../components/Modal/CreateEventModal';
+import axios from 'axios';
 
 export default function Dashboard() {
     const [events, setEvents] = useState<Event[]>([]);
-    const [ongoingEvent, setOngoingEvent] = useState<Event | null>(null);
+    const [ongoingEventId, setOngoingEventId] = useState<number | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newEvent, setNewEvent] = useState({
         name: '',
@@ -23,20 +24,20 @@ export default function Dashboard() {
     const handleOpenModal = () => setIsModalOpen(true);
     const handleCloseModal = () => setIsModalOpen(false);
 
-   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-           const { name, value } = e.target;
-           setNewEvent((prev) => ({ ...prev, [name]: value }));
-       };
-   
-       const handleCreateEvent = async (eventData: typeof newEvent) => {
-           try {
-               const createdEvent = await createEvent(eventData);
-               setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
-               console.log('Event created successfully:', createdEvent);
-           } catch (error) {
-               console.error('Failed to create event:', error);
-           }
-       };
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setNewEvent((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleCreateEvent = async (eventData: typeof newEvent) => {
+        try {
+            const createdEvent = await createEvent(eventData);
+            setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
+            console.log('Event created successfully:', createdEvent);
+        } catch (error) {
+            console.error('Failed to create event:', error);
+        }
+    };
 
     useEffect(() => {
         const loadEvents = async () => {
@@ -45,11 +46,11 @@ export default function Dashboard() {
                 console.log('Fetched events:', fetchedEvents);
                 setEvents(fetchedEvents);
 
-                // Determine the ongoing event (if any)
-                const ongoing = fetchedEvents.find((event: Event) => event.is_ongoing);
-                setOngoingEvent(ongoing || null);
+                // Fetch the ongoing event ID
+                const response = await axios.get('/events/getOnGoing');
+                setOngoingEventId(response.data);
             } catch (error) {
-                console.error('Failed to fetch events:', error);
+                console.error('Failed to fetch events or ongoing event:', error);
             }
         };
 
@@ -68,16 +69,6 @@ export default function Dashboard() {
                 <DashboardSummary />
             </div>
 
-            {/* If an event is ongoing, show that event's details */}
-            {ongoingEvent && (
-                <div className="mb-6 p-2 rounded-lg shadow-sm bg-white animate-pulse-glow ">
-                    <h1 className="font-bold text-lg ml-2">Ongoing Event</h1>
-                    <div className="w-[98%]">
-                        <EventListItem event={ongoingEvent} />
-                    </div>
-                </div>
-            )}
-
             {/* Create new Event button component */}
             <Button
                 variant="contained"
@@ -86,22 +77,22 @@ export default function Dashboard() {
                 size="medium"
                 className="w-[180px] rounded-md font-bold text-lg"
                 onClick={handleOpenModal}
-                >
-                    Create New Event
-                </Button>
-    
-                <CreateEventModal
-                    isOpen={isModalOpen}
-                    onClose={handleCloseModal}
-                    onCreate={handleCreateEvent}
-                    eventData={newEvent}
-                    onInputChange={handleInputChange}
-                />
+            >
+                Create New Event
+            </Button>
+
+            <CreateEventModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                onCreate={handleCreateEvent}
+                eventData={newEvent}
+                onInputChange={handleInputChange}
+            />
 
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
             <div className="overflow-auto max-h-[48vh] rounded-lg">
-                <EventsView items={events} />
+                <EventsView items={events} ongoingEventId={ongoingEventId} />
             </div>
         </div>
     );
