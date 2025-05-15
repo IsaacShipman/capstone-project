@@ -8,6 +8,7 @@ class Command(BaseModel):
     params: Optional[Dict] = None
 
 class Device(BaseModel):
+    id: int
     ip: str
     mac_address: str  # Add mac_address field
     name: str

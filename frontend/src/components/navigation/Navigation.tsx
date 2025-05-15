@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import DeviceManagerPopup from '../EnergyMonitor/DeviceManagerPopup';
 import NavButton from './NavButton';
 import { EventWithTeams, Team, Event, NavItem } from '../../types/Types';
 import { fetchEvents } from '../../handlers/EventHandlers';
@@ -109,15 +108,7 @@ const Navigation: React.FC = () => {
                 ))
             )}
 
-            <div className="flex-grow flex items-end select-none">
-                <button
-                    onClick={togglePopup}
-                    className="bg-[#3C5E70] text-white px-4 py-3 rounded-lg w-full"
-                >
-                    Manage Devices
-                </button>
-            </div>
-            {isPopupVisible && <DeviceManagerPopup onClose={togglePopup} />}
+       
         </nav>
     );
 };
