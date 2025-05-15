@@ -33,7 +33,7 @@ export default function EnergyMonitorDeviceList() {
                 device.id === deviceId ? { ...device, team_assigned: null } : device
             )
         );
-        setRecentlyUnlinked((prev) => new Set(prev).add(deviceId)); // Add device to recently unlinked set
+
     };
 
     const handleTeamAssign = (deviceId: number, teamId: string) => {
@@ -42,6 +42,8 @@ export default function EnergyMonitorDeviceList() {
                 device.id === deviceId ? { ...device, team_assigned: teamId } : device
             )
         );
+
+    
     };
 
     // Get the current time in seconds
@@ -49,13 +51,10 @@ export default function EnergyMonitorDeviceList() {
 
     // Separate devices into active and disconnected
     const activeDevices = devices.filter(
-        (device) =>
-            recentlyUnlinked.has(device.id) || // Keep unlinked devices temporarily
-            currentTime - device.last_seen <= 120 // Check if last_seen is within 120 seconds
+        (device) => currentTime - device.last_seen <= 120 // Check if last_seen is within 120 seconds
     );
     const disconnectedDevices = devices.filter(
-        (device) =>
-            !activeDevices.includes(device) // Exclude devices in the activeDevices list
+        (device) => currentTime - device.last_seen > 120 // Check if last_seen is more than 120 seconds ago
     );
 
     return (

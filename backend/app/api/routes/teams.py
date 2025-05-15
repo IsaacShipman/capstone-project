@@ -50,3 +50,13 @@ def delete_team(team_id: int, db: Session = Depends(get_db)):
     db.delete(db_team)
     db.commit()
     return None
+
+
+@router.post("/bulk", response_model=List[TeamSchema], status_code=status.HTTP_201_CREATED)
+def create_teams(teams: List[TeamCreate], db: Session = Depends(get_db)):
+    db_teams = [Team(**team.dict()) for team in teams]
+    db.add_all(db_teams)
+    db.commit()
+    for db_team in db_teams:
+        db.refresh(db_team)
+    return db_teams

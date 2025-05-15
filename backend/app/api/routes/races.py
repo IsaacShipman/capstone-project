@@ -31,6 +31,7 @@ def read_races(skip: int = 0, limit: int = 100, event_id: Optional[int] = None, 
         query = query.filter(Race.event_id == event_id)
     
     races = query.offset(skip).limit(limit).all()
+    print(f"Filtered races: {races}")
     return races
 
 @router.get("/{race_id}", response_model=RaceWithTeams)

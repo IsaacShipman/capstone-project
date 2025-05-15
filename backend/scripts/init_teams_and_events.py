@@ -106,7 +106,7 @@ def create_races(events):
         
         for i in range(num_races):
             race_type = random.choice(RACE_TYPES)
-            race_name = f"{random.choice(race_names[race_type])} - {event['name']}"
+            race_name = f"{random.choice(race_names[race_type])}"
             
             # Set start and end times relative to the event date
             start_time = event_date + timedelta(hours=i*3)  # Races start every 3 hours

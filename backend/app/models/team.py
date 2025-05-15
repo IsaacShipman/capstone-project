@@ -8,22 +8,15 @@ from app.models.event import event_team
 from app.models.race import race_team
 
 # Enum for vehicle types
-class VehicleType(enum.Enum):
-    BIKE = "bike"
-    KART = "kart"
 
-# Enum for vehicle classes
-class VehicleClass(enum.Enum):
-    OPEN = "open"
-    STANDARD = "standard"
 
 class Team(Base):
     __tablename__ = "teams"
     
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
-    vehicle_type = Column(Enum(VehicleType), nullable=False)
-    vehicle_class = Column(Enum(VehicleClass), nullable=False)
+    vehicle_type = Column(String, nullable=False)
+    vehicle_class = Column(String, nullable=False)
     position = Column(Integer, nullable=True)  # Added position
     lap_time = Column(Float, nullable=True)   # Added lap_time
     created_at = Column(DateTime(timezone=True), server_default=func.now())

@@ -2,13 +2,13 @@
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
-from app.models.team import VehicleType, VehicleClass
+
 
 # Team schemas
 class TeamBase(BaseModel):
     name: str
-    vehicle_type: VehicleType
-    vehicle_class: VehicleClass
+    vehicle_type: str
+    vehicle_class: str
     position: Optional[int] = None  # Added position
     lap_time: Optional[float] = None  # Added lap_time
 
@@ -17,14 +17,14 @@ class TeamCreate(TeamBase):
 
 class TeamUpdate(BaseModel):
     name: Optional[str] = None
-    vehicle_type: Optional[VehicleType] = None
-    vehicle_class: Optional[VehicleClass] = None
+    vehicle_type: Optional[str] = None
+    vehicle_class: Optional[str] = None
 
 class TeamInRace(BaseModel):
     id: int
     name: str
-    vehicle_type: VehicleType
-    vehicle_class: VehicleClass
+    vehicle_type: str
+    vehicle_class: str
 
     class Config:
         orm_mode = True
