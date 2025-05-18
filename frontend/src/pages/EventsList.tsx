@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { createEvent, fetchEvents } from '../handlers/EventHandlers';
+import { createEvent, fetchEvents, fetchOngoingEventByAPI } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
@@ -16,7 +16,6 @@ export default function EventsList() {
         date: '',
         location: '',
         description: '',
-        is_ongoing: false,
     });
 
 
@@ -27,9 +26,8 @@ export default function EventsList() {
                 console.log('Fetched events:', fetchedEvents);
                 setEvents(fetchedEvents);
 
-                // Determine the ongoing event (if any)
-                const ongoing = fetchedEvents.find((event: Event) => event.is_ongoing);
-                setOngoingEvent(ongoing || null);
+                const fetchedOngoing = await fetchOngoingEventByAPI();
+                setOngoingEvent(fetchedOngoing || null);
             } catch (error) {
                 console.error('Failed to fetch events:', error);
             }

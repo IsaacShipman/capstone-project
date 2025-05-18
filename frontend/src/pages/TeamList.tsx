@@ -11,7 +11,7 @@ export default function TeamList() {
         // Fetch teams from the database
         const loadTeams = async () => {
             try {
-                const fetchedTeams = await fetchTeams();
+                const fetchedTeams = await fetchTeams(Number(eventId));
                 setTeams(fetchedTeams);
             } catch (error) {
                 console.error('Failed to fetch teams:', error);

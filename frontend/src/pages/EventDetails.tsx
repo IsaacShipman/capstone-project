@@ -7,7 +7,7 @@ import RacesView from '../components/ListView/RacesView';
 import EventSummary from '../components/EventDetails/EventSummary';
 import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/Edit';
-import { fetchEventById } from '../handlers/EventHandlers';
+import { fetchEventById, fetchOngoingEventByAPI, startEvent } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
@@ -19,13 +19,14 @@ export default function EventDetails() {
   const [event, setEvent] = useState<Event>();
   const [teams, setTeams] = useState([]);
   const [popupOpen, setPopupOpen] = useState(false);
+  const [isOngoing, setIsOngoing] = useState(false);
   const [importData, setImportData] = useState<any>(null);
   const [races, setRaces] = useState([]);
 
   useEffect(() => {
     const loadTeams = async () => {
       try {
-        const fetchedTeams = await fetchTeams();
+        const fetchedTeams = await fetchTeams(Number(eventId));
         setTeams(fetchedTeams);
       } catch (error) {
         console.error('Failed to fetch teams:', error);
@@ -42,20 +43,30 @@ export default function EventDetails() {
       }
     };
     const loadEvent = async () => {
-        try {
-          if (!eventId) {
-            console.error('Event ID is not defined');
-            return;
-          }
-          const fetchedEvent = await fetchEventById(Number(eventId));
-          setEvent(fetchedEvent);
-        } catch (error) {
-          console.error('Failed to fetch event:', error);
+      try {
+        if (!eventId) {
+          console.error('Event ID is not defined');
+          return;
         }
-      };
-  
-    loadEvent();
+        const fetchedEvent = await fetchEventById(Number(eventId));
+        setEvent(fetchedEvent);
 
+        try {
+          const ongoingEvent = await fetchOngoingEventByAPI();
+          if (eventId === ongoingEvent.id) {
+            setIsOngoing(true);
+          } else {
+            setIsOngoing(false);
+          }
+        } catch (error) {
+          console.error('Failed to fetch ongoing event:', error);
+        }
+      } catch (error) {
+        console.error('Failed to fetch event:', error);
+      }
+    };
+
+    loadEvent();
     loadTeams();
     loadRaces();
   }, [eventId]);
@@ -68,6 +79,24 @@ export default function EventDetails() {
     setPopupOpen(false);
   };
 
+  const handleStartEvent = async () => {
+    try {
+      await startEvent();
+      alert('Event started successfully');
+    } catch (error) {
+      console.error('Failed to start event:', error);
+    }
+  };
+
+  const handleEndEvent = async () => {
+    try {
+      await startEvent();
+      alert('Event ended successfully');
+    } catch (error) {
+      console.error('Failed to end event:', error);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
       <header className="mb-4 flex justify-between">
@@ -75,29 +104,51 @@ export default function EventDetails() {
           Event {eventId} Details
         </h1>
         <div className="flex gap-4">
-        <Button
-          variant="contained"
-          color="primary"
-          size="large"
-          className="w-[180px] rounded-md font-bold text-lg"
-          sx={{ alignSelf: 'right' }}
-          onClick={handlePopupOpen}
-        >
-          Import Teams
-        </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            size="large"
+            className="w-[180px] rounded-md font-bold text-lg"
+            sx={{ alignSelf: 'right' }}
+            onClick={handlePopupOpen}
+          >
+            Import Teams
+          </Button>
 
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<EditIcon />}
-          size="large"
-          className="w-[180px] rounded-md font-bold text-lg"
-          onClick={() => {
-            alert('Edit Event button clicked');
-          }}
-        >
-          Edit Event
-        </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<EditIcon />}
+            size="large"
+            className="w-[180px] rounded-md font-bold text-lg"
+            onClick={() => {
+              alert('Edit Event button clicked');
+            }}
+          >
+            Edit Event
+          </Button>
+
+          {isOngoing ? (
+            <Button
+              variant="contained"
+              color="secondary"
+              size="large"
+              className="w-[180px] rounded-md font-bold text-lg"
+              onClick={() => handleEndEvent()}
+            >
+              End Event
+            </Button>
+          ) : (
+            <Button
+              variant="contained"
+              color="success"
+              size="large"
+              className="w-[180px] rounded-md font-bold text-lg"
+              onClick={() => handleStartEvent()}
+            >
+              Start Event
+            </Button>
+          )}
         </div>
       </header>
 

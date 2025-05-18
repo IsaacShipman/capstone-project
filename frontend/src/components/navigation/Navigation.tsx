@@ -58,7 +58,7 @@ const navStructure: NavNode[] = [
                 ],
             },
         ],
-    },{
+    }, {
         title: "Energy Monitor",
         route: "/monitor",
     }
@@ -80,20 +80,24 @@ const Navigation: React.FC = () => {
             setIsLoading(true);
             try {
                 const fetchedEvents: Event[] = await fetchEvents();
-                const fetchedTeams: Team[] = await fetchTeams();
 
-                const eventsWithTeams: EventWithTeams[] = fetchedEvents.map(event => ({
-                    ...event,
-                    teams: fetchedTeams // TODO: NEED TO FILTER TEAMS BASED ON EVENT ID OR SOMEWAY
-                }));
+                const eventsWithTeams: EventWithTeams[] = await Promise.all(
+                    fetchedEvents.map(async (event) => {
+                        const teamsForEvent: Team[] = await fetchTeams(event.id);
+                        return {
+                            ...event,
+                            teams: teamsForEvent
+                        };
+                    })
+                );
 
                 setNavItems(generateNavItems(eventsWithTeams));
-
                 setIsLoading(false);
             } catch (error) {
-                console.error('Failed to fetch events:', error);
+                console.error('Failed to fetch events or teams:', error);
             }
         };
+
 
         loadEvents();
     }, []);
@@ -108,7 +112,7 @@ const Navigation: React.FC = () => {
                 ))
             )}
 
-       
+
         </nav>
     );
 };

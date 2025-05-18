@@ -1,6 +1,7 @@
 export interface Team {
     id: number;
     name: string;
+    event_id: number;
     vehicle_type: string;
     vehicle_class: string;
     races: Race[];
@@ -12,7 +13,6 @@ export interface Event {
     date: string;
     location: string;
     description?: string;
-    is_ongoing: boolean;
     created_at: string;
     updated_at?: string;
 }

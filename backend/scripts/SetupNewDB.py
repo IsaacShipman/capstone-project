@@ -4,7 +4,7 @@ import os
 def run_script(script_name, *args):
     """Run a script using subprocess with optional arguments."""
     script_path = os.path.join(os.path.dirname(__file__), script_name)
-    command = ['python3', script_path] + list(args)
+    command = ['python', script_path] + list(args)
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode == 0:
         print(f"Successfully ran {script_name} with args {args}")

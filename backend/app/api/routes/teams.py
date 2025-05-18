@@ -1,7 +1,7 @@
 # app/api/routes/teams.py
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 from app.api.dependancies import get_db
 from app.models.team import Team
 from app.schemas.team import TeamCreate, TeamUpdate, Team as TeamSchema, TeamWithRaces
@@ -17,8 +17,12 @@ def create_team(team: TeamCreate, db: Session = Depends(get_db)):
     return db_team
 
 @router.get("/", response_model=List[TeamSchema])
-def read_teams(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    teams = db.query(Team).offset(skip).limit(limit).all()
+def read_teams(skip: int = 0, limit: int = 100, event_id: Optional[int] = None,  db: Session = Depends(get_db)):
+    query = db.query(Team)
+    if event_id:
+        query = query.filter(Team.event_id == event_id)
+
+    teams = query.offset(skip).limit(limit).all()
     return teams
 
 @router.get("/{team_id}", response_model=TeamWithRaces)
