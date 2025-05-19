@@ -8,6 +8,7 @@ from pydantic import BaseModel
 import time
 from app.utils.config import get_ongoing_event_id
 from app.api.routes.team_data import upload_csv_data
+import os  # Add this import
 
 router = APIRouter()
 
@@ -121,18 +122,19 @@ async def unlink_device(device_id: int, db: Session = Depends(get_db)):
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
 async def upload_device_data(file: UploadFile = File(...), db: Session = Depends(get_db)):
-    """
-    Handle CSV uploads from Raspberry Pi Pico devices.
-    """
-    # Extract the MAC address and race number from the file name
-    filename = file.filename
+
+    # Extract only the file name in case a full path is provided
+    filename = os.path.basename(file.filename)
     try:
         mac_address, race_number = filename.split("_")
         race_number = int(race_number.split(".")[0])  # Remove file extension
+        print(f"Parsed mac_address: {mac_address}")
+        print(f"Race number:  {race_number}")
+
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid file name format. Expected format: <mac_address>_<race_number>.csv")
 
-    # Find the team ID associated with the MAC address
+
     device = db.query(DeviceModel).filter(DeviceModel.mac_address == mac_address).first()
     if not device or not device.assigned_team:
         raise HTTPException(status_code=404, detail="Device or assigned team not found.")
@@ -142,7 +144,7 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
     # Get the ongoing event ID
     try:
         event_id = get_ongoing_event_id(db)
-    except ValueError as e:
+    except ValueError as e:   
         raise HTTPException(status_code=400, detail=str(e))
 
 
