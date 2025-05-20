@@ -1,7 +1,7 @@
-import { fetchTeamById } from "../../handlers/TeamHandlers";
-import React, { useEffect, useState } from "react";
-import { Team } from "../../types/Types";
-import TextBox from "./TextBox";
+import { fetchTeamById } from '../../handlers/TeamHandlers';
+import React, { useEffect, useState } from 'react';
+import { Team } from '../../types/Types';
+import TextBox from './TextBox';
 
 interface TeamSummaryProps {
     team: Team | undefined;
@@ -10,18 +10,27 @@ interface TeamSummaryProps {
     bestRaceTime: number;
 }
 
-const TeamSummary: React.FC<TeamSummaryProps> = ({ team, totalRaces, averageEfficiency, bestRaceTime }) => {
-    console.log("Found team:", team);
+const TeamSummary: React.FC<TeamSummaryProps> = ({
+    team,
+    totalRaces,
+    averageEfficiency,
+    bestRaceTime,
+}) => {
     return (
         <div>
             {/* Show team data or loading message */}
             {team ? (
                 <div className="flex flex-col gap-1 border-2 border-[#F3F3F3] rounded-lg text-[#7b7e81] p-4">
-                    <h1 className="text-3xl text-[#2C3E50] font-extrabold mt-4 mb-4">Performance Summary</h1>
+                    <h1 className="text-3xl text-[#2C3E50] font-extrabold mt-4 mb-4">
+                        Performance Summary
+                    </h1>
                     <div className="flex flex-wrap">
                         <TextBox title="Event Races" text={String(totalRaces)}></TextBox>
-                        <TextBox title="Average Efficiency" text={String(averageEfficiency * 100) + "%"}></TextBox>
-                        <TextBox title="Best Race Time" text={String(bestRaceTime) + "s"}></TextBox>
+                        <TextBox
+                            title="Average Efficiency"
+                            text={String(averageEfficiency * 100) + '%'}
+                        ></TextBox>
+                        <TextBox title="Best Race Time" text={String(bestRaceTime) + 's'}></TextBox>
                     </div>
                 </div>
             ) : (
@@ -31,6 +40,6 @@ const TeamSummary: React.FC<TeamSummaryProps> = ({ team, totalRaces, averageEffi
             )}
         </div>
     );
-}
+};
 
 export default TeamSummary;

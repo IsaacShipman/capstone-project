@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react';
 import MonitorListItem from '../ListView/MonitorsView/MonitorListItem';
 import { fetchRegisteredDevices } from '../../handlers/DeviceHandlers';
 
-export default function EnergyMonitorDeviceList() {
-    const [devices, setDevices] = useState<{ id: number; team_assigned: any; last_seen: number; [key: string]: any }[]>([]);
+interface EnergyMonitorDeviceListProps {
+    eventId: number;
+}
+
+export default function EnergyMonitorDeviceList({ eventId }: EnergyMonitorDeviceListProps) {
+    const [devices, setDevices] = useState<{ id: number; team_assigned: any; last_seen: number;[key: string]: any }[]>([]);
     const [recentlyUnlinked, setRecentlyUnlinked] = useState<Set<number>>(new Set()); // Track recently unlinked devices
 
     useEffect(() => {
@@ -43,7 +47,7 @@ export default function EnergyMonitorDeviceList() {
             )
         );
 
-    
+
     };
 
     // Get the current time in seconds
@@ -71,6 +75,7 @@ export default function EnergyMonitorDeviceList() {
                         {activeDevices.map((device) => (
                             <MonitorListItem
                                 key={device.id}
+                                eventId={eventId}
                                 device={device}
                                 onDeviceUnlink={handleDeviceUnlink}
                                 onTeamAssign={handleTeamAssign} // Pass the callback
@@ -86,6 +91,7 @@ export default function EnergyMonitorDeviceList() {
                         {disconnectedDevices.map((device) => (
                             <MonitorListItem
                                 key={device.id}
+                                eventId={eventId}
                                 device={device}
                                 onDeviceUnlink={handleDeviceUnlink}
                                 onTeamAssign={handleTeamAssign} // Pass the callback

@@ -1,10 +1,13 @@
 # app/api/routes/teams.py
+from app.models.race import Race
+from app.models.team_data import TeamData
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 from app.api.dependancies import get_db
 from app.models.team import Team
-from app.schemas.team import TeamCreate, TeamUpdate, Team as TeamSchema, TeamWithRaces
+from app.schemas.team import TeamCreate, TeamUpdate, Team as TeamSchema
+from datetime import datetime as Datetime
 
 router = APIRouter()
 
@@ -14,14 +17,34 @@ def create_team(team: TeamCreate, db: Session = Depends(get_db)):
     db.add(db_team)
     db.commit()
     db.refresh(db_team)
+
+    # If event_id exists, add TeamData for each race in the event
+    if db_team.event_id:
+        races = db.query(Race).filter(Race.event_id == db_team.event_id).all()
+        for race in races:
+            team_data = TeamData(
+                team_id=db_team.id,
+                race_id=race.id,
+                time=Datetime.now(),
+                voltage=-1,
+                current=-1,
+                power=-1,
+            )
+            db.add(team_data)
+        db.commit()
+
     return db_team
 
 @router.get("/", response_model=List[TeamSchema])
-def read_teams(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    teams = db.query(Team).offset(skip).limit(limit).all()
+def read_teams(skip: int = 0, limit: int = 100, event_id: Optional[int] = None,  db: Session = Depends(get_db)):
+    query = db.query(Team)
+    if event_id:
+        query = query.filter(Team.event_id == event_id)
+
+    teams = query.offset(skip).limit(limit).all()
     return teams
 
-@router.get("/{team_id}", response_model=TeamWithRaces)
+@router.get("/{team_id}", response_model=TeamSchema)
 def read_team(team_id: int, db: Session = Depends(get_db)):
     team = db.query(Team).filter(Team.id == team_id).first()
     if team is None:

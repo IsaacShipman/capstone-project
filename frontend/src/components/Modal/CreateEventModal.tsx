@@ -9,14 +9,12 @@ interface CreateEventModalProps {
         date: string;
         location: string;
         description: string;
-        is_ongoing: boolean;
     }) => void;
     eventData: {
         name: string;
         date: string;
         location: string;
         description: string;
-        is_ongoing: boolean;
     };
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
@@ -100,16 +98,6 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                     rows={3}
                     value={eventData.description}
                     onChange={onInputChange}
-                />
-                <FormControlLabel
-                    control={
-                        <Checkbox
-                            name="is_ongoing"
-                            checked={eventData.is_ongoing}
-                            onChange={onInputChange}
-                        />
-                    }
-                    label="Is Ongoing"
                 />
                 <Button
                     variant="contained"

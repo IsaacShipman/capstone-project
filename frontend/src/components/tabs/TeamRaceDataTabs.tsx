@@ -1,25 +1,37 @@
-import * as React from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import TabPanel from './TabPanel';
-import { Team, TeamRaceData } from '../../types/Types';
+import { Race, Team, TeamRaceData } from '../../types/Types';
 import TeamRaceChart from '../TeamDetails/TeamRaceChart';
+import { useState, useEffect } from 'react';
+import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 
 interface TeamRaceDataTabsProps {
     team: Team | undefined;
     eventId: number;
-    teamRaceData: Record<number, TeamRaceData | null>;
+    teamRaceData: Record<number, TeamRaceData[] | null>;
 }
 
 const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, teamRaceData }) => {
-    const [value, setValue] = React.useState(0);
+    const [value, setValue] = useState(0);
+    const [races, setRaces] = useState<Race[]>([]);
+
+    useEffect(() => {
+        const getRaces = async () => {
+            if (!team) return;
+            const races = await fetchRacesByEventId(eventId);
+            setRaces(races);
+        };
+
+        getRaces();
+    }, []);
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
     };
 
-    if (!team) {
+    if (!team || !teamRaceData) {
         return (
             <div className="flex flex-col gap-4">
                 <h1 className="text-2xl font-bold text-[#2C3E50]">Loading...</h1>
@@ -54,26 +66,27 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                             },
                         }}
                     >
-                        {team?.races.map((race, index) => {
+                        {races.map((race, index) => {
                             if (race.event_id != eventId) {
                                 return null;
                             }
-                            return (
-                                <Tab key={index} label={race.name} />
-                            );
+                            return <Tab key={index} label={race.name} />;
                         })}
                     </Tabs>
                 </Box>
-                {team?.races.map((race, index) => {
+                {races.map((race, index) => {
                     return (
                         <TabPanel value={value} index={index}>
-                            <TeamRaceChart race={race} teamRaceData={teamRaceData[race.id]}></TeamRaceChart>
+                            <TeamRaceChart
+                                race={race}
+                                teamRaceData={teamRaceData[race.id] ?? null}
+                            ></TeamRaceChart>
                         </TabPanel>
                     );
                 })}
             </Box>
         </div>
     );
-}
+};
 
 export default TeamRaceDataTabs;

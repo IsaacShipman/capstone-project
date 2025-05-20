@@ -5,7 +5,6 @@ from datetime import datetime
 
 # TeamData schemas
 class TeamDataBase(BaseModel):
-    event_id: int  # Add event_id
     race_id: int
     team_id: int
     time: datetime
@@ -28,4 +27,4 @@ class TeamData(TeamDataBase):
     updated_at: Optional[datetime] = None
 
     class Config:
-        orm_mode = True
+        from_attributes = True

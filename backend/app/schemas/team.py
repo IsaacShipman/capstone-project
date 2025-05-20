@@ -9,8 +9,10 @@ class TeamBase(BaseModel):
     name: str
     vehicle_type: str
     vehicle_class: str
+    event_id: int
     position: Optional[int] = None  # Added position
     lap_time: Optional[float] = None  # Added lap_time
+    
 
 class TeamCreate(TeamBase):
     pass
@@ -32,6 +34,7 @@ class TeamInRace(BaseModel):
 class Team(TeamBase):
     id: int
     created_at: datetime
+    event_id: int
     updated_at: Optional[datetime] = None
 
     class Config:
@@ -44,15 +47,3 @@ class EventInTeam(BaseModel):
     
     class Config:
         orm_mode = True
-
-# Schema for team with events and races information
-class TeamWithRaces(Team):
-    races: List["RaceInEvent"] = []
-    events: List[EventInTeam] = [] 
-
-    class Config:
-        orm_mode = True
-
-# This is needed to avoid circular imports
-from app.schemas.race import RaceInEvent
-TeamWithRaces.update_forward_refs()

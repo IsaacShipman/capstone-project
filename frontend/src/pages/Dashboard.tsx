@@ -3,7 +3,7 @@ import DashboardSummary from '../components/Dashboard/DashboardSummary';
 import AddIcon from '@mui/icons-material/Add';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
 import { useEffect, useState } from 'react';
-import { createEvent, fetchEvents } from '../handlers/EventHandlers';
+import { createEvent, fetchEvents, fetchOngoingEventByAPI } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import CreateEventModal from '../components/Modal/CreateEventModal';
@@ -17,26 +17,25 @@ export default function Dashboard() {
         date: '',
         location: '',
         description: '',
-        is_ongoing: false,
     });
 
     const handleOpenModal = () => setIsModalOpen(true);
     const handleCloseModal = () => setIsModalOpen(false);
 
-   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-           const { name, value } = e.target;
-           setNewEvent((prev) => ({ ...prev, [name]: value }));
-       };
-   
-       const handleCreateEvent = async (eventData: typeof newEvent) => {
-           try {
-               const createdEvent = await createEvent(eventData);
-               setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
-               console.log('Event created successfully:', createdEvent);
-           } catch (error) {
-               console.error('Failed to create event:', error);
-           }
-       };
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setNewEvent((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleCreateEvent = async (eventData: typeof newEvent) => {
+        try {
+            const createdEvent = await createEvent(eventData);
+            setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
+            console.log('Event created successfully:', createdEvent);
+        } catch (error) {
+            console.error('Failed to create event:', error);
+        }
+    };
 
     useEffect(() => {
         const loadEvents = async () => {
@@ -46,7 +45,7 @@ export default function Dashboard() {
                 setEvents(fetchedEvents);
 
                 // Determine the ongoing event (if any)
-                const ongoing = fetchedEvents.find((event: Event) => event.is_ongoing);
+                const ongoing = await fetchOngoingEventByAPI();
                 setOngoingEvent(ongoing || null);
             } catch (error) {
                 console.error('Failed to fetch events:', error);
@@ -86,17 +85,17 @@ export default function Dashboard() {
                 size="medium"
                 className="w-[180px] rounded-md font-bold text-lg"
                 onClick={handleOpenModal}
-                >
-                    Create New Event
-                </Button>
-    
-                <CreateEventModal
-                    isOpen={isModalOpen}
-                    onClose={handleCloseModal}
-                    onCreate={handleCreateEvent}
-                    eventData={newEvent}
-                    onInputChange={handleInputChange}
-                />
+            >
+                Create New Event
+            </Button>
+
+            <CreateEventModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                onCreate={handleCreateEvent}
+                eventData={newEvent}
+                onInputChange={handleInputChange}
+            />
 
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>

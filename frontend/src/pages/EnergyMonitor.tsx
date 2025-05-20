@@ -2,19 +2,22 @@ import { useState, useEffect } from 'react';
 
 import { Typography, Box, Button } from '@mui/material';
 
-import EnergyMonitorDeviceList from '../components/EnergyMonitor/EnergyMonitorDeviceList'; 
-import { fetchRegisteredDevices as fetchDevicesFromAPI } from '../handlers/DeviceHandlers'; 
+import EnergyMonitorDeviceList from '../components/EnergyMonitor/EnergyMonitorDeviceList';
+import { fetchRegisteredDevices as fetchDevicesFromAPI } from '../handlers/DeviceHandlers';
 import AddDevicePopup from '../components/EnergyMonitor/AddDevicePopup';
+import { Event } from '../types/Types';
+import { fetchOngoingEventByAPI } from '../handlers/EventHandlers';
 
 export default function EnergyMonitor() {
     const [devices, setDevices] = useState<any>([]);
     const [loading, setLoading] = useState(false);
     const [isAddDevicePopupOpen, setIsAddDevicePopupOpen] = useState(false);
+    const [ongoingEvent, setOngoingEvent] = useState<Event>();
 
     const fetchDevices = async () => {
         setLoading(true);
         try {
-            const response = await fetchDevicesFromAPI(); 
+            const response = await fetchDevicesFromAPI();
             setDevices(response);
         } catch (error) {
             console.error('Error fetching registered devices:', error);
@@ -23,8 +26,18 @@ export default function EnergyMonitor() {
         }
     };
 
+    const fetchOngoingEvent = async () => {
+        try {
+            const response = await fetchOngoingEventByAPI();
+            setOngoingEvent(response);
+        } catch (error) {
+            console.error('Error fetching ongoing event:', error);
+        }
+    }
+
     useEffect(() => {
-        fetchDevices(); 
+        fetchDevices();
+        fetchOngoingEvent();
     }, []);
 
     const handleOpenAddDevicePopup = () => {
@@ -49,12 +62,12 @@ export default function EnergyMonitor() {
                     Add Device
                 </Button>
             </Box>
-    
 
 
-            <EnergyMonitorDeviceList /> 
 
-            <AddDevicePopup 
+            <EnergyMonitorDeviceList eventId={Number(ongoingEvent)} />
+
+            <AddDevicePopup
                 open={isAddDevicePopupOpen}
                 onClose={handleCloseAddDevicePopup}
                 onDeviceAdded={handleDeviceAdded}

@@ -1,10 +1,9 @@
 # app/models/team.py
-from sqlalchemy import Column, Integer, String, DateTime, Enum, Float
+from sqlalchemy import Column, Integer, String, DateTime, Enum, Float, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 import enum
 from app.database import Base
-from app.models.event import event_team
 from app.models.race import race_team
 
 # Enum for vehicle types
@@ -17,12 +16,12 @@ class Team(Base):
     name = Column(String, nullable=False)
     vehicle_type = Column(String, nullable=False)
     vehicle_class = Column(String, nullable=False)
+    event_id = Column(Integer, ForeignKey("events.id"), nullable=True)
     position = Column(Integer, nullable=True)  # Added position
     lap_time = Column(Float, nullable=True)   # Added lap_time
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     
     # Relationships
-    events = relationship("Event", secondary=event_team, back_populates="teams")
-    races = relationship("Race", secondary=race_team, back_populates="teams")
+    event = relationship("Event", back_populates="teams")
     team_data = relationship("TeamData", back_populates="team")
