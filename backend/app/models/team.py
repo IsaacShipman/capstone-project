@@ -24,5 +24,4 @@ class Team(Base):
     
     # Relationships
     event = relationship("Event", back_populates="teams")
-    races = relationship("Race", secondary=race_team, back_populates="teams")
     team_data = relationship("TeamData", back_populates="team")

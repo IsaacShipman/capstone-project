@@ -24,6 +24,46 @@ def read_events(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     events = db.query(Event).offset(skip).limit(limit).all()
     return events
 
+# Get ongoing event
+@router.get("/ongoing", response_model=EventSchema)
+def get_ongoing_event(db: Session = Depends(get_db)):
+    ongoing = db.query(OngoingEvent).first()
+    if not ongoing or not ongoing.ongoing_event_id:
+        raise HTTPException(status_code=204, detail="No ongoing event")
+    
+    event = db.query(Event).filter(Event.id == ongoing.ongoing_event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    return event
+
+# Set an ongoing event
+@router.post("/ongoing/{event_id}")
+def set_ongoing_event(event_id: int, db: Session = Depends(get_db)):
+    event = db.query(Event).filter(Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    ongoing = db.query(OngoingEvent).first()
+    if not ongoing:
+        settings = OngoingEvent(ongoing_event_id=event_id)
+        db.add(settings)
+    else:
+        ongoing.ongoing_event_id = event_id
+
+    db.commit()
+    return {"message": f"Ongoing event set to event {event_id}"}
+
+# End ongoing event
+@router.delete("/ongoing")
+def end_ongoing_event(db: Session = Depends(get_db)):
+    ongoing = db.query(OngoingEvent).first()
+    if not ongoing:
+        raise HTTPException(status_code=404, detail="No ongoing event configured")
+    
+    db.delete(ongoing)
+    db.commit()
+    return {"message": "Ongoing event ended"}
+
 # Get details for a specific event by ID (including related races)
 @router.get("/{event_id}", response_model=EventWithRaces)
 def read_event(event_id: int, db: Session = Depends(get_db)):
@@ -60,44 +100,3 @@ def delete_event(event_id: int, db: Session = Depends(get_db)):
     db.commit()
     return None
 
-# Get ongoing event
-@router.get("/ongoing", response_model=EventSchema)
-def get_ongoing_event(db: Session = Depends(get_db)):
-    ongoing = db.query(OngoingEvent).first()
-    if not ongoing or not ongoing.ongoing_event_id:
-        raise HTTPException(status_code=404, detail="No ongoing event configured")
-    
-    event = db.query(Event).filter(Event.id == ongoing.ongoing_event_id).first()
-    if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
-    from fastapi.encoders import jsonable_encoder
-    print("Loaded Event Data:", jsonable_encoder(event))
-    
-    return event
-
-# Set an ongoing event
-@router.post("/ongoing/{event_id}")
-def set_ongoing_event(event_id: int, db: Session = Depends(get_db)):
-    event = db.query(Event).filter(Event.id == event_id).first()
-    if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
-    ongoing = db.query(OngoingEvent).first()
-    if not ongoing:
-        settings = OngoingEvent(ongoing_event_id=event_id)
-        db.add(settings)
-    else:
-        ongoing.ongoing_event_id = event_id
-
-    db.commit()
-    return {"message": f"Ongoing event set to event {event_id}"}
-
-# End ongoing event
-@router.delete("/ongoing")
-def end_ongoing_event(db: Session = Depends(get_db)):
-    ongoing = db.query(OngoingEvent).first()
-    if not ongoing:
-        raise HTTPException(status_code=404, detail="No ongoing event configured")
-    
-    db.delete(ongoing)
-    db.commit()
-    return {"message": "Ongoing event ended"}

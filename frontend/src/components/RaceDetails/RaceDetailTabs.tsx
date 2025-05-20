@@ -2,10 +2,10 @@ import * as React from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
-import TabPanel from './TabPanel';
+import TabPanel from '../tabs/TabPanel';
 import { useState } from 'react';
 import { Race, Team, TeamRaceData } from '../../types/Types';
-import RaceDetailsDashboard from '../RaceDetails/RaceDetailsDashboard';
+import RaceDetailsDashboard from './RaceDetailsDashboard';
 
 interface RaceDetailTabsProps {
     eventId: number;
@@ -32,7 +32,8 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ eventId, raceData, team
         <div className="bg-white rounded-xl p-2 shadow-md">
             <Box sx={{ width: '100%' }}>
                 <Box>
-                    <Tabs value={value}
+                    <Tabs
+                        value={value}
                         onChange={(_e, newValue) => handleChange(newValue)}
                         sx={{
                             borderBottom: 1,
@@ -49,7 +50,8 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ eventId, raceData, team
                             '.MuiTabs-flexContainer': {
                                 gap: '30px',
                             },
-                        }}>
+                        }}
+                    >
                         <Tab label="Dashboard" />
                         <Tab label="Results" />
                         <Tab label="Team Details" />
@@ -67,6 +69,6 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ eventId, raceData, team
             </Box>
         </div>
     );
-}
+};
 
 export default RaceDetailTabs;

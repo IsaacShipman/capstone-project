@@ -47,15 +47,3 @@ class EventInTeam(BaseModel):
     
     class Config:
         orm_mode = True
-
-# Schema for team with events and races information
-class TeamWithRaces(Team):
-    races: List["RaceInEvent"] = []
-    events: List[EventInTeam] = [] 
-
-    class Config:
-        orm_mode = True
-
-# This is needed to avoid circular imports
-from app.schemas.race import RaceInEvent
-TeamWithRaces.update_forward_refs()

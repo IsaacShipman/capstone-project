@@ -47,8 +47,8 @@ export interface Device {
 }
 
 export interface TeamRaceData {
-    times: string[];
-    voltages: number[];
-    currents: number[];
-    powers: number[];
+    time: string;
+    voltage: number;
+    current: number;
+    power: number;
 }
