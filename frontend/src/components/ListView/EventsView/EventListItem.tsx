@@ -7,6 +7,8 @@ import {
     ListItemText,
     ThemeProvider,
 } from '@mui/material';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import ListItem from '@mui/material/ListItem';
 import { Event } from '../../../types/Types';
 
@@ -32,14 +34,49 @@ function formatDate(dateString: string): string {
     }).format(date);
 }
 
-export default function EventListItem({ event }: { event: Event }) {
+export default function EventListItem({
+    event,
+    ongoingEventId,
+}: {
+    event: Event;
+    ongoingEventId: number | null;
+}) {
+    const [isOngoing, setIsOngoing] = useState(ongoingEventId === event.id);
+
+    const handleToggleEventStatus = async () => {
+        try {
+            const newOngoingEventId = isOngoing ? -1 : event.id;
+            await axios.post(`/events/setOnGoing/${newOngoingEventId}`);
+
+            // Update the local state to reflect the change
+            setIsOngoing(!isOngoing);
+        } catch (error) {
+            console.error('Failed to update event status:', error);
+        }
+    };
+
+    useEffect(() => {
+        setIsOngoing(ongoingEventId === event.id);
+    }, [ongoingEventId, event.id]);
+
     if (!event) {
-        return null; // Handle the case where team is undefined
+        return null; // Handle the case where event is undefined
     }
 
     return (
         <ThemeProvider theme={theme}>
-            <ListItemButton href={`/events/${event.id}`} className={`shadow-md`} sx={{ borderLeft: "6px solid #39a6f2", p: 2, mb: 2, borderRadius: 2, backgroundColor: '#ffffff', '&:hover': { backgroundColor: '#f8f8f8' } }}>
+            <ListItemButton
+                href={`/events/${event.id}`}
+                className={`shadow-md`}
+                sx={{
+                    borderLeft: "6px solid #39a6f2",
+                    p: 2,
+                    mb: 2,
+                    borderRadius: 2,
+                    backgroundColor: '#ffffff',
+                    '&:hover': { backgroundColor: '#f8f8f8' },
+                }}
+            >
                 <ListItemAvatar>
                     <Avatar>E</Avatar>
                 </ListItemAvatar>
@@ -66,9 +103,16 @@ export default function EventListItem({ event }: { event: Event }) {
                         },
                     }}
                 />
+
+                {/* Add Start/Finish Button */}
+                <Button
+                    variant="contained"
+                    color={isOngoing ? 'secondary' : 'primary'}
+                    onClick={handleToggleEventStatus}
+                >
+                    {isOngoing ? 'Finish' : 'Start'}
+                </Button>
             </ListItemButton>
-
-
         </ThemeProvider>
     );
 }

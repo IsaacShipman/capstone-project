@@ -22,8 +22,10 @@ async def upload_csv_data(
     file: UploadFile = File(...), 
     db: Session = Depends(get_db)
 ):
-    """Upload team data from a CSV file for a specific team and race."""
-    # Validate race and team exist
+
+    event = db.query(Event).filter(Event.id == event_id).first()
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
     race = db.query(Race).filter(Race.id == race_id).first()
     if not race:
         raise HTTPException(status_code=404, detail="Race not found")
@@ -50,9 +52,11 @@ async def upload_csv_data(
         # Parse CSV
         csv_reader = csv.DictReader(csv_file)
         required_headers = ["time", "voltage", "current", "power"]
-        
+
+        # Normalize headers to lowercase
+        headers = [header.lower() for header in csv_reader.fieldnames] if csv_reader.fieldnames else []
+
         # Validate headers
-        headers = csv_reader.fieldnames
         if not headers or not all(header in headers for header in required_headers):
             raise HTTPException(
                 status_code=400,
@@ -65,13 +69,19 @@ async def upload_csv_data(
         error_records = 0
         
         for row in csv_reader:
+            # Normalize row keys to lowercase
+            row = {key.lower(): value for key, value in row.items()}
             try:
                 # Parse time
                 try:
-                    time_value = datetime.fromisoformat(row["time"])
+                    # Assume the date is today if only time is provided
+                    time_value = datetime.strptime(row["time"], "%H:%M").replace(
+                        year=datetime.now().year,
+                        month=datetime.now().month,
+                        day=datetime.now().day
+                    )
                 except ValueError:
-                    # Try another common format if ISO format fails
-                    time_value = datetime.strptime(row["time"], "%Y-%m-%d %H:%M:%S")
+                    raise HTTPException(status_code=400, detail=f"Invalid time format: {row['time']}")
                 
                 # Create team data object
                 team_data_obj = TeamData(

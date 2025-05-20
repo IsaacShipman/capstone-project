@@ -7,10 +7,11 @@ import { createEvent, fetchEvents, fetchOngoingEventByAPI } from '../handlers/Ev
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import CreateEventModal from '../components/Modal/CreateEventModal';
+import axios from 'axios';
 
 export default function Dashboard() {
     const [events, setEvents] = useState<Event[]>([]);
-    const [ongoingEvent, setOngoingEvent] = useState<Event | null>(null);
+    const [ongoingEventId, setOngoingEventId] = useState<number | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newEvent, setNewEvent] = useState({
         name: '',
@@ -44,11 +45,13 @@ export default function Dashboard() {
                 console.log('Fetched events:', fetchedEvents);
                 setEvents(fetchedEvents);
 
+
                 // Determine the ongoing event (if any)
                 const ongoing = await fetchOngoingEventByAPI();
                 setOngoingEvent(ongoing || null);
+
             } catch (error) {
-                console.error('Failed to fetch events:', error);
+                console.error('Failed to fetch events or ongoing event:', error);
             }
         };
 
@@ -66,16 +69,6 @@ export default function Dashboard() {
             <div className="mb-4">
                 <DashboardSummary />
             </div>
-
-            {/* If an event is ongoing, show that event's details */}
-            {ongoingEvent && (
-                <div className="mb-6 p-2 rounded-lg shadow-sm bg-white animate-pulse-glow ">
-                    <h1 className="font-bold text-lg ml-2">Ongoing Event</h1>
-                    <div className="w-[98%]">
-                        <EventListItem event={ongoingEvent} />
-                    </div>
-                </div>
-            )}
 
             {/* Create new Event button component */}
             <Button
@@ -100,7 +93,7 @@ export default function Dashboard() {
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
             <div className="overflow-auto max-h-[48vh] rounded-lg">
-                <EventsView items={events} />
+                <EventsView items={events} ongoingEventId={ongoingEventId} />
             </div>
         </div>
     );

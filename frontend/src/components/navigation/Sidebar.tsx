@@ -1,3 +1,4 @@
+import { Button } from '@mui/material';
 import Navigation from './Navigation';
 
 interface SidebarProps { }
@@ -10,6 +11,8 @@ const Sidebar: React.FC<SidebarProps> = () => {
             </h2>
             <div className="border-b-2 w-full border-gray-500" />
             <Navigation />
+
+           
         </div>
     );
 };

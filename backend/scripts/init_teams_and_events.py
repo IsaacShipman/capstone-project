@@ -64,19 +64,23 @@ race_names = {
     "endurance": ["Marathon Race"]
 }
 
-def create_teams():
+def create_teams(events):
     """Create teams using the API"""
     created_teams = []
     
-    for team in team_data:
+    for i, team in enumerate(team_data):
+        # Assign an event_id to the team (cycle through events)
+        event = events[i % len(events)]  
+        team["event_id"] = event["id"]  
+        
         try:
             response = requests.post(f"{BASE_URL}/teams/", json=team)
             response.raise_for_status()
             created_team = response.json()
             created_teams.append(created_team)
-            print(f"Created team: {created_team['name']} (ID: {created_team['id']}) - {created_team['vehicle_type']} {created_team['vehicle_class']}")
+            print(f"Created team: {created_team['name']} (ID: {created_team['id']}) - Event: {event['name']} (ID: {event['id']})")
         except requests.exceptions.RequestException as e:
-            print(f"Failed to create team {team['name']}: {str(e)}")
+            print(f"Failed to create team {team['name']} for event {event['name']}: {str(e)}")
     
     return created_teams
 
@@ -147,11 +151,13 @@ def register_teams_to_races(teams, races, events):
 def main():
     print("Starting database population script...")
     
-    print("\nCreating teams...")
-    teams = create_teams()
+   
     
     print("\nCreating events...")
     events = create_events()
+
+    print("\nCreating teams...")
+    teams = create_teams(events)
     
 
     print("\nCreating races for events...")

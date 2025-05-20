@@ -111,8 +111,6 @@ const Navigation: React.FC = () => {
                     <NavButton key={index} item={item} currentPath={currentPath} />
                 ))
             )}
-
-
         </nav>
     );
 };

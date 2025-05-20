@@ -6,6 +6,8 @@ import EventListItem from '../components/ListView/EventsView/EventListItem';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
 import CreateEventModal from '../components/Modal/CreateEventModal';
+import axios from 'axios';
+import { Typography } from '@mui/material';
 
 export default function EventsList() {
     const [events, setEvents] = useState<Event[]>([]);
@@ -28,6 +30,7 @@ export default function EventsList() {
 
                 const fetchedOngoing = await fetchOngoingEventByAPI();
                 setOngoingEvent(fetchedOngoing || null);
+
             } catch (error) {
                 console.error('Failed to fetch events:', error);
             }
@@ -65,7 +68,9 @@ export default function EventsList() {
                 <div className="mb-6 p-2 rounded-lg shadow-sm bg-white animate-pulse-glow ">
                     <h1 className="font-bold text-lg ml-2">Ongoing Event</h1>
                     <div className="w-[98%]">
-                        <EventListItem event={ongoingEvent} />
+                        <Typography variant="h6" className="font-bold text-lg ml-2">
+                            {ongoingEvent.name}
+                        </Typography>
                     </div>
                 </div>
             )}
@@ -93,7 +98,7 @@ export default function EventsList() {
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
             <div className="overflow-auto max-h-[58vh] rounded-lg">
-                <EventsView items={events} />
+                <EventsView items={events} ongoingEventId={ongoingEvent ? ongoingEvent.id : null} />
             </div>
 
         </div>
