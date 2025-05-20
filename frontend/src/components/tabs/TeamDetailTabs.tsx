@@ -4,9 +4,7 @@ import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import TabPanel from './TabPanel';
 import TeamSummary from '../TeamDetails/TeamSummary';
-import TeamRaces from '../TeamDetails/TeamRaces';
-import { useEffect, useState } from 'react';
-import { fetchTeamById } from '../../handlers/TeamHandlers';
+import TeamRaceDataTabs from './TeamRaceDataTabs';
 import { Team, TeamRaceData } from '../../types/Types';
 
 interface TeamDetailTabsProps {
@@ -22,12 +20,33 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
         setValue(newValue);
     };
 
-    if (!teamData) {
+    if (!teamData || !teamRaceData) {
         return (
             <div className="flex flex-col gap-4">
                 <h1 className="text-2xl font-bold text-[#2C3E50]">Loading...</h1>
             </div>
         );
+    }
+
+    function getRaceTime(raceData: TeamRaceData[]): number {
+        const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
+        return times[times.length - 1] - times[0];
+    }
+
+    function getBestRaceTime(teamRaceData: Record<number, TeamRaceData[] | null>): number {
+        let bestTime = Number.MAX_VALUE;
+        // Go through all race data and find the best time
+        Object.values(teamRaceData).forEach((raceData) => {
+            if (!raceData || raceData.length === 0) return 0;
+            const raceTime = getRaceTime(raceData);
+            if (raceTime < bestTime) {
+                bestTime = raceTime;
+            }
+        });
+        if (bestTime === Number.MAX_VALUE) {
+            return 0;
+        }
+        return bestTime;
     }
 
     return (
@@ -64,9 +83,13 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         team={teamData}
                         totalRaces={Object.values(teamRaceData).length}
                         averageEfficiency={1}
-                        bestRaceTime={1}
+                        bestRaceTime={getBestRaceTime(teamRaceData)}
                     />
-                    <TeamRaces team={teamData} eventId={eventId} teamRaceData={teamRaceData} />
+                    <TeamRaceDataTabs
+                        team={teamData}
+                        eventId={eventId}
+                        teamRaceData={teamRaceData}
+                    />
                 </TabPanel>
                 <TabPanel value={value} index={1}>
                     Item Three

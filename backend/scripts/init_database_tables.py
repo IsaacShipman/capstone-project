@@ -78,7 +78,7 @@ def generate_races():
     for event_id in range(1, NUM_EVENTS + 1):
         for i in range(NUM_RACES_PER_EVENT):
             race = {
-                "name": f"{BASE_RACE_NAME}{i + 1} (Event {event_id})",
+                "name": RACE_TYPES[i],
                 "race_type": RACE_TYPES[i],
                 "start_time": (datetime.now() + timedelta(days=random.randint(1, 30), hours=random.randint(8, 18))).isoformat(),
                 "end_time": (datetime.now() + timedelta(days=random.randint(1, 30), hours=random.randint(18, 24))).isoformat(),

@@ -12,6 +12,7 @@ export default function TeamDetail() {
         teamId: string | undefined;
     }>();
     const [teamData, setTeamData] = useState<Team>();
+    // race_id : TeamRaceData[]
     const [teamRaceData, setTeamRaceData] = useState<Record<number, TeamRaceData[] | null>>({});
 
     useEffect(() => {

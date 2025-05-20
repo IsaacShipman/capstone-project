@@ -34,6 +34,15 @@ def read_races(skip: int = 0, limit: int = 100, event_id: Optional[int] = None, 
     print(f"Filtered races: {races}")
     return races
 
+# Get races by event_id
+@router.get("/event/{event_id}", response_model=List[RaceSchema])
+def read_races_by_event(event_id: int, db: Session = Depends(get_db)):
+    race = db.query(Race).filter(Race.event_id == event_id).all()
+    if not race:
+        raise HTTPException(status_code=404, detail="Race not found")
+    return race
+
+
 @router.get("/{race_id}", response_model=RaceWithTeams)
 def read_race(race_id: int, db: Session = Depends(get_db)):
     race = db.query(Race).filter(Race.id == race_id).first()
