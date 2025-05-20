@@ -26,7 +26,7 @@ export default function TeamDetail() {
         };
         fetchTeamData();
 
-        
+
     }, [teamId]);
 
     useEffect(() => {
@@ -55,12 +55,18 @@ export default function TeamDetail() {
                 console.error('Error fetching team race data:', error);
             }
         };
-    
+
         fetchAllRaces();
     }, [eventId, teamData]);
 
     return (
-        <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
+        <div className="flex flex-col gap-4 rounded-lg p-4 select-none"
+            style={{
+                flex: 1,
+                width: "100%",
+                overflowX: "hidden"
+            }}
+        >
             <header className="mb-4">
                 <h1 className="text-3xl font-extrabold text-[#2C3E50] ">Event {eventId} | Team {teamId} | {teamData?.name ?? "loading name"}</h1>
             </header>
