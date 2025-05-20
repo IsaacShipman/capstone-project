@@ -2,34 +2,35 @@ import React, { useEffect } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import TeamsView from '../ListView/TeamsView';
 import TeamListItem from '../ListView/TeamsView/TeamListItem';
-import { assignDeviceToTeam } from '../../handlers/DeviceHandlers'; 
-import { fetchTeams } from '../../handlers/TeamHandlers'; 
+import { assignDeviceToTeam } from '../../handlers/DeviceHandlers';
+import { fetchTeams } from '../../handlers/TeamHandlers';
 
 interface AssignTeamPopupProps {
-    deviceId: number; 
+    eventId: number;
+    deviceId: number;
     onClose: () => void;
     onTeamSelect: (teamId: string) => void;
 }
 
 
-export default function AssignTeamPopup({ deviceId, onClose, onTeamSelect }: AssignTeamPopupProps) {
+export default function AssignTeamPopup({ deviceId, onClose, onTeamSelect, eventId }: AssignTeamPopupProps) {
     const [teams, setTeams] = React.useState<any[]>([]); // State to hold teams
 
     useEffect(() => {
         console.log("Device ID:", deviceId);
         const loadTeams = async () => {
             try {
-                const fetchedTeams = await fetchTeams(); 
+                const fetchedTeams = await fetchTeams(eventId);
                 console.log('Fetched teams:', fetchedTeams);
-                setTeams(fetchedTeams); 
+                setTeams(fetchedTeams);
             } catch (error) {
                 console.error('Failed to fetch teams:', error);
             }
         };
         loadTeams();
 
-        
-        
+
+
     }, [deviceId]);
 
 

@@ -35,7 +35,7 @@ const Layout: React.FC<LayoutProps> = () => {
         <div className="flex flex-col h-screen">
             <div className="flex flex-1">
                 <Sidebar />
-                <div className="flex-1 p-4 bg-[#f3f3f3]">
+                <div className="flex-1 overflow-auto bg-[#f3f3f3] p-4">
                     <Outlet />
                 </div>
             </div>

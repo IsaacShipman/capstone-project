@@ -8,7 +8,6 @@ class TeamData(Base):
     __tablename__ = "team_data"
     
     id = Column(Integer, primary_key=True, index=True)
-    event_id = Column(Integer, nullable=False)  # Add event_id column
     race_id = Column(Integer, ForeignKey("races.id"), nullable=False)
     team_id = Column(Integer, ForeignKey("teams.id"), nullable=False)
     time = Column(DateTime, nullable=False)

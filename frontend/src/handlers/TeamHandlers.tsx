@@ -1,6 +1,6 @@
-export const fetchTeams = async (): Promise<any> => {
+export const fetchTeams = async (id: number): Promise<any> => {
     try {
-        const response = await fetch('http://localhost:8000/teams/');
+        const response = await fetch(`http://localhost:8000/teams/?event_id=${id}`);
         if (!response.ok) {
             throw new Error('Failed to fetch teams');
         }

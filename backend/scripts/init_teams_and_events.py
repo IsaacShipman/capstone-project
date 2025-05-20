@@ -22,7 +22,8 @@ team_data = [
     {
         "name": name,
         "vehicle_type": random.choice(VEHICLE_TYPES),
-        "vehicle_class": random.choice(VEHICLE_CLASSES)
+        "vehicle_class": random.choice(VEHICLE_CLASSES),
+        "event_id": random.randint(1, 4),  # Random event ID for each team
     }
     for name in team_names
 ]
@@ -136,17 +137,6 @@ def create_races(events):
     
     return created_races
 
-def register_teams_to_events(teams, events):
-    """Ensure all teams are registered to all events."""
-    for event in events:
-        for team in teams:
-            try:
-                response = requests.post(f"{BASE_URL}/events/{event['id']}/register-team/{team['id']}")
-                response.raise_for_status()
-                print(f"Registered team {team['name']} to event {event['name']}")
-            except requests.exceptions.RequestException as e:
-                print(f"Failed to register team {team['name']} to event {event['name']}: {str(e)}")
-
 def register_teams_to_races(teams, races, events):
     """Ensure all teams are registered to all races."""
     for race in races:
@@ -169,9 +159,7 @@ def main():
     print("\nCreating teams...")
     teams = create_teams(events)
     
-    print("\nRegistering teams to events...")
-    register_teams_to_events(teams, events)
-    
+
     print("\nCreating races for events...")
     races = create_races(events)
     

@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
 import { ListItemButton, ListItemText, ListItemAvatar, Avatar, Box, Button, Stack } from '@mui/material';
-import AssignTeamPopup from '../../EnergyMonitor/AssignTeamPopup'; 
+import AssignTeamPopup from '../../EnergyMonitor/AssignTeamPopup';
 import { assignDeviceToTeam } from '../../../handlers/DeviceHandlers';
 
 interface MonitorListItemProps {
+    eventId: number;
     device: any;
     onDeviceUnlink: (deviceId: number) => void;
-    onTeamAssign: (deviceId: number, teamId: string) => void; // Add this prop
+    onTeamAssign: (deviceId: number, teamId: string) => void;
 }
 
-export default function MonitorListItem({ device, onDeviceUnlink, onTeamAssign }: MonitorListItemProps) {
+export default function MonitorListItem({ device, onDeviceUnlink, onTeamAssign, eventId }: MonitorListItemProps) {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
     const [teamName, setTeamName] = useState<string | null>(null);
 
@@ -102,7 +103,7 @@ export default function MonitorListItem({ device, onDeviceUnlink, onTeamAssign }
                             <Button
                                 variant="contained"
                                 sx={{
-                                  backgroundColor: "#56a358"
+                                    backgroundColor: "#56a358"
                                 }}
                                 onClick={() => setIsPopupOpen(true)}
                             >
@@ -115,6 +116,7 @@ export default function MonitorListItem({ device, onDeviceUnlink, onTeamAssign }
 
             {isPopupOpen && (
                 <AssignTeamPopup
+                    eventId={eventId}
                     deviceId={device.id} // Pass the device ID to the popup
                     onClose={() => setIsPopupOpen(false)}
                     onTeamSelect={handleTeamAssign}

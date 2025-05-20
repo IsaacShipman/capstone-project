@@ -4,12 +4,16 @@ import TeamSummary from '../components/TeamDetails/TeamSummary';
 import { Team, TeamRaceData } from '../types/Types';
 import { fetchTeamById } from '../handlers/TeamHandlers';
 import TeamDetailTabs from '../components/tabs/TeamDetailTabs';
-import { fetchTeamRaceDataById } from '../handlers/TeamRaceDataHandlers';
+import { fetchAllTeamRaceDataById } from '../handlers/TeamRaceDataHandlers';
 
 export default function TeamDetail() {
-    const { eventId, teamId } = useParams<{ eventId: string | undefined; teamId: string | undefined }>();
+    const { eventId, teamId } = useParams<{
+        eventId: string | undefined;
+        teamId: string | undefined;
+    }>();
     const [teamData, setTeamData] = useState<Team>();
-    const [teamRaceData, setTeamRaceData] = useState<Record<number, TeamRaceData | null>>({});
+    // race_id : TeamRaceData[]
+    const [teamRaceData, setTeamRaceData] = useState<Record<number, TeamRaceData[] | null>>({});
 
     useEffect(() => {
         const fetchTeamData = async () => {
@@ -25,47 +29,43 @@ export default function TeamDetail() {
             }
         };
         fetchTeamData();
-
-        
     }, [teamId]);
 
     useEffect(() => {
         const fetchAllRaces = async () => {
             try {
                 if (!teamData) return;
-                const newRaceData: Record<number, TeamRaceData | null> = {};
-                for (const race of teamData.races) {
-                    if (race.event_id != Number(eventId)) {
-                        continue;
-                    }
-                    const data = await fetchTeamRaceDataById(Number(eventId), teamData.id, race.id);
-                    // parse the dates to timestamps
-                    if (data && data.times) {
-                        data.times = data.times.map((time: string) => new Date(time).getTime().toString());
-                        // Set the first timestamp to 0 and the rest to the difference from the first timestamp
-                        const firstTimestamp = parseInt(data.times[0]);
-                        data.times = data.times.map((time: string) => (parseInt(time) - firstTimestamp).toString());
-                        // Change to seconds
-                        data.times = data.times.map((time: string) => (parseInt(time) / 1000).toString());
-                    }
-                    newRaceData[race.id] = data ?? null;
+                const data = await fetchAllTeamRaceDataById(Number(teamId));
+                if (!data) {
+                    console.warn('No data found for the team');
+                    return;
                 }
+                const newRaceData: Record<number, TeamRaceData[]> = {};
+                Object.entries(data).forEach(([raceId, raceData]) => {
+                    newRaceData[Number(raceId)] = raceData as TeamRaceData[];
+                });
                 setTeamRaceData(newRaceData);
             } catch (error) {
                 console.error('Error fetching team race data:', error);
             }
         };
-    
+
         fetchAllRaces();
     }, [eventId, teamData]);
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
             <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">Event {eventId} | Team {teamId} | {teamData?.name ?? "loading name"}</h1>
+                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">
+                    Event {eventId} | Team {teamId} | {teamData?.name ?? 'loading name'}
+                </h1>
             </header>
             {eventId && teamId ? (
-                <TeamDetailTabs eventId={Number(eventId)} teamData={teamData} teamRaceData={teamRaceData} />
+                <TeamDetailTabs
+                    eventId={Number(eventId)}
+                    teamData={teamData}
+                    teamRaceData={teamRaceData}
+                />
             ) : (
                 <p className="text-red-500">Invalid event or team ID</p>
             )}

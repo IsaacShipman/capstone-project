@@ -3,7 +3,7 @@ import DashboardSummary from '../components/Dashboard/DashboardSummary';
 import AddIcon from '@mui/icons-material/Add';
 import EventListItem from '../components/ListView/EventsView/EventListItem';
 import { useEffect, useState } from 'react';
-import { createEvent, fetchEvents } from '../handlers/EventHandlers';
+import { createEvent, fetchEvents, fetchOngoingEventByAPI } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import CreateEventModal from '../components/Modal/CreateEventModal';
@@ -18,7 +18,6 @@ export default function Dashboard() {
         date: '',
         location: '',
         description: '',
-        is_ongoing: false,
     });
 
     const handleOpenModal = () => setIsModalOpen(true);
@@ -46,9 +45,11 @@ export default function Dashboard() {
                 console.log('Fetched events:', fetchedEvents);
                 setEvents(fetchedEvents);
 
-                // Fetch the ongoing event ID
-                const response = await axios.get('/events/getOnGoing');
-                setOngoingEventId(response.data);
+
+                // Determine the ongoing event (if any)
+                const ongoing = await fetchOngoingEventByAPI();
+                setOngoingEvent(ongoing || null);
+
             } catch (error) {
                 console.error('Failed to fetch events or ongoing event:', error);
             }
