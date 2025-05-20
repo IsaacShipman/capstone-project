@@ -15,7 +15,10 @@ router = APIRouter()
 @router.get("/getOnGoing", response_model=int)
 def get_ongoing_event(db: Session = Depends(get_db)):
     """Get the ID of the ongoing event."""
-    return get_ongoing_event_id(db)
+    ongoing_event_id = get_ongoing_event_id(db)
+    if ongoing_event_id is None:
+        return 0  
+    return ongoing_event_id
 
 @router.post("/setOnGoing/{event_id}", status_code=status.HTTP_200_OK)
 def set_ongoing_event(event_id: int, db: Session = Depends(get_db)):

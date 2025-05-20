@@ -11,7 +11,6 @@ def main():
         data = {
             "kart_id": fake_id,
             "hostname": f"{fake_id}.local",
-            "ip": f"192.168.50.{random.randint(2,254)}",
             "mac_address": f"00:1A:2B:{random.randint(0, 255):02X}:{random.randint(0, 255):02X}:{random.randint(0, 255):02X}"  # Add mac_address
         }
         r = requests.post(URL, json=data)

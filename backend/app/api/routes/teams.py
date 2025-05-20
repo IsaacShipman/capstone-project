@@ -7,7 +7,7 @@ from typing import List, Optional
 from app.api.dependancies import get_db
 from app.models.team import Team
 from app.models.event import Event  # Import Event model
-from app.schemas.team import TeamCreate, TeamUpdate, Team as TeamSchema, TeamWithRaces
+from app.schemas.team import TeamCreate, TeamUpdate, Team as TeamSchema
 from datetime import datetime as Datetime
 
 router = APIRouter()
@@ -80,21 +80,27 @@ def delete_team(team_id: int, db: Session = Depends(get_db)):
     return None
 
 
-@router.post("/bulk", response_model=List[TeamSchema], status_code=status.HTTP_201_CREATED)
+@router.post("/bulk", status_code=status.HTTP_201_CREATED)
 def create_teams(teams: List[TeamCreate], db: Session = Depends(get_db)):
-    # Validate all event_ids
-    event_ids = {team.event_id for team in teams}
-    valid_events = db.query(Event.id).filter(Event.id.in_(event_ids)).all()
-    valid_event_ids = {event.id for event in valid_events}
-    
-    invalid_event_ids = event_ids - valid_event_ids
-    if invalid_event_ids:
+    print(f"Received teams: {teams}")
+
+    # Validate that all teams have a valid event_id
+    event_ids = {team.event_id for team in teams}  
+    events = db.query(Event).filter(Event.id.in_(event_ids)).all()
+    valid_event_ids = {event.id for event in events}
+
+    if not event_ids.issubset(valid_event_ids):
+        invalid_ids = event_ids - valid_event_ids
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid event_ids: {', '.join(map(str, invalid_event_ids))}"
+            detail=f"Invalid event_id(s): {', '.join(map(str, invalid_ids))}"
         )
-    
-    db_teams = [Team(**team.dict()) for team in teams]
+
+    # Create Team objects
+    db_teams = [
+        Team(**team.dict())  # Remove explicit position and lap_time arguments
+        for team in teams
+    ]
     db.add_all(db_teams)
     db.commit()
     for db_team in db_teams:

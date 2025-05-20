@@ -11,7 +11,7 @@ import { Typography } from '@mui/material';
 
 export default function EventsList() {
     const [events, setEvents] = useState<Event[]>([]);
-    const [ongoingEvent, setOngoingEvent] = useState<Event | null>(null);
+    const [ongoingEvent, setOngoingEvent] = useState<number | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [newEvent, setNewEvent] = useState({
         name: '',
@@ -69,7 +69,7 @@ export default function EventsList() {
                     <h1 className="font-bold text-lg ml-2">Ongoing Event</h1>
                     <div className="w-[98%]">
                         <Typography variant="h6" className="font-bold text-lg ml-2">
-                            {ongoingEvent.name}
+                            Event
                         </Typography>
                     </div>
                 </div>
@@ -98,7 +98,7 @@ export default function EventsList() {
             {/* List of Upcoming Events component */}
             <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
             <div className="overflow-auto max-h-[58vh] rounded-lg">
-                <EventsView items={events} ongoingEventId={ongoingEvent ? ongoingEvent.id : null} />
+                <EventsView items={events} ongoingEventId={ongoingEvent} />
             </div>
 
         </div>

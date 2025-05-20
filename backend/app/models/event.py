@@ -19,4 +19,5 @@ class Event(Base):
     
     # Relationships
     races = relationship("Race", back_populates="event")
+    
     teams = relationship("Team", back_populates="event")

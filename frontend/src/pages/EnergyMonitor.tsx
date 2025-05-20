@@ -10,12 +10,14 @@ import { Event } from '../types/Types';
 import { fetchOngoingEventByAPI } from '../handlers/EventHandlers';
 
 
+
 export default function EnergyMonitor() {
     const [devices, setDevices] = useState<any>([]);
     const [loading, setLoading] = useState(false);
     const [isAddDevicePopupOpen, setIsAddDevicePopupOpen] = useState(false);
     const [isCSVUploaderOpen, setIsCSVUploaderOpen] = useState(false);
     const [ongoingEvent, setOngoingEvent] = useState<Event>();
+    const [isScanPopupOpen, setIsScanPopupOpen] = useState(false); // State for the scan popup
 
 
     const fetchDevices = async () => {
@@ -69,6 +71,14 @@ export default function EnergyMonitor() {
         // Process the uploaded data as needed
     };
 
+    const handleOpenScanPopup = () => {
+        setIsScanPopupOpen(true);
+    };
+
+    const handleCloseScanPopup = () => {
+        setIsScanPopupOpen(false);
+    };
+
     return (
         <div>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
@@ -76,15 +86,12 @@ export default function EnergyMonitor() {
                     Energy Monitor Device Manager
                 </Typography>
 
-                <Button
-                variant="contained"
-                color="primary"
-                onClick={handleOpenCSVUploader}
-                > Fake CSV Upload </Button>
-                <Button variant="contained" color="primary" onClick={handleOpenAddDevicePopup}>
-                    Add Device
-                </Button>
-
+                <Box>
+                    <Button variant="contained" color="primary" onClick={handleOpenAddDevicePopup}>
+                        Add Device
+                    </Button>
+      
+                </Box>
             </Box>
 
 
@@ -104,6 +111,8 @@ export default function EnergyMonitor() {
                     onClose={handleCloseCSVUploader}
                 />
             )}
+
+        
         </div>
     );
 }

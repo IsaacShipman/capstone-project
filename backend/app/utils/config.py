@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 from app.models.config import Config
 
-def get_ongoing_event_id(db: Session) -> int:
+def get_ongoing_event_id(db: Session) -> int | None:
     config = db.query(Config).filter(Config.key == "ongoing_event_id").first()
     if not config:
-        raise ValueError("Ongoing event ID is not set.")
+        return None  
     return config.value  
 
 def set_ongoing_event_id(db: Session, event_id: int):

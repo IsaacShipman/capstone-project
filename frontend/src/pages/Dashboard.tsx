@@ -48,7 +48,7 @@ export default function Dashboard() {
 
                 // Determine the ongoing event (if any)
                 const ongoing = await fetchOngoingEventByAPI();
-                setOngoingEvent(ongoing || null);
+                setOngoingEventId(ongoing || null);
 
             } catch (error) {
                 console.error('Failed to fetch events or ongoing event:', error);

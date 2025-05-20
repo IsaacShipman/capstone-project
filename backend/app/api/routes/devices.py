@@ -13,39 +13,34 @@ import os  # Add this import
 router = APIRouter()
 
 class DeviceRegistrationRequest(BaseModel):
-    ip: str
+    mac_address: str  
 
-@router.post("/register")
-async def register_device(info: dict, db: Session = Depends(get_db)):
-    ip = info["ip"]
-    mac_address = info["mac_address"]  # Get mac_address from request
-    hostname = info.get("hostname", "Unknown")  # Optional hostname
-    assigned_team = info.get("assigned_team")  # Get assigned_team from request
+@router.post("/register/{mac_address}")
+async def register_device(mac_address: str, db: Session = Depends(get_db)):
+    """
+    Register a device or update its last_seen timestamp based on the provided MAC address.
+    """
     now = time.time()
 
-   
-    device = db.query(DeviceModel).filter(DeviceModel.ip == ip).first()
+    # Check if the device already exists
+    device = db.query(DeviceModel).filter(DeviceModel.mac_address == mac_address).first()
     if device:
-        device.last_seen = now  # Update last_seen if device exists
-        device.mac_address = mac_address  # Update mac_address
-        device.assigned_team = assigned_team  # Update assigned_team
+        device.last_seen = now
     else:
-       
         device = DeviceModel(
-            ip=ip,
             mac_address=mac_address,
-            name=hostname,
+            name="Unknown",
             status="Active",
             last_seen=now,
-            assigned_team=assigned_team,
+            assigned_team=None,
         )
         db.add(device)
+
     db.commit()
-    return {"status": "registered"}
+    return {"status": "registered", "mac_address": mac_address}
 
 @router.post("/heartbeat")
 async def device_heartbeat(info: dict, db: Session = Depends(get_db)):
-    ip = info["ip"]
     now = time.time()
 
     # Check if the device already exists
@@ -122,18 +117,14 @@ async def unlink_device(device_id: int, db: Session = Depends(get_db)):
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
 async def upload_device_data(file: UploadFile = File(...), db: Session = Depends(get_db)):
-
-    # Extract only the file name in case a full path is provided
     filename = os.path.basename(file.filename)
     try:
         mac_address, race_number = filename.split("_")
         race_number = int(race_number.split(".")[0])  # Remove file extension
         print(f"Parsed mac_address: {mac_address}")
         print(f"Race number:  {race_number}")
-
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid file name format. Expected format: <mac_address>_<race_number>.csv")
-
 
     device = db.query(DeviceModel).filter(DeviceModel.mac_address == mac_address).first()
     if not device or not device.assigned_team:
@@ -141,14 +132,12 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
 
     team_id = device.assigned_team
 
-    # Get the ongoing event ID
     try:
         event_id = get_ongoing_event_id(db)
-    except ValueError as e:   
+    except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-
-    return await upload_csv_data(event_id, team_id, race_number, file, db)
+    return await upload_csv_data(team_id, race_number, file, db)
 
 
 

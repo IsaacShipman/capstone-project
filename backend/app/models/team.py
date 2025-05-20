@@ -1,13 +1,9 @@
 # app/models/team.py
-from sqlalchemy import Column, Integer, String, DateTime, Enum, Float, ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
-import enum
 from app.database import Base
 from app.models.race import race_team
-
-# Enum for vehicle types
-
 
 class Team(Base):
     __tablename__ = "teams"

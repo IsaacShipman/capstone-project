@@ -7,9 +7,10 @@ import axios from 'axios';
 interface CSVUploaderProps {
   onData: (data: any[]) => void;
   onClose: () => void;
+  eventId: number; // Add eventId as a prop
 }
 
-export default function CSVUploader({ onData, onClose }: CSVUploaderProps) {
+export default function CSVUploader({ onData, onClose, eventId }: CSVUploaderProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -19,39 +20,52 @@ export default function CSVUploader({ onData, onClose }: CSVUploaderProps) {
 
   const handleUpload = () => {
     if (!selectedFile) {
-      alert('Please select a file before uploading.');
-      return;
+        alert('Please select a file before uploading.');
+        return;
     }
 
     Papa.parse(selectedFile, {
-      header: true,
-      skipEmptyLines: true,
-      transformHeader: (header: string) => header.trim(),
-      complete: async function (results) {
-        const parsedData = results.data;
-        onData(parsedData);
-        console.log('Parsed CSV data:', parsedData);
+        header: true,
+        skipEmptyLines: true,
+        transformHeader: (header: string) => header.trim(),
+        complete: async function (results) {
+            const parsedData = results.data;
 
-        const isValid = parsedData.every((row: any) =>
-          row.name && row.vehicle_type && row.vehicle_class
-        );
+        
+            const dataWithEventId = parsedData.map((row: any) => ({
+                ...row,
+                event_id: eventId, 
+            }));
 
-        if (!isValid) {
-          alert('Invalid CSV format. Please ensure all required fields are present.');
-          return;
-        }
+            console.log('Parsed CSV data with event_id:', dataWithEventId);
 
-        try {
-          await axios.post('/teams/bulk', parsedData);
-          alert('Teams successfully added!');
-        } catch (error) {
-          console.error('Error sending data:', error);
-          alert('Failed to add teams. Please check the CSV format.');
-        }
-      },
-      error: function (err) {
-        console.error('Error parsing CSV:', err);
-      },
+            const isValid = dataWithEventId.every((row: any) =>
+                row.name && row.vehicle_type && row.vehicle_class && row.event_id
+            );
+
+            if (!isValid) {
+                alert('Invalid CSV format. Please ensure all required fields are present.');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/teams/bulk', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(dataWithEventId), // Send the modified data
+                });
+
+                alert('Teams successfully added!');
+            } catch (error) {
+                console.error('Error sending data:', error);
+                alert('Failed to add teams. Please check the CSV format.');
+            }
+        },
+        error: function (err) {
+            console.error('Error parsing CSV:', err);
+        },
     });
   };
 

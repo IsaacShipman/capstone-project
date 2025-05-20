@@ -7,7 +7,7 @@ import RacesView from '../components/ListView/RacesView';
 import EventSummary from '../components/EventDetails/EventSummary';
 import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/Edit';
-import { fetchEventById, fetchOngoingEventByAPI, startEvent } from '../handlers/EventHandlers';
+import { fetchEventById, fetchOngoingEventByAPI, startEvent, stopEvent } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
@@ -35,13 +35,13 @@ export default function EventDetails() {
 
     const loadRaces = async () => {
       try {
-        console.log('Event ID:', eventId);
         const fetchedRaces = await fetchRaces(Number(eventId));
         setRaces(fetchedRaces);
       } catch (error) {
-        console.error('Failed to fetch')
+        console.error('Failed to fetch races:', error);
       }
     };
+
     const loadEvent = async () => {
       try {
         if (!eventId) {
@@ -53,10 +53,12 @@ export default function EventDetails() {
 
         try {
           const ongoingEvent = await fetchOngoingEventByAPI();
-          if (eventId === ongoingEvent.id) {
-            setIsOngoing(true);
+          console.log('Ongoing event:', ongoingEvent, 'Event ID:', eventId);
+          
+          if (ongoingEvent && eventId === ongoingEvent.toString()) {
+            setIsOngoing(true); 
           } else {
-            setIsOngoing(false);
+            setIsOngoing(false); 
           }
         } catch (error) {
           console.error('Failed to fetch ongoing event:', error);
@@ -81,19 +83,25 @@ export default function EventDetails() {
 
   const handleStartEvent = async () => {
     try {
-      await startEvent();
-      alert('Event started successfully');
+        if (!eventId) {
+            console.error('Event ID is not defined');
+            return;
+        }
+        await startEvent(Number(eventId));
+  
+        setIsOngoing(true); // Update the state to reflect the ongoing event
     } catch (error) {
-      console.error('Failed to start event:', error);
+        console.error('Failed to start event:', error);
     }
   };
 
   const handleEndEvent = async () => {
     try {
-      await startEvent();
-      alert('Event ended successfully');
+        await stopEvent(Number(0));
+     
+        setIsOngoing(false); // Update the state to reflect the event has ended
     } catch (error) {
-      console.error('Failed to end event:', error);
+        console.error('Failed to end event:', error);
     }
   }
 
@@ -168,7 +176,7 @@ export default function EventDetails() {
         </div>
 
         <Modal open={popupOpen} onClose={handlePopupClose}>
-          <CSVUploader onData={setImportData} onClose={handlePopupClose} />
+          <CSVUploader onData={setImportData} onClose={handlePopupClose} eventId={Number(eventId)} />
         </Modal>
       </div>
     </div>

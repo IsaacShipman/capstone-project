@@ -5,6 +5,15 @@ interface EventSummaryProps {
     event: Event | undefined;
 }
 
+const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    }).format(date);
+};
+
 const EventSummary: React.FC<EventSummaryProps> = ({ event }) => {
     return (
         <>
@@ -12,7 +21,7 @@ const EventSummary: React.FC<EventSummaryProps> = ({ event }) => {
                 event ? (
                     <div className='flex flex-1 gap-4 max-h-[14vh]' >
                         <EventSummaryNode title="Event Name" value={event.name} />
-                        <EventSummaryNode title="Event Date" value={event.date} />
+                        <EventSummaryNode title="Event Date" value={formatDate(event.date)} />
                         <EventSummaryNode title="Location" value={event.location} />
                     </div>
                 ) : (

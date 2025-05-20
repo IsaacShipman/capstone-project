@@ -85,7 +85,7 @@ export default function MonitorListItem({ device, onDeviceUnlink, onTeamAssign, 
 
                 <ListItemText
                     primary={device.name ? `Device ${device.id}` : 'Unknown Device'}
-                    secondary={`IP: ${device.ip} | Last Seen: ${new Date(device.last_seen * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} | Team assigned: ${device.team_assigned ? device.team_assigned : 'No team linked'}`}
+                    secondary={`IP: ${device.mac_address} | Last Seen: ${new Date(device.last_seen * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} | Team assigned: ${device.team_assigned ? device.team_assigned : 'No team linked'}`}
                 />
 
                 <Box>

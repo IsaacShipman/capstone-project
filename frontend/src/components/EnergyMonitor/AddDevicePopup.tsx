@@ -20,15 +20,10 @@ export default function AddDevicePopup({ open, onClose, onDeviceAdded }: AddDevi
 
     const handleAddDevice = async () => {
         // Reset error states
-        setIpError(false);
         setMacAddressError(false);
 
         // Validate required fields
         let hasError = false;
-        if (!ip.trim()) {
-            setIpError(true);
-            hasError = true;
-        }
         if (!macAddress.trim()) {
             setMacAddressError(true);
             hasError = true;
@@ -39,7 +34,6 @@ export default function AddDevicePopup({ open, onClose, onDeviceAdded }: AddDevi
         }
 
         const deviceData = {
-            ip,
             mac_address: macAddress,
             hostname,
         };
@@ -77,15 +71,7 @@ export default function AddDevicePopup({ open, onClose, onDeviceAdded }: AddDevi
                     <Typography variant="body2" color="textSecondary" gutterBottom>
                         Fields marked with <span style={{ color: 'red' }}>*</span> are required.
                     </Typography>
-                    <TextField
-                        label="IP Address *"
-                        fullWidth
-                        margin="normal"
-                        value={ip}
-                        onChange={(e) => setIp(e.target.value)}
-                        error={ipError}
-                        helperText={ipError ? 'IP Address is required' : ''}
-                    />
+    
                     <TextField
                         label="MAC Address *"
                         fullWidth

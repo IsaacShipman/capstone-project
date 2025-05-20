@@ -27,7 +27,7 @@ export const fetchEventById = async (id: number): Promise<any> => {
 
 export const fetchOngoingEventByAPI = async (): Promise<any> => {
     try {
-        const response = await fetch('http://localhost:8000/events/ongoing');
+        const response = await fetch('http://localhost:8000/events/getOnGoing');
         if (!response.ok) {
             throw new Error('Failed to fetch ongoing event');
         }
@@ -39,10 +39,10 @@ export const fetchOngoingEventByAPI = async (): Promise<any> => {
     }
 };
 
-export const startEvent = async (): Promise<any> => {
+export const startEvent = async (eventId: number): Promise<any> => {
     try {
-        const response = await fetch(`http://localhost:8000/events/ongoing`, {
-            method: 'DELETE',
+        const response = await fetch(`http://localhost:8000/events/setOnGoing/${eventId}`, {
+            method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
@@ -60,23 +60,23 @@ export const startEvent = async (): Promise<any> => {
     }
 };
 
-export const stopEvent = async (): Promise<any> => {
+export const stopEvent = async (eventId: number): Promise<any> => {
     try {
-        const response = await fetch('http://localhost:8000/events/ongoing', {
-            method: 'DELETE',
+        const response = await fetch(`http://localhost:8000/events/setOnGoing/${eventId}`, {
+            method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
         });
 
         if (!response.ok) {
-            throw new Error('Failed to stop event');
+            throw new Error('Failed to start event');
         }
 
         const data = await response.json();
         return data;
     } catch (error) {
-        console.error('Error stopping event:', error);
+        console.error('Error starting event:', error);
         throw error;
     }
 };
