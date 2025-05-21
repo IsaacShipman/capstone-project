@@ -3,14 +3,16 @@ from sqlalchemy.orm import Session
 from typing import List
 from app.api.dependancies import get_db
 from app.models.device import Device as DeviceModel
-from app.schemas.device import Device as DeviceSchema  # Import the Device schema
+from app.schemas.device import Device as DeviceSchema  
 from pydantic import BaseModel
 import time
 from app.utils.config import get_ongoing_event_id
 from app.api.routes.team_data import upload_csv_data
-import os  # Add this import
+import os 
 import csv
 import json
+from app.schemas.score import ScoreCreate
+from app.api.routes.scores import create_score
 
 router = APIRouter()
 
@@ -122,7 +124,7 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
     filename = os.path.basename(file.filename)
     try:
         mac_address, race_number = filename.split("_")
-        race_number = int(race_number.split(".")[0])  # Remove file extension
+        race_number = int(race_number.split(".")[0]) 
         print(f"Parsed mac_address: {mac_address}")
         print(f"Race number:  {race_number}")
     except ValueError:
@@ -135,9 +137,14 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
     team_id = device.assigned_team
     device_name = device.id or mac_address
 
-    # Check for anomalies in the uploaded data
+    # Read the file contents
     contents = await file.read()
+    
+
     await check_data_thresholds(contents, device_name, team_id)
+    
+    # Process energy consumption and race time
+    max_energy, total_time = await process_energy_and_time(contents)
     
     # Reset file position for subsequent reading
     await file.seek(0)
@@ -147,10 +154,50 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+    # Store the score
+   
+    
+    score_data = ScoreCreate(
+        team_id=int(team_id),
+        race_id=race_number,
+        max_energy_consumption=max_energy,
+        total_time=total_time
+    )
+    
+    # Use the API endpoint instead of direct database manipulation
+    create_score(score_data)
+    
+    # Proceed with original upload logic
     return await upload_csv_data(team_id, race_number, file, db)
 
-async def check_data_thresholds(contents: bytes, device_name: str, team_id: str):
+# Update process_energy_and_time function
+async def process_energy_and_time(contents: bytes):
+    lines = contents.decode('utf-8').splitlines()
+    reader = csv.reader(lines)
+    
+    # Skip header
+    next(reader)
+    
+    rows = list(reader)
+    if not rows:
+        raise HTTPException(status_code=400, detail="Empty CSV file")
+    
 
+    last_row = rows[-1]
+    max_energy = float(last_row[3])  
+    
+    # Get time in milliseconds
+    start_time = int(rows[0][0])  
+    end_time = int(last_row[0])   
+    
+    # Calculate total time in minutes
+    total_time = (end_time - start_time) / (1000 * 60)  
+    
+    print(f"Calculated max_energy: {max_energy}, total_time: {total_time} minutes")
+    
+    return max_energy, total_time
+
+async def check_data_thresholds(contents: bytes, device_name: str, team_id: str):
     # Define thresholds
     VOLTAGE_MAX = 5.5
     CURRENT_MAX = 1.5  
@@ -165,24 +212,23 @@ async def check_data_thresholds(contents: bytes, device_name: str, team_id: str)
         
         for i, row in enumerate(csv_reader, start=2):  # Start from 2 to account for header at line 1
             if len(row) >= 4:  # Ensure row has enough columns
-                time, voltage, current, power = row[0], float(row[1]), float(row[2]), float(row[3])
+                # Time is now in milliseconds
+                time_ms, voltage, current, power = int(row[0]), float(row[1]), float(row[2]), float(row[3])
                 
                 if voltage > VOLTAGE_MAX:
                     anomalies.append({
                         "type": "warning",
-                        "message": f"Team {team_id}: High voltage ({voltage}V) detected on device {device_name} at {time}"
+                        "message": f"Team {team_id}: High voltage ({voltage}V) detected on device {device_name} at {time_ms}ms"
                     })
-
                 
                 if current > CURRENT_MAX:
                     anomalies.append({
                         "type": "warning",
-                        "message": f"Team {team_id}: High current ({current}A) detected on device {device_name} at {time}"
+                        "message": f"Team {team_id}: High current ({current}A) detected on device {device_name} at {time_ms}ms"
                     })
 
         print("Anomalies:", anomalies)
                 
-        
         # Send notifications for anomalies
         await send_anomaly_notifications(anomalies)
                 

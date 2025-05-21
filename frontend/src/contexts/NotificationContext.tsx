@@ -89,7 +89,7 @@ const NotificationDisplay: React.FC = () => {
         <Snackbar
           key={index}
           open={true}
-          autoHideDuration={6000}
+          autoHideDuration={10000}
           onClose={() => removeNotification(index)}
           anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
           style={{ bottom: `${index * 60 + 16}px` }}

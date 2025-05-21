@@ -7,7 +7,10 @@ from fastapi import FastAPI
 from app.api.routes import events, races, teams, devices
 from app.api.routes import team_data as team_data_router
 from app.models import event, race, team, team_data, device
+from app.models import score
+from app.api.routes import scores
 from app.database import engine
+
 
 
 # Create database tables from models 
@@ -15,6 +18,7 @@ event.Base.metadata.create_all(bind=engine)
 race.Base.metadata.create_all(bind=engine)
 team.Base.metadata.create_all(bind=engine)
 team_data.Base.metadata.create_all(bind=engine)
+score.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Evolocity API")
 
@@ -33,6 +37,7 @@ app.include_router(races.router, prefix="/races", tags=["races"])
 app.include_router(teams.router, prefix="/teams", tags=["teams"])
 app.include_router(team_data_router.router, prefix="/team-data", tags=["team-data"])
 app.include_router(devices.router, prefix="/devices", tags=["devices"])
+app.include_router(scores.router, prefix="/scores", tags=["scores"])
 
 # Store connected clients
 class ConnectionManager:

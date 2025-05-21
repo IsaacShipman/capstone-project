@@ -10,15 +10,13 @@ class TeamData(Base):
     id = Column(Integer, primary_key=True, index=True)
     race_id = Column(Integer, ForeignKey("races.id"), nullable=False)
     team_id = Column(Integer, ForeignKey("teams.id"), nullable=False)
-    time = Column(DateTime, nullable=False)
+    time = Column(Integer, nullable=False)  
     voltage = Column(Float, nullable=False)
     current = Column(Float, nullable=False)
     power = Column(Float, nullable=False)
+    energy = Column(Float, nullable=False) 
     
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    
-    # Relationships
+
     race = relationship("Race", back_populates="team_data")
     team = relationship("Team", back_populates="team_data")
-    
+
