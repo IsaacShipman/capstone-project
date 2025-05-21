@@ -107,3 +107,33 @@ export const createEvent = async (eventData: {
         throw error;
     }
 };
+
+export const editEvent = async (
+    eventId: number,
+    eventData: {
+        name: string;
+        date: string;
+        location: string;
+        description: string;
+    }
+): Promise<any> => {
+    try {
+        const response = await fetch(`http://localhost:8000/events/${eventId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(eventData),
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to edit event');
+        }
+
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error editing event:', error);
+        throw error;
+    }
+}

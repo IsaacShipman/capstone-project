@@ -7,7 +7,7 @@ import RacesView from '../components/ListView/RacesView';
 import EventSummary from '../components/EventDetails/EventSummary';
 import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/Edit';
-import { fetchEventById, fetchOngoingEventByAPI, startEvent, stopEvent } from '../handlers/EventHandlers';
+import { editEvent, fetchEventById, fetchOngoingEventByAPI, startEvent, stopEvent } from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
@@ -134,7 +134,14 @@ export default function EventDetails() {
   };
 
   const handleEditEvent = async (updatedData: typeof editEventData) => {
-    // Call your update event API here, t
+    if (!eventId) return;
+    try {
+      await editEvent(Number(eventId), updatedData);
+      const updatedEvent = await fetchEventById(Number(eventId));
+      setEvent(updatedEvent);
+    } catch (error) {
+      console.error('Failed to edit event:', error);
+    }
     setEditModalOpen(false);
   };
 

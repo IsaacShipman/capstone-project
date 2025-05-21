@@ -76,7 +76,7 @@ const EditEventModal: React.FC<EditEventModalProps> = ({
                     fullWidth
                     margin="normal"
                     InputLabelProps={{ shrink: true }}
-                    value={eventData.date}
+                    value={eventData.date ? eventData.date.slice(0,16) : ''}
                     onChange={onInputChange}
                 />
                 <TextField
