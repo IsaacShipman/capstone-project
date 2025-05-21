@@ -24,7 +24,7 @@ const DashboardSummary: React.FC<DashboardSummaryProps> = ({ ongoingEventId }) =
     }, [ongoingEventId]);
 
     return (
-        <div className="flex gap-4 rounded-lg justify-start h-[18vh]">
+        <div className="flex gap-4 rounded-lg justify-start h-[120px] sm:h-[150px]">
             <SummaryNode
                 title={ongoingEvent ? 'Ongoing Event' : 'Upcoming Event'}
                 data={ongoingEvent ? ongoingEvent.name : '-'}

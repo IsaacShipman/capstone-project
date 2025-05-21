@@ -60,17 +60,20 @@ export default function EventListItem({
 
     const handleClose = (event: React.MouseEvent) => {
         event.stopPropagation();
+        event.preventDefault();
         setAnchorEl(null);
     };
 
     const handleToggleStatus = (e: React.MouseEvent) => {
         e.stopPropagation();
+        e.preventDefault();
         toggleEventStatus(event.id, isOngoing);
         setAnchorEl(null);
     };
 
     const handleDelete = (e: React.MouseEvent) => {
         e.stopPropagation();
+        e.preventDefault();
         deleteEvent(event.id);
         setAnchorEl(null);
     };
@@ -82,15 +85,32 @@ export default function EventListItem({
                 className={`shadow-md`}
                 sx={{
                     borderLeft: isOngoing ? '6px solid #1976d2' : 'none',
-                    p: isOngoing ? 3 : 2,
-                    mb: 2,
-                    borderRadius: 3,
-                    backgroundColor: '#ffffff',
-                    '&:hover': { backgroundColor: '#f8f8f8' },
+                    p: { xs: 1.5, sm: isOngoing ? 3 : 2 },
+                    ml: { xs: isOngoing ? 3 : 0, sm: isOngoing ? 0 : 2 },
+                    mb: { xs: 1.5, sm: 2 },
+                    borderRadius: { xs: 2, sm: 3 },
+                    backgroundColor: isOngoing ? '#ffffff' : '#fbfbfb',
+                    '&:hover': { backgroundColor: isOngoing ? '#f8f8f8' : '#f4f4f4' },
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: { xs: 'flex-start', sm: 'center' },
+                    gap: 0,
                 }}
             >
-                <ListItemAvatar>
-                    <Avatar>E</Avatar>
+                <ListItemAvatar
+                    sx={{
+                        minWidth: { xs: 40, sm: isOngoing ? 86 : 56 },
+                        mb: { xs: 1, sm: 0 },
+                    }}
+                >
+                    <Avatar
+                        sx={{
+                            width: { xs: 32, sm: isOngoing ? 60 : 40 },
+                            height: { xs: 32, sm: isOngoing ? 60 : 40 },
+                            fontSize: { xs: '1.5rem', sm: isOngoing ? '1.5rem' : '1.1rem' },
+                        }}
+                    >
+                        E
+                    </Avatar>
                 </ListItemAvatar>
 
                 <ListItemText
@@ -101,20 +121,28 @@ export default function EventListItem({
                             sx: {
                                 fontWeight: 'bold',
                                 color: '#333',
+                                fontSize: { xs: '1rem', sm: isOngoing ? '1.3rem' : '1.1rem' },
                             },
                         },
                         secondary: {
                             sx: {
                                 color: '#ababab',
+                                fontSize: { xs: '0.85rem', sm: '1rem' },
                             },
                         },
                     }}
+                    sx={{
+                        mb: { xs: 1, sm: 0 },
+                    }}
                 />
 
-                {/* ... Menu Icon */}
                 <IconButton
                     onClick={handleMenuClick}
-                    onMouseDown={(e) => e.stopPropagation()} // Prevent ListItemButton click
+                    onMouseDown={(e) => e.stopPropagation()}
+                    sx={{
+                        ml: { xs: 0, sm: 1 },
+                        alignSelf: { xs: 'flex-end', sm: 'center' },
+                    }}
                 >
                     <MoreVertIcon />
                 </IconButton>

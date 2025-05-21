@@ -141,15 +141,15 @@ export default function EventDetails() {
     };
 
     return (
-        <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
-            <header className="mb-4 flex justify-between">
+        <div className="flex flex-col gap-4 rounded-lg p-4 select-none w-full">
+            <header className="mb-4 flex justify-between w-full">
                 <h1 className="text-3xl font-extrabold text-[#2C3E50] ">Event {eventId} Details</h1>
-                <div className="flex gap-4">
+                <div className="flex gap-4 flex-1 justify-end">
                     <Button
                         variant="contained"
                         color="primary"
                         size="large"
-                        className="w-[180px] rounded-md font-bold text-lg"
+                        className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
                         sx={{ alignSelf: 'right' }}
                         onClick={handlePopupOpen}
                     >
@@ -161,7 +161,7 @@ export default function EventDetails() {
                         color="primary"
                         startIcon={<EditIcon />}
                         size="large"
-                        className="w-[180px] rounded-md font-bold text-lg"
+                        className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
                         onClick={() => {
                             if (event) {
                                 setEditEventData({
@@ -182,7 +182,7 @@ export default function EventDetails() {
                             variant="contained"
                             color="secondary"
                             size="large"
-                            className="w-[180px] rounded-md font-bold text-lg"
+                            className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
                             onClick={() => handleEndEvent()}
                         >
                             End Event
@@ -192,7 +192,7 @@ export default function EventDetails() {
                             variant="contained"
                             color="success"
                             size="large"
-                            className="w-[180px] rounded-md font-bold text-lg"
+                            className="flex-1 rounded-md font-bold text-lg max-w-[150px]  "
                             onClick={() => handleStartEvent()}
                         >
                             Start Event
@@ -202,7 +202,7 @@ export default function EventDetails() {
             </header>
 
             <div className="flex flex-col gap-4 w-full h-[85vh] overflow-y-auto">
-                {event && <EventSummary event={event} />}
+                {event && <EventSummary event={event} isOngoing={isOngoing} />}
 
                 <div className="flex gap-4 w-full overflow-y-auto pb-2">
                     <div className="flex-1 bg-[#f6f6f6] rounded-lg p-4 shadow-md overflow-y-auto">
@@ -210,7 +210,7 @@ export default function EventDetails() {
                         <RacesView items={races} />
                     </div>
 
-                    <div className="w-[30%] bg-[#f6f6f6] rounded-lg p-4 shadow-md overflow-y-auto">
+                    <div className="flex-1 bg-[#f6f6f6] rounded-lg p-4 shadow-md overflow-y-auto">
                         <h1 className="font-bold text-lg ml-2">Teams</h1>
                         <TeamsView items={teams} />
                     </div>

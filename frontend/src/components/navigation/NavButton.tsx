@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-const ICON_COLOR = "#bfbfbf";
+const ICON_COLOR = '#bfbfbf';
 
 interface NavButtonProps {
     item: NavItem;
@@ -16,14 +16,12 @@ function hasMatchingDescendant(item: NavItem, path: string): boolean {
         return true;
     }
 
-    return (item.children || []).some((child) =>
-        hasMatchingDescendant(child, path)
-    );
+    return (item.children || []).some((child) => hasMatchingDescendant(child, path));
 }
 
 const NavButton = ({ item, currentPath }: NavButtonProps) => {
     const [open, setOpen] = useState(false);
-    const isActive = ((currentPath === item.destination) || (currentPath === item.destination + "/"))
+    const isActive = currentPath === item.destination || currentPath === item.destination + '/';
 
     // recursively check if any child should be open, so that we can open the parent
     useEffect(() => {
@@ -32,11 +30,11 @@ const NavButton = ({ item, currentPath }: NavButtonProps) => {
 
     const renderButton = () => (
         <div
-            className={`text-sm flex items-center cursor-pointer text-md text-white hover:bg-[#1C2E40] px-2 py-1 rounded-md transition-all duration-200 ${isActive ? "bg-[#1C2E40]" : ""}
+            className={`text-xs sm:text-sm flex items-center cursor-pointer text-md text-white hover:bg-[#1C2E40] px-0 sm:px-2 py-0 sm:py-1 rounded-md transition-all duration-200 ${isActive ? 'bg-[#1C2E40]' : ''}
                 `}
             onClick={() => item.children && setOpen(!open)}
         >
-            <span className={`${!item.children && "opacity-0"}`}>
+            <span className={`${!item.children && 'opacity-0'}`}>
                 {open ? (
                     <ExpandMoreIcon sx={{ color: ICON_COLOR }} />
                 ) : (
@@ -57,9 +55,7 @@ const NavButton = ({ item, currentPath }: NavButtonProps) => {
             {item.children ? (
                 renderButton()
             ) : (
-                <Link to={item.destination || currentPath}>
-                    {renderButton()}
-                </Link>
+                <Link to={item.destination || currentPath}>{renderButton()}</Link>
             )}
 
             {/* Render children if open */}
