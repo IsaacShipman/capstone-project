@@ -30,16 +30,17 @@ export default function AddDevicePopup({ open, onClose, onDeviceAdded }: AddDevi
         }
 
         if (hasError) {
-            return; // Stop submission if there are validation errors
+            return; 
         }
 
+    
         const deviceData = {
-            mac_address: macAddress,
             hostname,
         };
 
         try {
-            const response = await fetch('/devices/register', {
+            // Updated endpoint with MAC address in the URL path
+            const response = await fetch(`/devices/register/${macAddress}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -50,7 +51,7 @@ export default function AddDevicePopup({ open, onClose, onDeviceAdded }: AddDevi
             if (response.ok) {
                 onDeviceAdded();
                 onClose();
-                setNotificationOpen(true); // Show success notification
+                setNotificationOpen(true);
             } else {
                 console.error('Failed to register device');
             }
