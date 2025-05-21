@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import TeamsView from '../components/ListView/TeamsView';
-import { fetchTeams } from '../handlers/TeamHandlers';
+import { createTeam, fetchTeams } from '../handlers/TeamHandlers';
 import { fetchRaces } from '../handlers/RaceHandlers';
 import RacesView from '../components/ListView/RacesView';
 import EventSummary from '../components/EventDetails/EventSummary';
@@ -160,9 +160,17 @@ export default function EventDetails() {
   };
 
   const handleCreateTeam = async (teamData: typeof newTeam) => {
-    // TODO: Call your API to create the team, then refresh teams list
-    setTeamModalOpen(false);
-  };
+    try {
+        await createTeam(teamData);
+        setTeamModalOpen(false);
+        // Optionally refresh the teams list:
+        const updatedTeams = await fetchTeams(teamData.event_id);
+        setTeams(updatedTeams);
+    } catch (error) {
+        // Handle error (show message, etc.)
+        console.error(error);
+    }
+};
 
   return (
     <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
