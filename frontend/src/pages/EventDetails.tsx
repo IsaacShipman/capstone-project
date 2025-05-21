@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import TeamsView from '../components/ListView/TeamsView';
-import { fetchTeams } from '../handlers/TeamHandlers';
+import { createTeam, fetchTeams } from '../handlers/TeamHandlers';
 import { fetchRaces } from '../handlers/RaceHandlers';
 import RacesView from '../components/ListView/RacesView';
 import EventSummary from '../components/EventDetails/EventSummary';
@@ -13,6 +13,8 @@ import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
 
 import EditEventModal from '../components/Modal/EditEventModal';
+
+import CreateTeamModal from '../components/Modal/CreateTeamModal';
 
 import { useNotification } from '../contexts/NotificationContext';
 
@@ -35,6 +37,15 @@ export default function EventDetails() {
     date: '',
     location: '',
     description: '',
+  });
+
+  const [teamModalOpen, setTeamModalOpen] = useState(false);
+  const [newTeam, setNewTeam] = useState({
+    name: '',
+    vehicle_type: '',
+    vehicle_class: '',
+    event_id: Number(eventId),
+    
   });
 
   useEffect(() => {
@@ -145,6 +156,29 @@ export default function EventDetails() {
     setEditModalOpen(false);
   };
 
+  const handleTeamInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const { name, value } = e.target;
+  setNewTeam((prev) => ({
+    ...prev,
+    [name]: name === 'event_id' || name === 'position' || name === 'lap_time'
+      ? Number(value)
+      : value,
+  }));
+  };
+
+  const handleCreateTeam = async (teamData: typeof newTeam) => {
+    try {
+        await createTeam(teamData);
+        setTeamModalOpen(false);
+        // Optionally refresh the teams list:
+        const updatedTeams = await fetchTeams(teamData.event_id);
+        setTeams(updatedTeams);
+    } catch (error) {
+        // Handle error (show message, etc.)
+        console.error(error);
+    }
+};
+
   return (
     <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
       <header className="mb-4 flex justify-between">
@@ -152,6 +186,16 @@ export default function EventDetails() {
           Event {eventId} Details
         </h1>
         <div className="flex gap-4">
+          <Button
+            variant="contained"
+            color="primary"
+            size="large"
+            className="w-[180px] rounded-md font-bold text-lg"
+            sx={{ alignSelf: 'right' }}
+            onClick={() => setTeamModalOpen(true)}
+          >
+            Add Team
+          </Button>
           <Button
             variant="contained"
             color="primary"
@@ -233,6 +277,14 @@ export default function EventDetails() {
         onEdit={handleEditEvent}
         eventData={editEventData}
         onInputChange={handleEditInputChange}
+      />
+
+      <CreateTeamModal
+        isOpen={teamModalOpen}
+        onClose={() => setTeamModalOpen(false)}
+        onCreate={handleCreateTeam}
+        teamData={newTeam}
+        onInputChange={handleTeamInputChange}
       />
     </div>
   );
