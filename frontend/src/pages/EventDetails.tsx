@@ -11,7 +11,11 @@ import { fetchEventById, fetchOngoingEventByAPI, startEvent, stopEvent } from '.
 import { Event } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
+
+import EditEventModal from '../components/Modal/EditEventModal';
+
 import { useNotification } from '../contexts/NotificationContext';
+
 
 
 
@@ -24,6 +28,14 @@ export default function EventDetails() {
   const [importData, setImportData] = useState<any>(null);
   const [races, setRaces] = useState([]);
   const { addNotification } = useNotification();
+
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editEventData, setEditEventData] = useState({
+    name: '',
+    date: '',
+    location: '',
+    description: '',
+  });
 
   useEffect(() => {
     const loadTeams = async () => {
@@ -116,6 +128,16 @@ export default function EventDetails() {
     }
   }
 
+  const handleEditInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setEditEventData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleEditEvent = async (updatedData: typeof editEventData) => {
+    // Call your update event API here, t
+    setEditModalOpen(false);
+  };
+
   return (
     <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
       <header className="mb-4 flex justify-between">
@@ -141,9 +163,17 @@ export default function EventDetails() {
             size="large"
             className="w-[180px] rounded-md font-bold text-lg"
             onClick={() => {
-              alert('Edit Event button clicked');
-            }}
-          >
+              if (event) {
+                setEditEventData({
+                  name: event.name ?? '',
+                  date: event.date ?? '',
+                  location: event.location ?? '',
+                  description: event.description ?? '',
+                });
+                setEditModalOpen(true);
+              }
+            }}>
+          
             Edit Event
           </Button>
 
@@ -190,6 +220,13 @@ export default function EventDetails() {
           <CSVUploader onData={setImportData} onClose={handlePopupClose} eventId={Number(eventId)} />
         </Modal>
       </div>
+      <EditEventModal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        onEdit={handleEditEvent}
+        eventData={editEventData}
+        onInputChange={handleEditInputChange}
+      />
     </div>
   );
 }
