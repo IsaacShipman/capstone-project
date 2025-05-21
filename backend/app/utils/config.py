@@ -15,3 +15,9 @@ def set_ongoing_event_id(db: Session, event_id: int):
         config = Config(key="ongoing_event_id", value=event_id) 
         db.add(config)
     db.commit()
+
+def delete_ongoing_event_id(db: Session):
+    config = db.query(Config).filter(Config.key == "ongoing_event_id").first()
+    if config:
+        db.delete(config)
+        db.commit()

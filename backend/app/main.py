@@ -57,8 +57,9 @@ async def websocket_endpoint(websocket: WebSocket):
     # Handle CORS for WebSockets
     origin = websocket.headers.get('origin', '')
     print(f"Connection attempt from origin: {origin}")
-    
-    if origin != "http://localhost:3000":
+
+    allowed_origins = {"http://localhost:3000"}
+    if origin not in allowed_origins:
         print(f"Rejecting connection from unauthorized origin: {origin}")
         await websocket.close(code=1008, reason="Not authorized")
         return

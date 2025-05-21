@@ -2,16 +2,18 @@ import {
     Avatar,
     Button,
     createTheme,
+    IconButton,
     ListItemAvatar,
     ListItemButton,
     ListItemText,
+    Menu,
+    MenuItem,
     ThemeProvider,
 } from '@mui/material';
 import { useState, useEffect } from 'react';
-import axios from 'axios';
-import ListItem from '@mui/material/ListItem';
 import { Event } from '../../../types/Types';
 import { useNotification } from '../../../contexts/NotificationContext';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const theme = createTheme({
     palette: {
@@ -38,50 +40,40 @@ function formatDate(dateString: string): string {
 export default function EventListItem({
     event,
     ongoingEventId,
+    toggleEventStatus,
+    deleteEvent,
 }: {
     event: Event;
     ongoingEventId: number | null;
+    toggleEventStatus: (eventId: number, isOngoing: boolean) => void;
+    deleteEvent: (eventId: number) => void;
 }) {
-    const [isOngoing, setIsOngoing] = useState(ongoingEventId === event.id);
-    const {addNotification} = useNotification();
+    const isOngoing = ongoingEventId === event.id;
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const open = Boolean(anchorEl);
 
-    const handleToggleEventStatus = async () => {
-        try {
-            const newOngoingEventId = isOngoing ? -1 : event.id;
-            await axios.post(`/events/setOnGoing/${newOngoingEventId}`);
-
-            // Update the local state to reflect the change
-            setIsOngoing(!isOngoing);
-
-            if (isOngoing) {
-                addNotification({
-                    type: 'info',
-                    message: `Event "${event.name}" has been finished`
-                });
-            } else {
-                addNotification({
-                    type: 'success',
-                    message: `Event "${event.name}" has been started successfully`
-                });
-            }
-
-
-        } catch (error) {
-            console.error('Failed to update event status:', error);
-            addNotification({
-                type: 'error',
-                message: `Failed to update event status: ${(error as any).message}`
-            });
-        }
+    const handleMenuClick = (event: React.MouseEvent<HTMLElement>) => {
+        event.stopPropagation();
+        event.preventDefault();
+        setAnchorEl(event.currentTarget);
     };
 
-    useEffect(() => {
-        setIsOngoing(ongoingEventId === event.id);
-    }, [ongoingEventId, event.id]);
+    const handleClose = (event: React.MouseEvent) => {
+        event.stopPropagation();
+        setAnchorEl(null);
+    };
 
-    if (!event) {
-        return null; // Handle the case where event is undefined
-    }
+    const handleToggleStatus = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        toggleEventStatus(event.id, isOngoing);
+        setAnchorEl(null);
+    };
+
+    const handleDelete = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        deleteEvent(event.id);
+        setAnchorEl(null);
+    };
 
     return (
         <ThemeProvider theme={theme}>
@@ -89,10 +81,10 @@ export default function EventListItem({
                 href={`/events/${event.id}`}
                 className={`shadow-md`}
                 sx={{
-                    borderLeft: "6px solid #39a6f2",
-                    p: 2,
+                    borderLeft: isOngoing ? '6px solid #1976d2' : 'none',
+                    p: isOngoing ? 3 : 2,
                     mb: 2,
-                    borderRadius: 2,
+                    borderRadius: 3,
                     backgroundColor: '#ffffff',
                     '&:hover': { backgroundColor: '#f8f8f8' },
                 }}
@@ -103,12 +95,7 @@ export default function EventListItem({
 
                 <ListItemText
                     primary={event.name}
-                    secondary={
-                        'Event date: ' +
-                        formatDate(event.date) +
-                        ' | Event Location: ' +
-                        event.location
-                    }
+                    secondary={`Event date: ${formatDate(event.date)} | Event Location: ${event.location}`}
                     slotProps={{
                         primary: {
                             sx: {
@@ -124,14 +111,27 @@ export default function EventListItem({
                     }}
                 />
 
-                {/* Add Start/Finish Button */}
-                <Button
-                    variant="contained"
-                    color={isOngoing ? 'secondary' : 'primary'}
-                    onClick={handleToggleEventStatus}
+                {/* ... Menu Icon */}
+                <IconButton
+                    onClick={handleMenuClick}
+                    onMouseDown={(e) => e.stopPropagation()} // Prevent ListItemButton click
                 >
-                    {isOngoing ? 'Finish' : 'Start'}
-                </Button>
+                    <MoreVertIcon />
+                </IconButton>
+
+                <Menu
+                    anchorEl={anchorEl}
+                    open={open}
+                    onClose={handleClose}
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <MenuItem onClick={handleToggleStatus}>
+                        {isOngoing ? 'End Event' : 'Start Event'}
+                    </MenuItem>
+                    <MenuItem onClick={handleDelete} sx={{ color: 'red' }}>
+                        Delete Event
+                    </MenuItem>
+                </Menu>
             </ListItemButton>
         </ThemeProvider>
     );

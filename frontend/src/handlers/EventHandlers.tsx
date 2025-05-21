@@ -60,21 +60,18 @@ export const startEvent = async (eventId: number): Promise<any> => {
     }
 };
 
-export const stopEvent = async (eventId: number): Promise<any> => {
+export const stopEvent = async (): Promise<any> => {
     try {
-        const response = await fetch(`http://localhost:8000/events/setOnGoing/${eventId}`, {
-            method: 'POST',
+        const response = await fetch(`http://localhost:8000/events/setOnGoing`, {
+            method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
             },
         });
 
         if (!response.ok) {
-            throw new Error('Failed to start event');
+            throw new Error('Failed to stop event');
         }
-
-        const data = await response.json();
-        return data;
     } catch (error) {
         console.error('Error starting event:', error);
         throw error;
@@ -104,6 +101,23 @@ export const createEvent = async (eventData: {
         return data;
     } catch (error) {
         console.error('Error creating event:', error);
+        throw error;
+    }
+};
+
+export const deleteEvent = async (eventId: number): Promise<any> => {
+    try {
+        const response = await fetch(`http://localhost:8000/events/${eventId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        if (!response.ok) {
+            throw new Error('Failed to delete event');
+        }
+    } catch (error) {
+        console.error('Error deleting event:', error);
         throw error;
     }
 };
