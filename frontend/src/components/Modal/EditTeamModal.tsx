@@ -111,15 +111,7 @@ const EditTeamModal: React.FC<EditTeamModalProps> = ({
                         ))}
                     </Select>
                 </FormControl>
-                <TextField
-                    label="Event ID"
-                    name="event_id"
-                    type="number"
-                    fullWidth
-                    margin="normal"
-                    value={teamData.event_id}
-                    onChange={onInputChange}
-                />
+
               
                 <Button
                     variant="contained"

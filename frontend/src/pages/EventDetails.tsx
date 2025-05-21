@@ -179,6 +179,26 @@ export default function EventDetails() {
     }
 };
 
+  // Update newTeam.event_id when eventId changes
+  useEffect(() => {
+    setNewTeam(prev => ({
+      ...prev,
+      event_id: Number(eventId)
+    }));
+  }, [eventId]);
+
+  // Modified version to reset the form when opening
+  const handleOpenTeamModal = () => {
+    // Reset form with current eventId when opening modal
+    setNewTeam({
+      name: '',
+      vehicle_type: '',
+      vehicle_class: '',
+      event_id: Number(eventId),
+    });
+    setTeamModalOpen(true);
+  };
+
   return (
     <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
       <header className="mb-4 flex justify-between">
@@ -192,7 +212,7 @@ export default function EventDetails() {
             size="large"
             className="w-[180px] rounded-md font-bold text-lg"
             sx={{ alignSelf: 'right' }}
-            onClick={() => setTeamModalOpen(true)}
+            onClick={handleOpenTeamModal}  // Use the new handler instead
           >
             Add Team
           </Button>

@@ -35,6 +35,7 @@ def create_team(team: TeamCreate, db: Session = Depends(get_db)):
                 voltage=-1,
                 current=-1,
                 power=-1,
+                energy=-1,
             )
             db.add(team_data)
         db.commit()
