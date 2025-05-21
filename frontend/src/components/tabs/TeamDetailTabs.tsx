@@ -119,7 +119,11 @@ const openEditModal = (team: Team) => {
                         <Tab label="Dashboard" />
                         <Tab label="Results" />
                         <Tab label="Team Details" />
-                        <Button onClick={() => openEditModal(teamData)}>Edit Team</Button>
+                        <Button
+                            className="w-[180px] rounded-md font-bold text-lg mb-3"
+                            sx={{m1:'10%', fontSize: '1.2rem', color: '#2C3E50', fontWeight: 'bold' }}
+                            onClick={() => openEditModal(teamData)}>Edit Team</Button>
+                        
                     </Tabs>
                     
                 </Box>
