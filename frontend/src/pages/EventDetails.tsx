@@ -11,7 +11,12 @@ import { fetchEventById, fetchOngoingEventByAPI, startEvent, stopEvent } from '.
 import { Event } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
+
 import EditEventModal from '../components/Modal/EditEventModal';
+
+import { useNotification } from '../contexts/NotificationContext';
+
+
 
 
 export default function EventDetails() {
@@ -22,6 +27,7 @@ export default function EventDetails() {
   const [isOngoing, setIsOngoing] = useState(false);
   const [importData, setImportData] = useState<any>(null);
   const [races, setRaces] = useState([]);
+  const { addNotification } = useNotification();
 
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editEventData, setEditEventData] = useState({
@@ -96,6 +102,11 @@ export default function EventDetails() {
             return;
         }
         await startEvent(Number(eventId));
+
+        addNotification({
+            type: 'success',
+            message: 'Event started successfully',
+        });
   
         setIsOngoing(true); // Update the state to reflect the ongoing event
     } catch (error) {
@@ -106,6 +117,10 @@ export default function EventDetails() {
   const handleEndEvent = async () => {
     try {
         await stopEvent(Number(0));
+        addNotification({
+            type: 'info',
+            message: 'Event ended successfully',
+        });
      
         setIsOngoing(false); // Update the state to reflect the event has ended
     } catch (error) {

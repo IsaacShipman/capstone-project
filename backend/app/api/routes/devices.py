@@ -9,6 +9,8 @@ import time
 from app.utils.config import get_ongoing_event_id
 from app.api.routes.team_data import upload_csv_data
 import os  # Add this import
+import csv
+import json
 
 router = APIRouter()
 
@@ -131,6 +133,14 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
         raise HTTPException(status_code=404, detail="Device or assigned team not found.")
 
     team_id = device.assigned_team
+    device_name = device.id or mac_address
+
+    # Check for anomalies in the uploaded data
+    contents = await file.read()
+    await check_data_thresholds(contents, device_name, team_id)
+    
+    # Reset file position for subsequent reading
+    await file.seek(0)
 
     try:
         event_id = get_ongoing_event_id(db)
@@ -138,6 +148,73 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
         raise HTTPException(status_code=400, detail=str(e))
 
     return await upload_csv_data(team_id, race_number, file, db)
+
+async def check_data_thresholds(contents: bytes, device_name: str, team_id: str):
+
+    # Define thresholds
+    VOLTAGE_MAX = 5.5
+    CURRENT_MAX = 1.5  
+    
+    try:
+        # Parse CSV contents
+        lines = contents.decode('utf-8').splitlines()
+        # Skip header row
+        csv_reader = csv.reader(lines[1:])
+        
+        anomalies = []
+        
+        for i, row in enumerate(csv_reader, start=2):  # Start from 2 to account for header at line 1
+            if len(row) >= 4:  # Ensure row has enough columns
+                time, voltage, current, power = row[0], float(row[1]), float(row[2]), float(row[3])
+                
+                if voltage > VOLTAGE_MAX:
+                    anomalies.append({
+                        "type": "warning",
+                        "message": f"Team {team_id}: High voltage ({voltage}V) detected on device {device_name} at {time}"
+                    })
+
+                
+                if current > CURRENT_MAX:
+                    anomalies.append({
+                        "type": "warning",
+                        "message": f"Team {team_id}: High current ({current}A) detected on device {device_name} at {time}"
+                    })
+
+        print("Anomalies:", anomalies)
+                
+        
+        # Send notifications for anomalies
+        await send_anomaly_notifications(anomalies)
+                
+    except Exception as e:
+        print(f"Error checking thresholds: {e}")
+        # Optional: send error notification
+        await send_anomaly_notifications([{
+            "type": "error",
+            "message": f"Error processing data from device {device_name}: {str(e)}"
+        }])
+
+async def send_anomaly_notifications(anomalies):
+    """
+    Send notifications to the frontend via WebSocket
+    """
+    if not anomalies:
+        return
+    
+    print(f"Attempting to send {len(anomalies)} notifications")
+    
+    from app.main import manager
+    
+    active_connections = len(manager.active_connections)
+    print(f"Active WebSocket connections: {active_connections}")
+    
+    if active_connections == 0:
+        print("Warning: No active WebSocket connections to send notifications to")
+    
+    for anomaly in anomalies:
+        print(f"Sending notification: {anomaly}")
+        await manager.send_json(anomaly)
+        print("Notification sent")
 
 
 

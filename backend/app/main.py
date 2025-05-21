@@ -1,5 +1,6 @@
-from fastapi import FastAPI, HTTPException, Body
+from fastapi import FastAPI, HTTPException, Body, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from typing import List
 
 # app/main.py
 from fastapi import FastAPI
@@ -32,6 +33,47 @@ app.include_router(races.router, prefix="/races", tags=["races"])
 app.include_router(teams.router, prefix="/teams", tags=["teams"])
 app.include_router(team_data_router.router, prefix="/team-data", tags=["team-data"])
 app.include_router(devices.router, prefix="/devices", tags=["devices"])
+
+# Store connected clients
+class ConnectionManager:
+    def __init__(self):
+        self.active_connections: List[WebSocket] = []
+
+    async def connect(self, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections.append(websocket)
+
+    def disconnect(self, websocket: WebSocket):
+        self.active_connections.remove(websocket)
+
+    async def send_json(self, data: dict):
+        for connection in self.active_connections:
+            await connection.send_json(data)
+
+manager = ConnectionManager()
+
+@app.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    # Handle CORS for WebSockets
+    origin = websocket.headers.get('origin', '')
+    print(f"Connection attempt from origin: {origin}")
+    
+    if origin != "http://localhost:3000":
+        print(f"Rejecting connection from unauthorized origin: {origin}")
+        await websocket.close(code=1008, reason="Not authorized")
+        return
+    
+    await manager.connect(websocket)
+    print(f"WebSocket connected. Active connections: {len(manager.active_connections)}")
+    
+    try:
+        while True:
+            # Keep the connection alive
+            data = await websocket.receive_text()
+            print(f"Received message: {data}")
+    except WebSocketDisconnect:
+        print("WebSocket disconnected")
+        manager.disconnect(websocket)
 
 @app.get("/")
 def read_root():
