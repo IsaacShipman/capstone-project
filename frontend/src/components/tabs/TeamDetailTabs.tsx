@@ -8,10 +8,6 @@ import TeamSummary from '../TeamDetails/TeamSummary';
 import TeamRaceDataTabs from './TeamRaceDataTabs';
 import { Team, TeamRaceData } from '../../types/Types';
 
-import Button from '@mui/material/Button';
-import EditTeamModal from '../Modal/EditTeamModal';
-import { updateTeam } from '../../handlers/TeamHandlers';
-
 interface TeamDetailTabsProps {
     eventId: number;
     teamData: Team | undefined;
@@ -24,44 +20,6 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
     };
-
-    const [editModalOpen, setEditModalOpen] = useState(false);
-    const [editTeamData, setEditTeamData] = useState<{
-        name: string;
-        vehicle_type: string;
-        vehicle_class: string;
-        event_id: number;
-    }>({
-        name: '',
-        vehicle_type: '',
-        vehicle_class: '',
-        event_id: 0,
-    });
-    const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
-
-    const handleEditInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setEditTeamData((prev) => ({
-        ...prev,
-        [name]: name === 'event_id' || name === 'position' || name === 'lap_time'
-            ? Number(value)
-            : value,
-    }));
-};
-
-const handleEditTeam = async (teamData: typeof editTeamData) => {
-    if (selectedTeamId == null) return;
-    await updateTeam(selectedTeamId, teamData);
-    setEditModalOpen(false);
-    // Optionally refresh teams list here
-};
-
-// To open the modal for a specific team:
-const openEditModal = (team: Team) => {
-    setEditTeamData(team);
-    setSelectedTeamId(team.id);
-    setEditModalOpen(true);
-};
 
     if (!teamData || !teamRaceData) {
         return (
@@ -119,13 +77,7 @@ const openEditModal = (team: Team) => {
                         <Tab label="Dashboard" />
                         <Tab label="Results" />
                         <Tab label="Team Details" />
-                        <Button
-                            className="w-[180px] rounded-md font-bold text-lg mb-3"
-                            sx={{m1:'10%', fontSize: '1.2rem', color: '#2C3E50', fontWeight: 'bold' }}
-                            onClick={() => openEditModal(teamData)}>Edit Team</Button>
-                        
                     </Tabs>
-                    
                 </Box>
                 <TabPanel value={value} index={0}>
                     <TeamSummary
@@ -147,14 +99,6 @@ const openEditModal = (team: Team) => {
                     Item Four
                 </TabPanel>
             </Box>
-
-            <EditTeamModal
-                isOpen={editModalOpen}
-                onClose={() => setEditModalOpen(false)}
-                onEdit={handleEditTeam}
-                teamData={editTeamData}
-                onInputChange={handleEditInputChange}
-            />
         </div>
     );
 };

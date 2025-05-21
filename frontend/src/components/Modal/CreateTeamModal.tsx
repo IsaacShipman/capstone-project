@@ -118,21 +118,13 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
                         ))}
                     </Select>
                 </FormControl>
-                <TextField
-                    label="Event ID"
-                    name="event_id"
-                    type="number"
-                    fullWidth
-                    margin="normal"
-                    value={teamData.event_id}
-                    onChange={onInputChange}
-                />
                 <Button
                     variant="contained"
                     color="primary"
                     fullWidth
                     className="mt-4"
                     onClick={handleCreate}
+                    sx={{ mt: 2 }}
                 >
                     Create Team
                 </Button>
