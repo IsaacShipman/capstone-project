@@ -11,6 +11,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import ListItem from '@mui/material/ListItem';
 import { Event } from '../../../types/Types';
+import { useNotification } from '../../../contexts/NotificationContext';
 
 const theme = createTheme({
     palette: {
@@ -42,6 +43,7 @@ export default function EventListItem({
     ongoingEventId: number | null;
 }) {
     const [isOngoing, setIsOngoing] = useState(ongoingEventId === event.id);
+    const {addNotification} = useNotification();
 
     const handleToggleEventStatus = async () => {
         try {
@@ -50,8 +52,26 @@ export default function EventListItem({
 
             // Update the local state to reflect the change
             setIsOngoing(!isOngoing);
+
+            if (isOngoing) {
+                addNotification({
+                    type: 'info',
+                    message: `Event "${event.name}" has been finished`
+                });
+            } else {
+                addNotification({
+                    type: 'success',
+                    message: `Event "${event.name}" has been started successfully`
+                });
+            }
+
+
         } catch (error) {
             console.error('Failed to update event status:', error);
+            addNotification({
+                type: 'error',
+                message: `Failed to update event status: ${(error as any).message}`
+            });
         }
     };
 

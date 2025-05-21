@@ -7,6 +7,7 @@ import { createEvent, fetchEvents, fetchOngoingEventByAPI } from '../handlers/Ev
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import CreateEventModal from '../components/Modal/CreateEventModal';
+import { useNotification } from '../contexts/NotificationContext';
 import axios from 'axios';
 
 export default function Dashboard() {
@@ -19,6 +20,7 @@ export default function Dashboard() {
         location: '',
         description: '',
     });
+    const { addNotification } = useNotification();
 
     const handleOpenModal = () => setIsModalOpen(true);
     const handleCloseModal = () => setIsModalOpen(false);
@@ -45,6 +47,7 @@ export default function Dashboard() {
                 console.log('Fetched events:', fetchedEvents);
                 setEvents(fetchedEvents);
 
+            
 
                 // Determine the ongoing event (if any)
                 const ongoing = await fetchOngoingEventByAPI();
