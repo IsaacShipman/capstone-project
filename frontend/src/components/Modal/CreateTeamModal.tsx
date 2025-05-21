@@ -1,5 +1,6 @@
 import React from 'react';
-import { Box, Button, Modal, TextField } from '@mui/material';
+import { Box, Button, Modal, TextField, Select, MenuItem, InputLabel, FormControl, SelectChangeEvent } from '@mui/material';
+
 
 interface CreateTeamModalProps {
     isOpen: boolean;
@@ -23,6 +24,11 @@ interface CreateTeamModalProps {
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
+const vehicleTypes = ['kart', 'bike'];
+const vehicleClasses = ['open', 'standard'];
+
+
+
 const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
     isOpen,
     onClose,
@@ -34,6 +40,15 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
         onCreate(teamData);
         onClose();
     };
+    
+    const handleSelectChange = (e: SelectChangeEvent) => {
+    const { name, value } = e.target;
+    // Simulate a ChangeEvent<HTMLInputElement> for compatibility with onInputChange
+    onInputChange({
+        target: { name, value }
+    } as React.ChangeEvent<HTMLInputElement>);
+}; 
+
 
     return (
         <Modal open={isOpen} onClose={onClose}>
@@ -75,22 +90,34 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
                     value={teamData.name}
                     onChange={onInputChange}
                 />
-                <TextField
-                    label="Vehicle Type"
-                    name="vehicle_type"
-                    fullWidth
-                    margin="normal"
-                    value={teamData.vehicle_type}
-                    onChange={onInputChange}
-                />
-                <TextField
-                    label="Vehicle Class"
-                    name="vehicle_class"
-                    fullWidth
-                    margin="normal"
-                    value={teamData.vehicle_class}
-                    onChange={onInputChange}
-                />
+                <FormControl fullWidth margin="normal">
+                    <InputLabel id="vehicle-type-label">Vehicle Type</InputLabel>
+                    <Select
+                        labelId="vehicle-type-label"
+                        name="vehicle_type"
+                        value={teamData.vehicle_type}
+                        label="Vehicle Type"
+                        onChange={handleSelectChange}
+                    >
+                        {vehicleTypes.map((type) => (
+                            <MenuItem key={type} value={type}>{type}</MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+                <FormControl fullWidth margin="normal">
+                    <InputLabel id="vehicle-class-label">Vehicle Class</InputLabel>
+                    <Select
+                        labelId="vehicle-class-label"
+                        name="vehicle_class"
+                        value={teamData.vehicle_class}
+                        label="Vehicle Class"
+                        onChange={handleSelectChange}
+                    >
+                        {vehicleClasses.map((cls) => (
+                            <MenuItem key={cls} value={cls}>{cls}</MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
                 <TextField
                     label="Event ID"
                     name="event_id"
