@@ -8,6 +8,7 @@ import TeamRaceDataTabs from './TeamRaceDataTabs';
 import { Team, TeamRaceData } from '../../types/Types';
 import { useTheme } from '@mui/material';
 import RaceEnergyMap from './RaceEnergyMap';
+import TeamDetail from './TeamDetail';
 
 interface TeamDetailTabsProps {
     eventId: number;
@@ -121,20 +122,11 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                     </div>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
-                    <div
-                        className="overflow-y-auto h-[70dvh] px-2 list-scroll-container"
-                        style={{
-                            backgroundColor: theme.palette.background.paper,
-                            color: theme.palette.text.primary,
+                    <TeamDetail 
+                        team={teamData} 
+                        onTeamUpdate={(updatedTeam) => {
+                            
                         }}
-                    >
-                        Item Four
-                    </div>
-                </TabPanel>
-                <TabPanel value={value} index={3}>
-                    <RaceEnergyMap
-                        teamId={teamData.id.toString()}
-                        raceId={parseInt(Object.keys(teamRaceData)[0])}
                     />
                 </TabPanel>
                 <TabPanel value={value} index={3}>
@@ -143,6 +135,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         raceId={parseInt(Object.keys(teamRaceData)[0])}
                     />
                 </TabPanel>
+          
             </Box>
         </div>
     );

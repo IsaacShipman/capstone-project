@@ -111,15 +111,7 @@ export default function TeamDetail() {
                     </h1>
                 </div>
 
-                {teamData && (
-                    <Button
-                        className="w-[180px] rounded-md font-bold text-lg"
-                        variant="contained"
-                        onClick={() => openEditModal(teamData)}
-                    >
-                        Edit Team
-                    </Button>
-                )}
+         
             </header>
             {eventId && teamId ? (
                 <TeamDetailTabs

@@ -1,5 +1,5 @@
 # app/schemas/team.py
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from typing import List, Optional
 from datetime import datetime
 
@@ -11,21 +11,37 @@ class TeamBase(BaseModel):
     vehicle_class: str
     event_id: int
     position: Optional[int] = None
-    lap_time: Optional[float] = None  
-    
-
-class TeamCreate(BaseModel):
-    name: str
-    vehicle_type: str
-    vehicle_class: str
-    event_id: int
-    position: Optional[int] = None
     lap_time: Optional[float] = None
+    driver1_name: Optional[str] = None
+    driver2_name: Optional[str] = None
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    team_manager: Optional[str] = None
+    country: Optional[str] = None
+    team_logo: Optional[str] = None
+    team_description: Optional[str] = None
+    sponsor_info: Optional[str] = None
+    technical_specs: Optional[str] = None
+
+class TeamCreate(TeamBase):
+    pass
 
 class TeamUpdate(BaseModel):
     name: Optional[str] = None
     vehicle_type: Optional[str] = None
     vehicle_class: Optional[str] = None
+    driver1_name: Optional[str] = None
+    driver2_name: Optional[str] = None
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    team_manager: Optional[str] = None
+    country: Optional[str] = None
+    team_logo: Optional[str] = None
+    team_description: Optional[str] = None
+    sponsor_info: Optional[str] = None
+    technical_specs: Optional[str] = None
+    position: Optional[int] = None
+    lap_time: Optional[float] = None
 
 class TeamInRace(BaseModel):
     id: int

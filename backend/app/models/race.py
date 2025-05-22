@@ -11,13 +11,6 @@ class RaceType(enum.Enum):
     AGILITY = "agility"
     ENDURANCE = "endurance"
 
-# Define the many-to-many relationship tables
-race_team = Table(
-    'race_team',
-    Base.metadata,
-    Column('race_id', Integer, ForeignKey('races.id'), primary_key=True),
-    Column('team_id', Integer, ForeignKey('teams.id'), primary_key=True)
-)
 
 class Race(Base):
     __tablename__ = "races"

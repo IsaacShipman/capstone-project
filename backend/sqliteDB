@@ -1,0 +1,109 @@
+CREATE TABLE events (
+	id INTEGER NOT NULL, 
+	name VARCHAR NOT NULL, 
+	date DATETIME NOT NULL, 
+	location VARCHAR NOT NULL, 
+	description VARCHAR, 
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME, 
+	PRIMARY KEY (id)
+);
+CREATE INDEX ix_events_id ON events (id);
+CREATE TABLE config (
+	id INTEGER NOT NULL, 
+	"key" VARCHAR NOT NULL, 
+	value INTEGER NOT NULL, 
+	PRIMARY KEY (id), 
+	UNIQUE ("key")
+);
+CREATE INDEX ix_config_id ON config (id);
+CREATE TABLE power_violations (
+	id INTEGER NOT NULL, 
+	team_id VARCHAR, 
+	race_id INTEGER, 
+	time_sec FLOAT, 
+	power FLOAT, 
+	position_percent FLOAT, 
+	PRIMARY KEY (id)
+);
+CREATE INDEX ix_power_violations_id ON power_violations (id);
+CREATE INDEX ix_power_violations_race_id ON power_violations (race_id);
+CREATE INDEX ix_power_violations_team_id ON power_violations (team_id);
+CREATE TABLE races (
+	id INTEGER NOT NULL, 
+	name VARCHAR NOT NULL, 
+	race_type VARCHAR(9) NOT NULL, 
+	start_time DATETIME, 
+	end_time DATETIME, 
+	event_id INTEGER NOT NULL, 
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(event_id) REFERENCES events (id)
+);
+CREATE INDEX ix_races_id ON races (id);
+CREATE TABLE teams (
+	id INTEGER NOT NULL, 
+	name VARCHAR NOT NULL, 
+	vehicle_type VARCHAR NOT NULL, 
+	vehicle_class VARCHAR NOT NULL, 
+	event_id INTEGER NOT NULL, 
+	position INTEGER, 
+	lap_time FLOAT, 
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(event_id) REFERENCES events (id)
+);
+CREATE INDEX ix_teams_id ON teams (id);
+CREATE TABLE ongoing_events (
+	id INTEGER NOT NULL, 
+	ongoing_event_id INTEGER, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(ongoing_event_id) REFERENCES events (id)
+);
+CREATE INDEX ix_ongoing_events_id ON ongoing_events (id);
+CREATE TABLE race_team (
+	race_id INTEGER NOT NULL, 
+	team_id INTEGER NOT NULL, 
+	PRIMARY KEY (race_id, team_id), 
+	FOREIGN KEY(race_id) REFERENCES races (id), 
+	FOREIGN KEY(team_id) REFERENCES teams (id)
+);
+CREATE TABLE team_data (
+	id INTEGER NOT NULL, 
+	race_id INTEGER NOT NULL, 
+	team_id INTEGER NOT NULL, 
+	time FLOAT NOT NULL, 
+	voltage FLOAT NOT NULL, 
+	current FLOAT NOT NULL, 
+	power FLOAT NOT NULL, 
+	energy FLOAT NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(race_id) REFERENCES races (id), 
+	FOREIGN KEY(team_id) REFERENCES teams (id)
+);
+CREATE INDEX ix_team_data_id ON team_data (id);
+CREATE TABLE devices (
+	id INTEGER NOT NULL, 
+	mac_address VARCHAR NOT NULL, 
+	name VARCHAR NOT NULL, 
+	status VARCHAR NOT NULL, 
+	last_seen FLOAT NOT NULL, 
+	assigned_team INTEGER, 
+	created_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
+	updated_at DATETIME, 
+	PRIMARY KEY (id), 
+	UNIQUE (mac_address), 
+	FOREIGN KEY(assigned_team) REFERENCES teams (id)
+);
+CREATE INDEX ix_devices_id ON devices (id);
+CREATE TABLE scores (
+	team_id INTEGER NOT NULL, 
+	race_id INTEGER NOT NULL, 
+	max_energy_consumption FLOAT NOT NULL, 
+	total_time FLOAT NOT NULL, 
+	PRIMARY KEY (team_id, race_id), 
+	FOREIGN KEY(team_id) REFERENCES teams (id), 
+	FOREIGN KEY(race_id) REFERENCES races (id)
+);
