@@ -1,5 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import MainPage from './pages/MainPage';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import TeamList from './pages/TeamList';
 import TeamDetail from './pages/TeamDetail';
@@ -10,7 +9,6 @@ import EventDetails from './pages/EventDetails';
 import NotFoundPage from './pages/404Page';
 import RacesList from './pages/RacesList';
 import RaceDetails from './pages/RaceDetails';
-import Result from './pages/Result';
 import { ThemeProviderWrapper } from './contexts/ThemeContext';
 
 function App() {
@@ -19,7 +17,7 @@ function App() {
             <ThemeProviderWrapper>
                 <Routes>
                     <Route element={<Layout />}>
-                        <Route path="/" element={<MainPage />} />
+                        <Route path="/" element={<Navigate to="/dashboard" replace />} />
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/events" element={<EventsList />} />
                         <Route path="/events/:eventId" element={<EventDetails />} />
@@ -30,7 +28,6 @@ function App() {
                         <Route path="/events/:eventId/races/:raceId" element={<RaceDetails />} />
 
                         <Route path="/monitors" element={<EnergyMonitor />} />
-                        <Route path="/results" element={<Result />} />
                     </Route>
                     <Route path="*" element={<NotFoundPage />} />
                 </Routes>

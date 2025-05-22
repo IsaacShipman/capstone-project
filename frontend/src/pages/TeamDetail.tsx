@@ -7,6 +7,7 @@ import TeamDetailTabs from '../components/tabs/TeamDetailTabs';
 import { fetchAllTeamRaceDataById } from '../handlers/TeamRaceDataHandlers';
 import Button from '@mui/material/Button';
 import EditTeamModal from '../components/Modal/EditTeamModal';
+import BackButton from '../components/navigation/BackButton';
 
 export default function TeamDetail() {
     const { eventId, teamId } = useParams<{
@@ -103,9 +104,13 @@ export default function TeamDetail() {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
             <header className="mb-4 flex flex-row items-center justify-between">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
-                    Event {eventId} | {teamData?.name ?? 'loading name'}
-                </h1>
+                <div className="flex flex-row items-center gap-x-2">
+                    <BackButton route={`/events/${eventId}`} />
+                    <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
+                        Event {eventId} | {teamData?.name ?? 'loading name'}
+                    </h1>
+                </div>
+
                 {teamData && (
                     <Button
                         className="w-[180px] rounded-md font-bold text-lg"

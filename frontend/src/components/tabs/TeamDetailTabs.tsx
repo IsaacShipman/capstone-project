@@ -71,24 +71,24 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                                 textTransform: 'none',
                                 color: theme.palette.text.primary,
                                 fontWeight: 'bold',
-                                fontSize: '1.2rem',
+                                fontSize: '1rem',
                                 '&.Mui-selected': {
                                     color: theme.palette.primary.main,
                                 },
                             },
                             '.MuiTabs-flexContainer': {
-                                gap: '30px',
+                                gap: '20px',
                             },
                         }}
                     >
-                        <Tab label="Dashboard" />
+                        <Tab label="Summary" />
                         <Tab label="Results" />
                         <Tab label="Team Details" />
                     </Tabs>
                 </Box>
                 <TabPanel value={value} index={0}>
                     <div
-                        className="overflow-y-auto h-[70dvh] px-2 list-scroll-container"
+                        className="px-2"
                         style={{
                             backgroundColor: theme.palette.background.paper,
                             color: theme.palette.text.primary,

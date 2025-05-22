@@ -20,9 +20,7 @@ const EventsView: React.FC<EventsViewProps> = ({
     return (
         <List
             sx={{
-                p: 4,
-                pl: 2,
-                backgroundColor: themeMode === 'dark' ? '#242838' : '#f3f3f3',
+                p: 2,
                 borderRadius: 2,
             }}
         >

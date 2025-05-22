@@ -3,6 +3,7 @@ import RacesView from '../components/ListView/RacesView';
 import { fetchRaces } from '../handlers/RaceHandlers';
 import { useEffect, useState } from 'react';
 import { Race } from '../types/Types';
+import BackButton from '../components/navigation/BackButton';
 
 const RacesList = () => {
     const { eventId } = useParams<{ eventId: string }>();
@@ -23,9 +24,12 @@ const RacesList = () => {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none h-full">
             <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
-                    Event {eventId} | Races
-                </h1>
+                <div className="flex flex-row items-center gap-x-2">
+                    <BackButton route={`/events/${eventId}`} />
+                    <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
+                        Event {eventId} | Races
+                    </h1>
+                </div>
             </header>
 
             <div className="overflow-y-auto h-[85vh]">

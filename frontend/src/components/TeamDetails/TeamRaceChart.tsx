@@ -97,40 +97,38 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
     };
 
     return (
-        <div className="flex flex-col gap-2 text-[#7b7e81] dark:text-white">
+        <div className="flex flex-col gap-2 text-[#7b7e81] dark:text-white w-full">
             <div className="grid grid-cols-3 items-center w-full mb-6">
-                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-neutral-200 text-left">
-                    {race.name}
-                </h1>
-                <h1 className="text-2xl font-bold text-[#2C3E50] text-center dark:text-white">
-                    Total Score: {'100'}
+                <h1 className="text-lg font-bold text-[#2C3E50] dark:text-white">
+                    Accumulated Score: {'100'}
                 </h1>
             </div>
-            <EChartsReact
-                option={option}
-                style={{ height: '550px', width: '100%' }}
-                className="mx-auto"
-            />
-            <div className="flex flex-wrap items-start text-[#2C3E50] dark:text-white gap-4">
-                <TextBox title="Race Type" text={race.race_type} gap="gap-2" fontSize="" />
-                <TextBox
-                    title="Average Efficiency"
-                    text={String(getAverageEfficiency(teamRaceData) * 100) + '%'}
-                    gap="gap-2"
-                    fontSize=""
+            <div className="flex flex-row gap-2 justify-between items-start w-full">
+                <EChartsReact
+                    option={option}
+                    style={{ height: '280px', width: '50%' }}
+                    className="mx-auto"
                 />
-                <TextBox
-                    title="Complete Time"
-                    text={String(getRaceTime(teamRaceData)) + 's'}
-                    gap="gap-2"
-                    fontSize=""
-                />
-                <TextBox
-                    title="Total Power Consumption"
-                    text={calculateTotalWork(teamRaceData) + 'J'}
-                    gap="gap-2"
-                    fontSize=""
-                />
+                <div className="flex flex-1 flex-col items-start text-[#2C3E50] dark:text-white gap-1">
+                    <TextBox
+                        title="Average Efficiency"
+                        text={String(getAverageEfficiency(teamRaceData) * 100) + '%'}
+                        gap="gap-2"
+                        fontSize=""
+                    />
+                    <TextBox
+                        title="Complete Time"
+                        text={String(getRaceTime(teamRaceData)) + 's'}
+                        gap="gap-2"
+                        fontSize=""
+                    />
+                    <TextBox
+                        title="Total Power Consumption"
+                        text={calculateTotalWork(teamRaceData) + 'J'}
+                        gap="gap-2"
+                        fontSize=""
+                    />
+                </div>
             </div>
         </div>
     );

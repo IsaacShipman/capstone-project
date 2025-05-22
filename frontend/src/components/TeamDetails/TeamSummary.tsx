@@ -20,8 +20,8 @@ const TeamSummary: React.FC<TeamSummaryProps> = ({
         <div>
             {/* Show team data or loading message */}
             {team ? (
-                <div className="flex flex-col gap-1 border-2 border-[#F3F3F3] dark:border-none rounded-lg p-4">
-                    <h1 className="text-3xl text-[#2C3E50] dark:text-white font-extrabold mt-4 mb-4">
+                <div className="flex flex-col gap-1 border-none rounded-lg">
+                    <h1 className="text-xl text-[#2C3E50] dark:text-white font-extrabold">
                         Performance Summary
                     </h1>
                     <div className="flex flex-wrap">

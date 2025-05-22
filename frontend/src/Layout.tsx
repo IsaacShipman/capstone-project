@@ -98,7 +98,15 @@ const Layout: React.FC = () => {
             <div className="flex flex-col h-screen overflow-hidden">
                 <div className="flex flex-1">
                     <Sidebar />
-                    <div className="flex-1 overflow-auto bg-[#f3f3f3] dark:bg-[#242838] p-4">
+                    <div
+                        className="flex-1 overflow-auto p-4"
+                        style={{
+                            background:
+                                theme === 'dark'
+                                    ? 'linear-gradient(135deg, #242838 0%, #23243a 100%)'
+                                    : 'linear-gradient(135deg, #f3f3f3 0%, #d0d7df 100%)',
+                        }}
+                    >
                         <Outlet />
                     </div>
                 </div>

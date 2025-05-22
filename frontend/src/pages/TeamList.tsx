@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { fetchTeams } from '../handlers/TeamHandlers';
 import TeamsView from '../components/ListView/TeamsView';
+import BackButton from '../components/navigation/BackButton';
 
 export default function TeamList() {
     const { eventId } = useParams<{ eventId: string }>();
@@ -24,9 +25,12 @@ export default function TeamList() {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none h-full">
             <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
-                    Event {eventId} | Teams
-                </h1>
+                <div className="flex flex-row items-center gap-x-2">
+                    <BackButton route={`/events/${eventId}`} />
+                    <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
+                        Event {eventId} | Teams
+                    </h1>
+                </div>
             </header>
 
             <div className="overflow-y-auto h-[85vh]">

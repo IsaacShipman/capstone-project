@@ -30,7 +30,7 @@ const NavButton = ({ item, currentPath }: NavButtonProps) => {
 
     const renderButton = () => (
         <div
-            className={`text-xs sm:text-sm flex items-center cursor-pointer text-md text-white hover:bg-[#024e89] px-0 sm:px-2 py-0 sm:py-1 rounded-md transition-all duration-200 ${isActive ? 'bg-[#024e89]' : ''}
+            className={`text-xs sm:text-sm flex items-center cursor-pointer text-md text-white hover:bg-[#024e89] dark:hover:bg-[#223e79] px-0 sm:px-2 py-0 sm:py-1 rounded-md transition-all duration-200 ${isActive ? 'bg-[#024e89] dark:bg-[#223e79]' : ''}
                 `}
             onClick={() => item.children && setOpen(!open)}
         >

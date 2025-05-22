@@ -13,6 +13,7 @@ import AddIcon from '@mui/icons-material/Add';
 import CreateEventModal from '../components/Modal/CreateEventModal';
 import { Typography } from '@mui/material';
 import { useNotification } from '../contexts/NotificationContext';
+import BackButton from '../components/navigation/BackButton';
 
 export default function EventsList() {
     const [events, setEvents] = useState<Event[]>([]);
@@ -105,9 +106,12 @@ export default function EventsList() {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">
             <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
-                    Events
-                </h1>
+                <div className="flex flex-row items-center gap-x-2">
+                    <BackButton route="/dashboard" />
+                    <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
+                        Events
+                    </h1>
+                </div>
             </header>
 
             {/* Create new Event button component */}

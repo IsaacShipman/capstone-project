@@ -1,5 +1,15 @@
 import React from 'react';
-import { Box, Button, Modal, TextField, Select, MenuItem, InputLabel, FormControl, SelectChangeEvent } from '@mui/material';
+import {
+    Box,
+    Button,
+    Modal,
+    TextField,
+    Select,
+    MenuItem,
+    InputLabel,
+    FormControl,
+    SelectChangeEvent,
+} from '@mui/material';
 
 interface EditTeamModalProps {
     isOpen: boolean;
@@ -41,7 +51,7 @@ const EditTeamModal: React.FC<EditTeamModalProps> = ({
     const handleSelectChange = (e: SelectChangeEvent) => {
         const { name, value } = e.target;
         onInputChange({
-            target: { name, value }
+            target: { name, value },
         } as React.ChangeEvent<HTMLInputElement>);
     };
 
@@ -64,8 +74,8 @@ const EditTeamModal: React.FC<EditTeamModalProps> = ({
                     onClick={onClose}
                     sx={{
                         position: 'absolute',
-                        top: 8,
-                        right: 8,
+                        top: 12,
+                        right: 12,
                         minWidth: 'auto',
                         padding: 0,
                         fontSize: '1.2rem',
@@ -74,7 +84,7 @@ const EditTeamModal: React.FC<EditTeamModalProps> = ({
                 >
                     ✖
                 </Button>
-                <h2 className="text-xl font-bold mb-4">Edit Team</h2>
+                <h2 className="text-xl font-bold mb-4 dark:text-white">Edit Team</h2>
                 <TextField
                     label="Team Name"
                     name="name"
@@ -93,7 +103,9 @@ const EditTeamModal: React.FC<EditTeamModalProps> = ({
                         onChange={handleSelectChange}
                     >
                         {vehicleTypes.map((type) => (
-                            <MenuItem key={type} value={type}>{type}</MenuItem>
+                            <MenuItem key={type} value={type}>
+                                {type}
+                            </MenuItem>
                         ))}
                     </Select>
                 </FormControl>
@@ -107,12 +119,13 @@ const EditTeamModal: React.FC<EditTeamModalProps> = ({
                         onChange={handleSelectChange}
                     >
                         {vehicleClasses.map((cls) => (
-                            <MenuItem key={cls} value={cls}>{cls}</MenuItem>
+                            <MenuItem key={cls} value={cls}>
+                                {cls}
+                            </MenuItem>
                         ))}
                     </Select>
                 </FormControl>
 
-              
                 <Button
                     variant="contained"
                     color="primary"

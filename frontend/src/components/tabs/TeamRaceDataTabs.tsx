@@ -42,7 +42,7 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
     }
 
     return (
-        <div className="flex flex-col gap-1 rounded-lg text-[#7b7e81] dark:text-white p-4 mt-4">
+        <div className="flex flex-col gap-1 rounded-lg text-[#7b7e81] dark:text-white mt-4 dark:bg-[#282b2f] bg-[#f5f5f5] pt-2">
             <Box sx={{ width: '100%', overflowX: 'hidden' }}>
                 <Box>
                     <Tabs
@@ -57,13 +57,13 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                                 textTransform: 'none',
                                 color: theme.palette.text.primary,
                                 fontWeight: 'bold',
-                                fontSize: '1.2rem',
+                                fontSize: '1rem',
                                 '&.Mui-selected': {
-                                    color: theme.palette.primary.main,
+                                    color: theme.palette.primary.light,
                                 },
                             },
                             '.MuiTabs-flexContainer': {
-                                gap: '30px',
+                                gap: '15px',
                             },
                         }}
                     >
@@ -75,16 +75,19 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                         })}
                     </Tabs>
                 </Box>
-                {races.map((race, index) => {
-                    return (
-                        <TabPanel value={value} index={index}>
+                {races.map((race, index) => (
+                    <TabPanel value={value} index={index} key={race.id}>
+                        <div
+                            className="overflow-y-auto list-scroll-container"
+                            style={{ maxHeight: '40vh' }}
+                        >
                             <TeamRaceChart
                                 race={race}
                                 teamRaceData={teamRaceData[race.id] ?? null}
-                            ></TeamRaceChart>
-                        </TabPanel>
-                    );
-                })}
+                            />
+                        </div>
+                    </TabPanel>
+                ))}
             </Box>
         </div>
     );

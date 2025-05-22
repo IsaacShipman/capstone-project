@@ -23,6 +23,7 @@ import EditEventModal from '../components/Modal/EditEventModal';
 import CreateTeamModal from '../components/Modal/CreateTeamModal';
 
 import { useNotification } from '../contexts/NotificationContext';
+import BackButton from '../components/navigation/BackButton';
 
 export default function EventDetails() {
     const { eventId } = useParams<{ eventId: string }>();
@@ -204,10 +205,13 @@ export default function EventDetails() {
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none w-full">
-            <header className="mb-4 flex justify-between w-full">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
-                    Event {eventId} Details
-                </h1>
+            <header className="mb-4 flex justify-between w-full items-center">
+                <div className="flex flex-row items-center gap-x-2">
+                    <BackButton route="/events" />
+                    <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
+                        Event {eventId} Details
+                    </h1>
+                </div>
                 <div className="flex gap-4 flex-1 justify-end">
                     <Button
                         variant="contained"
