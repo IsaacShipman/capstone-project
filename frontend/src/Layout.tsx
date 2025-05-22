@@ -9,7 +9,7 @@ export const getMuiTheme = (mode: 'light' | 'dark') => {
         palette: {
             mode,
             primary: { main: mode === 'dark' ? '#3f51b5' : '#1976d2' },
-            secondary: { main: '#57c441' },
+            secondary: { main: mode === 'dark' ? '#f50057' : '#d32f2f' },
             background: {
                 default: mode === 'dark' ? '#121222' : '#eeeeff',
                 paper: mode === 'dark' ? '#1e1e1e' : '#f8f8f8',

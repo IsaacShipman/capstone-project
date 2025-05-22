@@ -63,9 +63,7 @@ export default function EnergyMonitorDeviceList({ eventId }: EnergyMonitorDevice
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none h-full">
-            <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50]">Energy Monitors</h1>
-            </header>
+    
 
             <div className="overflow-y-auto h-[85vh] grid grid-cols-2 gap-4">
                 {/* Active Devices Column */}

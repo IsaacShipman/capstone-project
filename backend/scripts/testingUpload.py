@@ -3,7 +3,7 @@ import requests
 
 API_URL = "http://localhost:8000/devices/upload" 
 
-FILE_PATH = "/Users/isaacshipman/Desktop/Uni Year 4/770/capstoneProjectCode/backend/scripts/00-1A-2B-4D-8F-C2_2.csv"  
+FILE_PATH = "/Users/isaacshipman/Desktop/Uni Year 4/770/capstoneProjectCode/backend/scripts/00-1A-2B-3C-4D-5E_2.csv"  
 
 
 def upload_file(file_path):

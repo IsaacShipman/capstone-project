@@ -84,7 +84,7 @@ export default function EventListItem({
                         theme.palette.mode === 'dark'
                             ? '#2a2a2a'
                             : isOngoing
-                              ? '#f8f8f8'
+                              ? '#e8e8fc'
                               : '#f4f4f4',
                 },
                 flexDirection: { xs: 'column', sm: 'row' },
