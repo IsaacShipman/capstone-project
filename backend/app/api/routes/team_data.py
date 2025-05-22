@@ -92,13 +92,18 @@ async def upload_csv_data(
         # Process CSV file
         content = await file.read()
         csv_file = io.StringIO(content.decode('utf-8'))
-        
+
+        # Print the first line of the CSV for debugging
+        csv_file_copy = io.StringIO(content.decode('utf-8'))
+        first_line = csv_file_copy.readline().strip()
+        print(f"First line of CSV: '{first_line}'")
+
         # Parse CSV
         csv_reader = csv.DictReader(csv_file)
         required_headers = ["time", "voltage", "current", "energy"]  # Required headers
 
         # Normalize headers to lowercase
-        headers = [header.lower() for header in csv_reader.fieldnames] if csv_reader.fieldnames else []
+        headers = [header.lower().strip() for header in csv_reader.fieldnames] if csv_reader.fieldnames else []
 
         # Validate headers
         if not headers or not all(header in headers for header in required_headers):
@@ -113,7 +118,7 @@ async def upload_csv_data(
         
         for row in csv_reader:
             # Normalize row keys to lowercase
-            row = {key.lower(): value for key, value in row.items()}
+            row = {key.lower().strip(): value for key, value in row.items()}
             try:
                 # Parse time as milliseconds
                 try:

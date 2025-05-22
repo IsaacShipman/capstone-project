@@ -84,6 +84,7 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                             <TeamRaceChart
                                 race={race}
                                 teamRaceData={teamRaceData[race.id] ?? null}
+                                teamId={team?.id}
                             />
                         </div>
                     </TabPanel>

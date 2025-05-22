@@ -3,14 +3,35 @@ import EChartsReact from 'echarts-for-react';
 import { Race, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
 import { useTheme } from '@mui/material';
+import { useState, useEffect } from 'react';
+import { fetchMaxEnergyUsage } from '../../handlers/TeamRaceDataHandlers';
 
 interface TeamRaceChartProps {
     race: Race;
     teamRaceData: TeamRaceData[] | null;
+    teamId?: number;
 }
 
-const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => {
+const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId }) => {
     const theme = useTheme();
+
+    const [totalEnergy, setTotalEnergy] = useState<string>('0');
+
+    useEffect(() => {
+        const fetchEnergy = async () => {
+            if (!teamId || !race.id) return;
+
+            try {
+                const data = await fetchMaxEnergyUsage(race.id, teamId);
+                console.log('Energy data:', data);
+                setTotalEnergy(data.max_energy_consumption);
+            } catch (error) {
+                console.error('Error fetching energy data:', error);
+            }
+        };
+
+        fetchEnergy();
+    }, [race.id, teamId]);
 
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
         return 1;
@@ -23,18 +44,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
     }
 
     function calculateTotalWork(raceData: TeamRaceData[] | null): string {
-        if (!raceData || raceData.length < 2) return '0.0';
-        const time = raceData.map((d) => new Date(d.time).getTime() / 1000);
-        const power = raceData.map((d) => Number(d.power));
-        let totalWork = 0;
-
-        for (let i = 1; i < time.length; i++) {
-            const deltaT = time[i] - time[i - 1];
-            const avgPower = (power[i] + power[i - 1]) / 2;
-            totalWork += avgPower * deltaT;
-        }
-
-        return totalWork.toFixed(1);
+        return totalEnergy;
     }
 
     if (!teamRaceData || teamRaceData.length === 0) {
@@ -52,11 +62,12 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
         title: {},
         tooltip: {},
         legend: {
-            data: ['Voltage (V)', 'Current (A)', 'Power (W)'],
+            data: ['Voltage (V)', 'Current (A)', 'Power (W)', 'Energy (J)'],
             selected: {
                 'Voltage (V)': false,
                 'Current (A)': false,
-                'Power (W)': true,
+                'Power (W)': false,
+                'Energy (J)': true,
             },
             textStyle: {
                 color: theme.palette.mode === 'dark' ? '#fff' : '#222', // Dark mode support
@@ -92,6 +103,12 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
                 data: teamRaceData.map((d) => d.power) || [],
                 sampling: 'average',
             },
+            {
+                name: 'Energy (J)',
+                type: 'line',
+                data: teamRaceData.map((d) => d.energy) || [],
+                sampling: 'average',
+            },
         ],
         dataZoom: [{ type: 'inside' }, { type: 'slider', show: true, xAxisIndex: [0] }],
     };
@@ -123,7 +140,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
                         fontSize=""
                     />
                     <TextBox
-                        title="Total Power Consumption"
+                        title="Total Energy Consumption"
                         text={calculateTotalWork(teamRaceData) + 'J'}
                         gap="gap-2"
                         fontSize=""

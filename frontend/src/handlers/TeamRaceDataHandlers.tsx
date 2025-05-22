@@ -39,3 +39,18 @@ export const fetchSpecificRaceTeamDataById = async (raceId: number): Promise<any
         console.error('Error fetching race data:', error);
     }
 };
+
+export const fetchMaxEnergyUsage = async (raceId: number, teamId: number): Promise<any> => {
+    try {
+        const response = await fetch(`http://localhost:8000/scores/${teamId}/${raceId}`);
+        if (!response.ok) {
+            throw new Error('Failed to fetch race data');
+        }
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error fetching race data:', error);
+    }
+};
+
+
