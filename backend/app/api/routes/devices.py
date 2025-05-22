@@ -142,7 +142,7 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
     contents = await file.read()
     
 
-    await check_data_thresholds(contents, device_name, team_id)
+    await check_data_thresholds(contents, device_name, team_id, int(race_number))
     
     # Process energy consumption and race time
     max_energy, total_time = await process_energy_and_time(contents)
@@ -186,9 +186,9 @@ async def process_energy_and_time(contents: bytes):
     last_row = rows[-1]
     max_energy = float(last_row[3])  
     
-    # Get time in seconds
-    start_time = int(rows[0][0])  
-    end_time = int(last_row[0])   
+    # Get time in seconds - convert to float first
+    start_time = float(rows[0][0])  
+    end_time = float(last_row[0])   
     
     # Calculate total time in seconds
     total_time = end_time - start_time
@@ -197,44 +197,63 @@ async def process_energy_and_time(contents: bytes):
     
     return max_energy, total_time
 
-async def check_data_thresholds(contents: bytes, device_name: str, team_id: str):
-    # Define thresholds
-    VOLTAGE_MAX = 5.5
-    CURRENT_MAX = 1.5  
+async def check_data_thresholds(contents: bytes, device_name: str, team_id: str, race_id: int):
+
+    POWER_MAX = 7.5  # Power threshold in watts
     
     try:
-        # Parse CSV contents
         lines = contents.decode('utf-8').splitlines()
-        # Skip header row
+        reader = csv.reader(lines[1:]) 
+        total_rows = list(reader)
+        
+        if not total_rows:
+            return
+            
+        # Convert milliseconds to seconds
+     
+        start_time = float(total_rows[0][0])
+        end_time = float(total_rows[-1][0])
+        total_time = end_time - start_time
+        
+        # Reset reader for full processing
         csv_reader = csv.reader(lines[1:])
         
         anomalies = []
+        power_violations = []
         
-        for i, row in enumerate(csv_reader, start=2):  # Start from 2 to account for header at line 1
-            if len(row) >= 4:  # Ensure row has enough columns
-                # Time is now in milliseconds
-                time_ms, voltage, current, power = int(row[0]), float(row[1]), float(row[2]), float(row[3])
+        for i, row in enumerate(csv_reader, start=2):
+            if len(row) >= 4:
+                time_sec = float(row[0])
+            
+                power = float(row[1]) * float(row[2])
                 
-                if voltage > VOLTAGE_MAX:
-                    anomalies.append({
-                        "type": "warning",
-                        "message": f"Team {team_id}: High voltage ({voltage}V) detected on device {device_name} at {time_ms}ms"
+                if power > POWER_MAX:
+                    position_percent = ((time_sec - start_time) / total_time) * 100
+                    
+                    power_violations.append({
+                        "time_sec": time_sec,
+                        "power": power,
+                        "position_percent": position_percent
                     })
-                
-                if current > CURRENT_MAX:
-                    anomalies.append({
-                        "type": "warning",
-                        "message": f"Team {team_id}: High current ({current}A) detected on device {device_name} at {time_ms}ms"
-                    })
-
-        print("Anomalies:", anomalies)
-                
+        
+        violation_count = len(power_violations)
+        print(f"Found {violation_count} power violations")
+        
+        # Create a single summary notification if violations were found
+        if violation_count > 0:
+            anomalies.append({
+                "type": "warning",
+                "message": f"Team {team_id}: {violation_count} high power violations detected during race"
+            })
+        
+        # Store power violations in database
+        await store_power_violations(team_id, race_id, power_violations)
+        
         # Send notifications for anomalies
         await send_anomaly_notifications(anomalies)
                 
     except Exception as e:
         print(f"Error checking thresholds: {e}")
-        # Optional: send error notification
         await send_anomaly_notifications([{
             "type": "error",
             "message": f"Error processing data from device {device_name}: {str(e)}"
@@ -264,6 +283,42 @@ async def send_anomaly_notifications(anomalies):
 
 
 
-
+async def store_power_violations(team_id, race_id, violations):
+    """Store power violations in the database"""
+    from app.models.power_violation import PowerViolation
+    from app.database import SessionLocal
+    
+    db = SessionLocal()
+    try:
+        # Delete existing violations for this team/race
+        db.query(PowerViolation).filter(
+            PowerViolation.team_id == str(team_id),
+            PowerViolation.race_id == int(race_id)
+        ).delete(synchronize_session=False)
+        
+        # Create new violation records
+        violation_objects = []
+        for violation in violations:
+            violation_obj = PowerViolation(
+                team_id=str(team_id),
+                race_id=int(race_id),
+                time_sec=violation["time_sec"],
+                power=violation["power"],
+                position_percent=violation["position_percent"]
+            )
+            violation_objects.append(violation_obj)
+        
+        # Bulk save all objects
+        if violation_objects:
+            db.bulk_save_objects(violation_objects)
+            db.commit()
+            
+        print(f"Stored {len(violation_objects)} power violations for team {team_id}, race {race_id}")
+    
+    except Exception as e:
+        db.rollback()
+        print(f"Error storing power violations: {e}")
+    finally:
+        db.close()
 
 

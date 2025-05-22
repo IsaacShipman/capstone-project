@@ -8,7 +8,7 @@ class Device(Base):
     __tablename__ = "devices"
 
     id = Column(Integer, primary_key=True, index=True)
-    mac_address = Column(String, unique=True, nullable=False)  # Unique identifier
+    mac_address = Column(String, unique=True, nullable=False)
     name = Column(String, nullable=False)
     status = Column(String, nullable=False)
     last_seen = Column(Float, nullable=False)  # Store the last seen time as a timestamp

@@ -120,11 +120,11 @@ async def upload_csv_data(
             # Normalize row keys to lowercase
             row = {key.lower().strip(): value for key, value in row.items()}
             try:
-                # Parse time as milliseconds
+                
                 try:
-                    time_ms = int(row["time"])
+                    time = float(row["time"])
                 except ValueError:
-                    error_msg = f"Invalid time format: {row['time']}. Expected milliseconds as integer."
+                    error_msg = f"Invalid time format: {row['time']}."
                     await send_error_notification(error_msg)
                     raise HTTPException(status_code=400, detail=error_msg)
                 
@@ -134,7 +134,7 @@ async def upload_csv_data(
                 team_data_obj = TeamData(
                     team_id=team_id,
                     race_id=race_id,
-                    time=time_ms,
+                    time=time,
                     voltage=voltage,
                     current=current,
                     # Calculate power as V*I
@@ -249,7 +249,7 @@ def get_race_data(
     race_data = db.query(TeamData).filter(TeamData.race_id == race_id).all()
 
     if not race_data:
-        raise HTTPException(status_code=404, detail="No data found for this race")
+        raise HTTPException(status_code=204, detail="No data found for this race")
     
     data_by_team = defaultdict(list)
     for record in race_data:
