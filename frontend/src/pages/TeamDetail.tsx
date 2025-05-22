@@ -56,8 +56,8 @@ export default function TeamDetail() {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
             <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">
-                    Event {eventId} | Team {teamId} | {teamData?.name ?? 'loading name'}
+                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
+                    Event {eventId} | {teamData?.name ?? 'loading name'}
                 </h1>
             </header>
             {eventId && teamId ? (

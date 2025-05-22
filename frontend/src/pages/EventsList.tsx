@@ -105,20 +105,10 @@ export default function EventsList() {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">
             <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">Events</h1>
+                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
+                    Events
+                </h1>
             </header>
-
-            {/* If an event is ongoing, show that event's details */}
-            {ongoingEventId && (
-                <div className="mb-6 p-2 rounded-lg shadow-sm bg-white animate-pulse-glow ">
-                    <h1 className="font-bold text-lg ml-2">Ongoing Event</h1>
-                    <div className="w-[98%]">
-                        <Typography variant="h6" className="font-bold text-lg ml-2">
-                            Event
-                        </Typography>
-                    </div>
-                </div>
-            )}
 
             {/* Create new Event button component */}
             <Button
@@ -141,7 +131,7 @@ export default function EventsList() {
             />
 
             {/* List of Upcoming Events component */}
-            <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
+            <h1 className="font-bold text-lg ml-2 mt-2 dark:text-white">Upcoming Events</h1>
             <div className="overflow-auto max-h-[58vh] rounded-lg">
                 <EventsView
                     items={events}

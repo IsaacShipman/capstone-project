@@ -6,15 +6,16 @@ import TabPanel from '../tabs/TabPanel';
 import { useState } from 'react';
 import { Race, Team, TeamRaceData } from '../../types/Types';
 import RaceDetailsDashboard from './RaceDetailsDashboard';
+import { useTheme } from '@mui/material';
 
 interface RaceDetailTabsProps {
-    eventId: number;
     raceData: Race;
     teamData: Team[] | undefined;
 }
 
-const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ eventId, raceData, teamData }) => {
+const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ raceData, teamData }) => {
     const [value, setValue] = useState(0);
+    const theme = useTheme();
 
     const handleChange = (newValue: number) => {
         setValue(newValue);
@@ -23,13 +24,19 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ eventId, raceData, team
     if (!teamData) {
         return (
             <div className="flex flex-col gap-4">
-                <h1 className="text-2xl font-bold text-[#2C3E50]">Loading...</h1>
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Loading...</h1>
             </div>
         );
     }
 
     return (
-        <div className="bg-white rounded-xl p-2 shadow-md">
+        <div
+            className="rounded-xl p-2 shadow-md h-[85dvh] overflow-hidden"
+            style={{
+                backgroundColor: theme.palette.background.paper,
+                color: theme.palette.text.primary,
+            }}
+        >
             <Box sx={{ width: '100%' }}>
                 <Box>
                     <Tabs
@@ -40,11 +47,11 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ eventId, raceData, team
                             borderColor: 'divider',
                             '.MuiTab-root': {
                                 textTransform: 'none',
-                                color: '#2C3E50',
+                                color: theme.palette.text.primary,
                                 fontWeight: 'bold',
                                 fontSize: '1.2rem',
                                 '&.Mui-selected': {
-                                    color: '#1976d2',
+                                    color: theme.palette.primary.main,
                                 },
                             },
                             '.MuiTabs-flexContainer': {
@@ -58,7 +65,15 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ eventId, raceData, team
                     </Tabs>
                 </Box>
                 <TabPanel value={value} index={0}>
-                    <RaceDetailsDashboard raceData={raceData} />
+                    <div
+                        className="overflow-y-auto h-[70dvh] px-2 list-scroll-container"
+                        style={{
+                            backgroundColor: theme.palette.background.paper,
+                            color: theme.palette.text.primary,
+                        }}
+                    >
+                        <RaceDetailsDashboard raceData={raceData} />
+                    </div>
                 </TabPanel>
                 <TabPanel value={value} index={1}>
                     2

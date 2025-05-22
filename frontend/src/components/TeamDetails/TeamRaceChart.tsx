@@ -2,6 +2,7 @@ import { Team } from '../../types/Types';
 import EChartsReact from 'echarts-for-react';
 import { Race, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
+import { useTheme } from '@mui/material';
 
 interface TeamRaceChartProps {
     race: Race;
@@ -9,6 +10,8 @@ interface TeamRaceChartProps {
 }
 
 const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => {
+    const theme = useTheme();
+
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
         return 1;
     }
@@ -37,8 +40,10 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
     if (!teamRaceData || teamRaceData.length === 0) {
         return (
             <div className="flex flex-col gap-2 text-[#7b7e81]">
-                <h1 className="text-2xl font-bold text-[#2C3E50]">{race.name}</h1>
-                <h1 className="text-1.5xl text-[#2C3E50]">No available data for this race</h1>
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">{race.name}</h1>
+                <h1 className="text-1.5xl text-[#2C3E50] dark:text-white">
+                    No available data for this race
+                </h1>
             </div>
         );
     }
@@ -53,11 +58,21 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
                 'Current (A)': false,
                 'Power (W)': true,
             },
+            textStyle: {
+                color: theme.palette.mode === 'dark' ? '#fff' : '#222', // Dark mode support
+            },
         },
         xAxis: {
             data: teamRaceData.map((d) => d.time),
+            axisLabel: {
+                color: theme.palette.mode === 'dark' ? '#fff' : '#222',
+            },
         },
-        yAxis: {},
+        yAxis: {
+            axisLabel: {
+                color: theme.palette.mode === 'dark' ? '#fff' : '#222',
+            },
+        },
         series: [
             {
                 name: 'Voltage (V)',
@@ -82,10 +97,12 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
     };
 
     return (
-        <div className="flex flex-col gap-2 text-[#7b7e81]">
+        <div className="flex flex-col gap-2 text-[#7b7e81] dark:text-white">
             <div className="grid grid-cols-3 items-center w-full mb-6">
-                <h1 className="text-2xl font-bold text-[#2C3E50] text-left">{race.name}</h1>
-                <h1 className="text-2xl font-bold text-[#2C3E50] text-center">
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-neutral-200 text-left">
+                    {race.name}
+                </h1>
+                <h1 className="text-2xl font-bold text-[#2C3E50] text-center dark:text-white">
                     Total Score: {'100'}
                 </h1>
             </div>
@@ -94,7 +111,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData }) => 
                 style={{ height: '550px', width: '100%' }}
                 className="mx-auto"
             />
-            <div className="flex flex-wrap items-start text-[#2C3E50] gap-4">
+            <div className="flex flex-wrap items-start text-[#2C3E50] dark:text-white gap-4">
                 <TextBox title="Race Type" text={race.race_type} gap="gap-2" fontSize="" />
                 <TextBox
                     title="Average Efficiency"

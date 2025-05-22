@@ -36,12 +36,12 @@ const RaceDetails = () => {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">
             <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">
+                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
                     Event {eventId} | Race {raceId} Details
                 </h1>
             </header>
             {raceData && teamData ? (
-                <RaceDetailTabs eventId={Number(eventId)} raceData={raceData} teamData={teamData} />
+                <RaceDetailTabs raceData={raceData} teamData={teamData} />
             ) : (
                 <div className="flex flex-col gap-4">
                     <h1 className="text-2xl font-bold text-[#2C3E50]">Loading...</h1>

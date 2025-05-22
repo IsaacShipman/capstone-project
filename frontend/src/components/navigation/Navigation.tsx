@@ -102,7 +102,7 @@ const Navigation: React.FC = () => {
     }, []);
 
     return (
-        <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg h-[90vh] w-full overflow-y-auto scroll-container">
+        <nav className="p-4 flex flex-col space-y-2 bg-[#125ea9] dark:bg-[#3f51a5] rounded-lg h-[82%] w-full overflow-y-auto scroll-container">
             {isLoading ? (
                 <h1 className="text-md text-center mt-5 font-medium text-white">Loading...</h1>
             ) : (

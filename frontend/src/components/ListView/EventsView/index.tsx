@@ -1,5 +1,6 @@
 import List from '@mui/material/List';
 import EventListItem from './EventListItem';
+import { useTheme } from '@mui/material';
 
 interface EventsViewProps {
     items: any[];
@@ -14,8 +15,17 @@ const EventsView: React.FC<EventsViewProps> = ({
     toggleEventStatus,
     deleteEvent,
 }) => {
+    const theme = useTheme();
+    const themeMode = theme.palette.mode;
     return (
-        <List sx={{ p: 4, pl: 2, backgroundColor: '#f2f2f2', borderRadius: 2 }}>
+        <List
+            sx={{
+                p: 4,
+                pl: 2,
+                backgroundColor: themeMode === 'dark' ? '#242838' : '#f3f3f3',
+                borderRadius: 2,
+            }}
+        >
             {items.map((item) => (
                 <EventListItem
                     key={item.id}

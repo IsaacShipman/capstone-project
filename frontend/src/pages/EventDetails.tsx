@@ -143,7 +143,9 @@ export default function EventDetails() {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none w-full">
             <header className="mb-4 flex justify-between w-full">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">Event {eventId} Details</h1>
+                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
+                    Event {eventId} Details
+                </h1>
                 <div className="flex gap-4 flex-1 justify-end">
                     <Button
                         variant="contained"
@@ -205,13 +207,13 @@ export default function EventDetails() {
                 {event && <EventSummary event={event} isOngoing={isOngoing} />}
 
                 <div className="flex gap-4 w-full overflow-y-auto pb-2">
-                    <div className="flex-1 bg-[#f6f6f6] rounded-lg p-4 shadow-md overflow-y-auto">
-                        <h1 className="font-bold text-lg ml-2">Races</h1>
+                    <div className="flex-1 bg-[#f6f6f6] dark:bg-[#242838] rounded-lg p-4 shadow-md overflow-y-auto list-scroll-container">
+                        <h1 className="font-bold text-lg ml-2 dark:text-white">Races</h1>
                         <RacesView items={races} />
                     </div>
 
-                    <div className="flex-1 bg-[#f6f6f6] rounded-lg p-4 shadow-md overflow-y-auto">
-                        <h1 className="font-bold text-lg ml-2">Teams</h1>
+                    <div className="flex-1 bg-[#f6f6f6] dark:bg-[#242838] rounded-lg p-4 shadow-md overflow-y-auto list-scroll-container">
+                        <h1 className="font-bold text-lg ml-2 dark:text-white">Teams</h1>
                         <TeamsView items={teams} />
                     </div>
                 </div>
