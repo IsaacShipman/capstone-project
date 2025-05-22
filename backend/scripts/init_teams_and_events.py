@@ -10,24 +10,15 @@ VEHICLE_TYPES = ["bike", "kart"]
 VEHICLE_CLASSES = ["open", "standard"]
 RACE_TYPES = ["drag", "agility", "endurance"]
 
-
+# Modified team names to have 4 teams per event (assuming 4 events)
 team_names = [
-    "Team 1",
-    "Team 2",
-    "Team 3",
-    "Team 4"
+    "Team A1", "Team A2", "Team A3", "Team A4",  # Event 1 teams
+    "Team B1", "Team B2", "Team B3", "Team B4",  # Event 2 teams
+    "Team C1", "Team C2", "Team C3", "Team C4",  # Event 3 teams
+    "Team D1", "Team D2", "Team D3", "Team D4",  # Event 4 teams
 ]
 
-team_data = [
-    {
-        "name": name,
-        "vehicle_type": random.choice(VEHICLE_TYPES),
-        "vehicle_class": random.choice(VEHICLE_CLASSES),
-        "event_id": random.randint(1, 4),  # Random event ID for each team
-    }
-    for name in team_names
-]
-
+# We'll assign teams to events in the create_teams function
 
 event_names = [
     "Event 1",
@@ -59,28 +50,37 @@ for i in range(len(event_names)):
 
 # Race name suggestions for different race types
 race_names = {
-    "drag": ["Quarter Mile Sprint"],
-    "agility": ["Technical Circuit"],
-    "endurance": ["Marathon Race"]
+    "drag": ["Quarter Mile Sprint", "Speed Run", "Acceleration Test"],
+    "agility": ["Technical Circuit", "Slalom Course", "Precision Track"],
+    "endurance": ["Marathon Race", "Long Distance Run", "Efficiency Challenge"]
 }
 
 def create_teams(events):
-    """Create teams using the API"""
+    """Create teams using the API - 4 teams per event"""
     created_teams = []
     
-    for i, team in enumerate(team_data):
-        # Assign an event_id to the team (cycle through events)
-        event = events[i % len(events)]  
-        team["event_id"] = event["id"]  
-        
-        try:
-            response = requests.post(f"{BASE_URL}/teams/", json=team)
-            response.raise_for_status()
-            created_team = response.json()
-            created_teams.append(created_team)
-            print(f"Created team: {created_team['name']} (ID: {created_team['id']}) - Event: {event['name']} (ID: {event['id']})")
-        except requests.exceptions.RequestException as e:
-            print(f"Failed to create team {team['name']} for event {event['name']}: {str(e)}")
+    # For each event, create exactly 4 teams
+    for event_index, event in enumerate(events):
+        for team_index in range(4):
+            # Calculate the absolute index in the team_names list
+            name_index = event_index * 4 + team_index
+            
+            # Create team data with random vehicle attributes
+            team = {
+                "name": team_names[name_index],
+                "vehicle_type": random.choice(VEHICLE_TYPES),
+                "vehicle_class": random.choice(VEHICLE_CLASSES),
+                "event_id": event["id"]
+            }
+            
+            try:
+                response = requests.post(f"{BASE_URL}/teams/", json=team)
+                response.raise_for_status()
+                created_team = response.json()
+                created_teams.append(created_team)
+                print(f"Created team: {created_team['name']} (ID: {created_team['id']}) - Event: {event['name']} (ID: {event['id']})")
+            except requests.exceptions.RequestException as e:
+                print(f"Failed to create team {team['name']} for event {event['name']}: {str(e)}")
     
     return created_teams
 
@@ -101,22 +101,23 @@ def create_events():
     return created_events
 
 def create_races(events):
-    """Create races for each event"""
+    """Create exactly 3 races (one of each type) for each event"""
     created_races = []
     
     for event in events:
-        # Create 2-4 races for each event
-        num_races = random.randint(2, 4)
         event_date = datetime.fromisoformat(event['date'])
         
-        for i in range(num_races):
-            race_type = random.choice(RACE_TYPES)
+        # Create one race of each type
+        for i, race_type in enumerate(RACE_TYPES):
+            # Select a name for this race type
             race_name = f"{random.choice(race_names[race_type])}"
             
             # Set start and end times relative to the event date
             start_time = event_date + timedelta(hours=i*3)  # Races start every 3 hours
-            end_time = start_time + timedelta(hours=1 if race_type == "drag" else 
-                                             2 if race_type == "agility" else 5)
+            
+            # Set race duration based on type
+            duration = 1 if race_type == "drag" else 2 if race_type == "agility" else 5
+            end_time = start_time + timedelta(hours=duration)
             
             race_data = {
                 "name": race_name,
@@ -138,9 +139,16 @@ def create_races(events):
     return created_races
 
 def register_teams_to_races(teams, races, events):
-    """Ensure all teams are registered to all races."""
+    """Register teams to races within their assigned event"""
     for race in races:
-        for team in teams:
+        # Find the event this race belongs to
+        race_event_id = race['event_id']
+        
+        # Find all teams assigned to this event
+        event_teams = [team for team in teams if team['event_id'] == race_event_id]
+        
+        # Register each team to this race
+        for team in event_teams:
             try:
                 response = requests.post(f"{BASE_URL}/races/{race['id']}/register-team/{team['id']}")
                 response.raise_for_status()
@@ -151,16 +159,13 @@ def register_teams_to_races(teams, races, events):
 def main():
     print("Starting database population script...")
     
-   
-    
     print("\nCreating events...")
     events = create_events()
 
-    print("\nCreating teams...")
+    print("\nCreating teams (4 per event)...")
     teams = create_teams(events)
     
-
-    print("\nCreating races for events...")
+    print("\nCreating races for events (3 per event, one of each type)...")
     races = create_races(events)
     
     print("\nRegistering teams to races...")

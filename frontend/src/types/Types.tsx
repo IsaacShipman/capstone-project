@@ -51,4 +51,5 @@ export interface TeamRaceData {
     voltage: number;
     current: number;
     power: number;
+    energy: number;
 }

@@ -122,9 +122,10 @@ async def unlink_device(device_id: int, db: Session = Depends(get_db)):
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
 async def upload_device_data(file: UploadFile = File(...), db: Session = Depends(get_db)):
     filename = os.path.basename(file.filename)
+    print(f"Received file: {filename}")
     try:
-        mac_address, race_number = filename.split("_")
-        race_number = int(race_number.split(".")[0]) 
+        race_number, mac_address = filename.split("_")
+        mac_address = mac_address.split(".")[0]
         print(f"Parsed mac_address: {mac_address}")
         print(f"Race number:  {race_number}")
     except ValueError:
