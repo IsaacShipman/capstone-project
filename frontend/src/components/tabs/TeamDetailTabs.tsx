@@ -7,6 +7,7 @@ import TabPanel from './TabPanel';
 import TeamSummary from '../TeamDetails/TeamSummary';
 import TeamRaceDataTabs from './TeamRaceDataTabs';
 import { Team, TeamRaceData } from '../../types/Types';
+import RaceEnergyMap from './RaceEnergyMap';
 
 interface TeamDetailTabsProps {
     eventId: number;
@@ -28,6 +29,10 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
             </div>
         );
     }
+
+
+
+
 
     function getRaceTime(raceData: TeamRaceData[]): number {
         const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
@@ -77,6 +82,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         <Tab label="Dashboard" />
                         <Tab label="Results" />
                         <Tab label="Team Details" />
+                        <Tab label="Power Usage" />
                     </Tabs>
                 </Box>
                 <TabPanel value={value} index={0}>
@@ -97,6 +103,14 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                     Item Four
+                </TabPanel>
+                <TabPanel value={value} index={3}>
+                  
+                        <RaceEnergyMap 
+                            teamId={teamData.id.toString()} 
+                            raceId={parseInt(Object.keys(teamRaceData)[0])} 
+                        />
+                
                 </TabPanel>
             </Box>
         </div>

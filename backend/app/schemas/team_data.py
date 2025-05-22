@@ -7,7 +7,7 @@ from datetime import datetime
 class TeamDataBase(BaseModel):
     race_id: int
     team_id: int
-    time: int  
+    time: float  
     voltage: float
     current: float
     power: float
@@ -17,7 +17,7 @@ class TeamDataCreate(TeamDataBase):
     pass
 
 class TeamDataUpdate(BaseModel):
-    time: Optional[int] = None  
+    time: Optional[float] = None  
     voltage: Optional[float] = None
     current: Optional[float] = None
     power: Optional[float] = None
