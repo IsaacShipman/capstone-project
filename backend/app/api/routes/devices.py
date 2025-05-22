@@ -129,7 +129,7 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
         print(f"Parsed mac_address: {mac_address}")
         print(f"Race number:  {race_number}")
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid file name format. Expected format: <mac_address>_<race_number>.csv")
+        raise HTTPException(status_code=400, detail="Invalid file name format. Expected format: <race_number>_<mac_address>.csv")
 
     device = db.query(DeviceModel).filter(DeviceModel.mac_address == mac_address).first()
     if not device or not device.assigned_team:
@@ -183,18 +183,17 @@ async def process_energy_and_time(contents: bytes):
     if not rows:
         raise HTTPException(status_code=400, detail="Empty CSV file")
     
-
     last_row = rows[-1]
     max_energy = float(last_row[3])  
     
-    # Get time in milliseconds
+    # Get time in seconds
     start_time = int(rows[0][0])  
     end_time = int(last_row[0])   
     
-    # Calculate total time in minutes
-    total_time = (end_time - start_time) / (1000 * 60)  
+    # Calculate total time in seconds
+    total_time = end_time - start_time
     
-    print(f"Calculated max_energy: {max_energy}, total_time: {total_time} minutes")
+    print(f"Calculated max_energy: {max_energy}, total_time: {total_time} seconds")
     
     return max_energy, total_time
 
