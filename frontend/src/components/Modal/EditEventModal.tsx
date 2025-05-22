@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Button, Modal, TextField } from '@mui/material';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 
 interface EditEventModalProps {
     isOpen: boolean;
@@ -50,8 +51,8 @@ const EditEventModal: React.FC<EditEventModalProps> = ({
                     onClick={onClose}
                     sx={{
                         position: 'absolute',
-                        top: 8,
-                        right: 8,
+                        top: 12,
+                        right: 12,
                         minWidth: 'auto',
                         padding: 0,
                         fontSize: '1.2rem',
@@ -60,7 +61,7 @@ const EditEventModal: React.FC<EditEventModalProps> = ({
                 >
                     ✖
                 </Button>
-                <h2 className="text-xl font-bold mb-4">Edit Event</h2>
+                <h2 className="text-xl font-bold mb-4 dark:text-white">Edit Event</h2>
                 <TextField
                     label="Event Name"
                     name="name"
@@ -75,9 +76,9 @@ const EditEventModal: React.FC<EditEventModalProps> = ({
                     type="datetime-local"
                     fullWidth
                     margin="normal"
-                    InputLabelProps={{ shrink: true }}
-                    value={eventData.date ? eventData.date.slice(0,16) : ''}
+                    value={eventData.date ? eventData.date.slice(0, 16) : ''}
                     onChange={onInputChange}
+                    slotProps={{ inputLabel: { shrink: true, color: 'primary' } }}
                 />
                 <TextField
                     label="Event Location"

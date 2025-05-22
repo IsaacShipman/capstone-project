@@ -1,6 +1,15 @@
 import React from 'react';
-import { Box, Button, Modal, TextField, Select, MenuItem, InputLabel, FormControl, SelectChangeEvent } from '@mui/material';
-
+import {
+    Box,
+    Button,
+    Modal,
+    TextField,
+    Select,
+    MenuItem,
+    InputLabel,
+    FormControl,
+    SelectChangeEvent,
+} from '@mui/material';
 
 interface CreateTeamModalProps {
     isOpen: boolean;
@@ -27,8 +36,6 @@ interface CreateTeamModalProps {
 const vehicleTypes = ['kart', 'bike'];
 const vehicleClasses = ['open', 'standard'];
 
-
-
 const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
     isOpen,
     onClose,
@@ -40,15 +47,14 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
         onCreate(teamData);
         onClose();
     };
-    
-    const handleSelectChange = (e: SelectChangeEvent) => {
-    const { name, value } = e.target;
-    // Simulate a ChangeEvent<HTMLInputElement> for compatibility with onInputChange
-    onInputChange({
-        target: { name, value }
-    } as React.ChangeEvent<HTMLInputElement>);
-}; 
 
+    const handleSelectChange = (e: SelectChangeEvent) => {
+        const { name, value } = e.target;
+        // Simulate a ChangeEvent<HTMLInputElement> for compatibility with onInputChange
+        onInputChange({
+            target: { name, value },
+        } as React.ChangeEvent<HTMLInputElement>);
+    };
 
     return (
         <Modal open={isOpen} onClose={onClose}>
@@ -70,8 +76,8 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
                     onClick={onClose}
                     sx={{
                         position: 'absolute',
-                        top: 8,
-                        right: 8,
+                        top: 12,
+                        right: 12,
                         minWidth: 'auto',
                         padding: 0,
                         fontSize: '1.2rem',
@@ -81,7 +87,7 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
                     ✖
                 </Button>
 
-                <h2 className="text-xl font-bold mb-4">Create New Team</h2>
+                <h2 className="text-xl font-bold mb-4 dark:text-white">Create New Team</h2>
                 <TextField
                     label="Team Name"
                     name="name"
@@ -100,7 +106,9 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
                         onChange={handleSelectChange}
                     >
                         {vehicleTypes.map((type) => (
-                            <MenuItem key={type} value={type}>{type}</MenuItem>
+                            <MenuItem key={type} value={type}>
+                                {type}
+                            </MenuItem>
                         ))}
                     </Select>
                 </FormControl>
@@ -114,7 +122,9 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
                         onChange={handleSelectChange}
                     >
                         {vehicleClasses.map((cls) => (
-                            <MenuItem key={cls} value={cls}>{cls}</MenuItem>
+                            <MenuItem key={cls} value={cls}>
+                                {cls}
+                            </MenuItem>
                         ))}
                     </Select>
                 </FormControl>

@@ -7,6 +7,7 @@ import TeamDetailTabs from '../components/tabs/TeamDetailTabs';
 import { fetchAllTeamRaceDataById } from '../handlers/TeamRaceDataHandlers';
 import Button from '@mui/material/Button';
 import EditTeamModal from '../components/Modal/EditTeamModal';
+import BackButton from '../components/navigation/BackButton';
 
 export default function TeamDetail() {
     const { eventId, teamId } = useParams<{
@@ -16,7 +17,7 @@ export default function TeamDetail() {
     const [teamData, setTeamData] = useState<Team>();
     // race_id : TeamRaceData[]
     const [teamRaceData, setTeamRaceData] = useState<Record<number, TeamRaceData[] | null>>({});
-    
+
     // Edit team modal state
     const [editModalOpen, setEditModalOpen] = useState(false);
     const [editTeamData, setEditTeamData] = useState<{
@@ -36,9 +37,10 @@ export default function TeamDetail() {
         const { name, value } = e.target;
         setEditTeamData((prev) => ({
             ...prev,
-            [name]: name === 'event_id' || name === 'position' || name === 'lap_time'
-                ? Number(value)
-                : value,
+            [name]:
+                name === 'event_id' || name === 'position' || name === 'lap_time'
+                    ? Number(value)
+                    : value,
         }));
     };
 
@@ -46,7 +48,7 @@ export default function TeamDetail() {
         if (selectedTeamId == null) return;
         await updateTeam(selectedTeamId, teamData);
         setEditModalOpen(false);
-        
+
         // Refresh team data
         if (teamId) {
             const updatedTeam = await fetchTeamById(Number(teamId));
@@ -101,10 +103,14 @@ export default function TeamDetail() {
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
-            <header className="mb-4 flex justify-between items-center">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50]">
-                    Event {eventId} | Team {teamId} | {teamData?.name ?? 'loading name'}
-                </h1>
+            <header className="mb-4 flex flex-row items-center justify-between">
+                <div className="flex flex-row items-center gap-x-2">
+                    <BackButton route={`/events/${eventId}`} />
+                    <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
+                        Event {eventId} | {teamData?.name ?? 'loading name'}
+                    </h1>
+                </div>
+
                 {teamData && (
                     <Button
                         className="w-[180px] rounded-md font-bold text-lg"
@@ -124,7 +130,7 @@ export default function TeamDetail() {
             ) : (
                 <p className="text-red-500">Invalid event or team ID</p>
             )}
-            
+
             <EditTeamModal
                 isOpen={editModalOpen}
                 onClose={() => setEditModalOpen(false)}

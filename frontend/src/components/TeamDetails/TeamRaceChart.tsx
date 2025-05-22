@@ -2,32 +2,34 @@ import { Team } from '../../types/Types';
 import EChartsReact from 'echarts-for-react';
 import { Race, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
+import { useTheme } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { fetchMaxEnergyUsage } from '../../handlers/TeamRaceDataHandlers';
 
 interface TeamRaceChartProps {
     race: Race;
     teamRaceData: TeamRaceData[] | null;
-    teamId?: number; 
+    teamId?: number;
 }
 
 const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId }) => {
-    const [totalEnergy, setTotalEnergy] = useState<string>("0");
-    
+    const theme = useTheme();
+
+    const [totalEnergy, setTotalEnergy] = useState<string>('0');
+
     useEffect(() => {
-   
         const fetchEnergy = async () => {
             if (!teamId || !race.id) return;
-            
+
             try {
                 const data = await fetchMaxEnergyUsage(race.id, teamId);
-                console.log("Energy data:", data);
+                console.log('Energy data:', data);
                 setTotalEnergy(data.max_energy_consumption);
             } catch (error) {
-                console.error("Error fetching energy data:", error);
+                console.error('Error fetching energy data:', error);
             }
         };
-        
+
         fetchEnergy();
     }, [race.id, teamId]);
 
@@ -48,8 +50,10 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
     if (!teamRaceData || teamRaceData.length === 0) {
         return (
             <div className="flex flex-col gap-2 text-[#7b7e81]">
-                <h1 className="text-2xl font-bold text-[#2C3E50]">{race.name}</h1>
-                <h1 className="text-1.5xl text-[#2C3E50]">No available data for this race</h1>
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">{race.name}</h1>
+                <h1 className="text-1.5xl text-[#2C3E50] dark:text-white">
+                    No available data for this race
+                </h1>
             </div>
         );
     }
@@ -65,11 +69,21 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                 'Power (W)': false,
                 'Energy (J)': true,
             },
+            textStyle: {
+                color: theme.palette.mode === 'dark' ? '#fff' : '#222', // Dark mode support
+            },
         },
         xAxis: {
             data: teamRaceData.map((d) => d.time),
+            axisLabel: {
+                color: theme.palette.mode === 'dark' ? '#fff' : '#222',
+            },
         },
-        yAxis: {},
+        yAxis: {
+            axisLabel: {
+                color: theme.palette.mode === 'dark' ? '#fff' : '#222',
+            },
+        },
         series: [
             {
                 name: 'Voltage (V)',
@@ -100,38 +114,38 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
     };
 
     return (
-        <div className="flex flex-col gap-2 text-[#7b7e81]">
+        <div className="flex flex-col gap-2 text-[#7b7e81] dark:text-white w-full">
             <div className="grid grid-cols-3 items-center w-full mb-6">
-                <h1 className="text-2xl font-bold text-[#2C3E50] text-left">{race.name}</h1>
-                <h1 className="text-2xl font-bold text-[#2C3E50] text-center">
-                    Total Score: {'100'}
+                <h1 className="text-lg font-bold text-[#2C3E50] dark:text-white">
+                    Accumulated Score: {'100'}
                 </h1>
             </div>
-            <EChartsReact
-                option={option}
-                style={{ height: '550px', width: '100%' }}
-                className="mx-auto"
-            />
-            <div className="flex flex-wrap items-start text-[#2C3E50] gap-4">
-                <TextBox title="Race Type" text={race.race_type} gap="gap-2" fontSize="" />
-                <TextBox
-                    title="Average Efficiency"
-                    text={String(getAverageEfficiency(teamRaceData) * 100) + '%'}
-                    gap="gap-2"
-                    fontSize=""
+            <div className="flex flex-row gap-2 justify-between items-start w-full">
+                <EChartsReact
+                    option={option}
+                    style={{ height: '280px', width: '50%' }}
+                    className="mx-auto"
                 />
-                <TextBox
-                    title="Complete Time"
-                    text={String(getRaceTime(teamRaceData)) + 's'}
-                    gap="gap-2"
-                    fontSize=""
-                />
-                <TextBox
-                    title="Total Energy Consumption"
-                    text={calculateTotalWork(teamRaceData) + 'J'}
-                    gap="gap-2"
-                    fontSize=""
-                />
+                <div className="flex flex-1 flex-col items-start text-[#2C3E50] dark:text-white gap-1">
+                    <TextBox
+                        title="Average Efficiency"
+                        text={String(getAverageEfficiency(teamRaceData) * 100) + '%'}
+                        gap="gap-2"
+                        fontSize=""
+                    />
+                    <TextBox
+                        title="Complete Time"
+                        text={String(getRaceTime(teamRaceData)) + 's'}
+                        gap="gap-2"
+                        fontSize=""
+                    />
+                    <TextBox
+                        title="Total Energy Consumption"
+                        text={calculateTotalWork(teamRaceData) + 'J'}
+                        gap="gap-2"
+                        fontSize=""
+                    />
+                </div>
             </div>
         </div>
     );

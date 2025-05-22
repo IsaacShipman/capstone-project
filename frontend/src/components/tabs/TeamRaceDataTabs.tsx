@@ -6,6 +6,7 @@ import { Race, Team, TeamRaceData } from '../../types/Types';
 import TeamRaceChart from '../TeamDetails/TeamRaceChart';
 import { useState, useEffect } from 'react';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
+import { useTheme } from '@mui/material';
 
 interface TeamRaceDataTabsProps {
     team: Team | undefined;
@@ -14,6 +15,7 @@ interface TeamRaceDataTabsProps {
 }
 
 const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, teamRaceData }) => {
+    const theme = useTheme();
     const [value, setValue] = useState(0);
     const [races, setRaces] = useState<Race[]>([]);
 
@@ -34,13 +36,13 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
     if (!team || !teamRaceData) {
         return (
             <div className="flex flex-col gap-4">
-                <h1 className="text-2xl font-bold text-[#2C3E50]">Loading...</h1>
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Loading...</h1>
             </div>
         );
     }
 
     return (
-        <div className="flex flex-col gap-1 border-2 border-[#F3F3F3] rounded-lg text-[#7b7e81] p-4 mt-4">
+        <div className="flex flex-col gap-1 rounded-lg text-[#7b7e81] dark:text-white mt-4 dark:bg-[#282b2f] bg-[#f5f5f5] pt-2">
             <Box sx={{ width: '100%', overflowX: 'hidden' }}>
                 <Box>
                     <Tabs
@@ -51,18 +53,17 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                         sx={{
                             borderBottom: 1,
                             borderColor: 'divider',
-                            maxWidth: '100%',
                             '.MuiTab-root': {
                                 textTransform: 'none',
-                                color: '#2C3E50',
+                                color: theme.palette.text.primary,
                                 fontWeight: 'bold',
-                                fontSize: '1.2rem',
+                                fontSize: '1rem',
                                 '&.Mui-selected': {
-                                    color: '#1976d2',
+                                    color: theme.palette.primary.light,
                                 },
                             },
                             '.MuiTabs-flexContainer': {
-                                gap: '30px',
+                                gap: '15px',
                             },
                         }}
                     >
@@ -74,17 +75,20 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                         })}
                     </Tabs>
                 </Box>
-                {races.map((race, index) => {
-                    return (
-                        <TabPanel value={value} index={index}>
+                {races.map((race, index) => (
+                    <TabPanel value={value} index={index} key={race.id}>
+                        <div
+                            className="overflow-y-auto list-scroll-container"
+                            style={{ maxHeight: '40vh' }}
+                        >
                             <TeamRaceChart
-                                    race={race}
-                                    teamRaceData={teamRaceData[race.id] ?? null}
-                                    teamId={team?.id}
-                                ></TeamRaceChart>
-                        </TabPanel>
-                    );
-                })}
+                                race={race}
+                                teamRaceData={teamRaceData[race.id] ?? null}
+                                teamId={team?.id}
+                            />
+                        </div>
+                    </TabPanel>
+                ))}
             </Box>
         </div>
     );

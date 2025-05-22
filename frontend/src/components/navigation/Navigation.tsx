@@ -6,9 +6,8 @@ import { fetchTeams } from '../../handlers/TeamHandlers';
 import { useLocation } from 'react-router-dom';
 import generateNavItems from './util/NavItemCreator';
 
-
 // Removed duplicate import of DeviceManagerPopup
-import { Button } from "@mui/material";
+import { Button } from '@mui/material';
 
 // Type definition for navigation items to ensure type safety
 type NavNode = {
@@ -20,53 +19,54 @@ type NavNode = {
 // Hardcoded navigation structure
 // Actual structure will be gathered from backend
 const navStructure: NavNode[] = [
-    { title: "Dashboard", route: "/dashboard", children: [] },
+    { title: 'Dashboard', route: '/dashboard', children: [] },
     {
-        title: "Events",
-        route: "/events",
+        title: 'Events',
+        route: '/events',
         children: [
             {
-                title: "Event 1",
-                route: "/events/1",
+                title: 'Event 1',
+                route: '/events/1',
                 children: [
                     {
-                        title: "Teams",
-                        route: "/events/1/teams",
+                        title: 'Teams',
+                        route: '/events/1/teams',
                         children: [
-                            { title: "Team 1", route: "/events/1/teams/1" },
-                            { title: "Team 2", route: "/events/1/teams/2" },
+                            { title: 'Team 1', route: '/events/1/teams/1' },
+                            { title: 'Team 2', route: '/events/1/teams/2' },
                         ],
                     },
-                    { title: "Races", route: "/events/1/races" },
-                    { title: "Results", route: "/events/1/results" },
-                ]
+                    { title: 'Races', route: '/events/1/races' },
+                    { title: 'Results', route: '/events/1/results' },
+                ],
             },
             {
-                title: "Event 2",
-                route: "/events/2",
+                title: 'Event 2',
+                route: '/events/2',
                 children: [
                     {
-                        title: "Teams",
-                        route: "/events/2/teams",
+                        title: 'Teams',
+                        route: '/events/2/teams',
                         children: [
-                            { title: "Team 1", route: "/events/2/teams/1" },
-                            { title: "Team 2", route: "/events/2/teams/2" },
+                            { title: 'Team 1', route: '/events/2/teams/1' },
+                            { title: 'Team 2', route: '/events/2/teams/2' },
                         ],
                     },
-                    { title: "Races", route: "/events/2/races" },
-                    { title: "Results", route: "/events/2/results" },
+                    { title: 'Races', route: '/events/2/races' },
+                    { title: 'Results', route: '/events/2/results' },
                 ],
             },
         ],
-    }, {
-        title: "Energy Monitor",
-        route: "/monitor",
-    }
+    },
+    {
+        title: 'Energy Monitor',
+        route: '/monitor',
+    },
 ];
 
 const Navigation: React.FC = () => {
     const [isPopupVisible, setIsPopupVisible] = useState(false);
-    const [navItems, setNavItems] = useState<NavItem[]>([])
+    const [navItems, setNavItems] = useState<NavItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const currentPath = useLocation().pathname;
 
@@ -86,7 +86,7 @@ const Navigation: React.FC = () => {
                         const teamsForEvent: Team[] = await fetchTeams(event.id);
                         return {
                             ...event,
-                            teams: teamsForEvent
+                            teams: teamsForEvent,
                         };
                     })
                 );
@@ -98,12 +98,11 @@ const Navigation: React.FC = () => {
             }
         };
 
-
         loadEvents();
     }, []);
 
     return (
-        <nav className="p-4 flex flex-col space-y-2 bg-[#24394E] rounded-lg h-[90vh] w-full overflow-y-auto scroll-container">
+        <nav className="p-4 flex flex-col space-y-2 bg-[#125ea9] dark:bg-[#3f51a5] rounded-lg h-[82%] w-full overflow-y-auto scroll-container">
             {isLoading ? (
                 <h1 className="text-md text-center mt-5 font-medium text-white">Loading...</h1>
             ) : (

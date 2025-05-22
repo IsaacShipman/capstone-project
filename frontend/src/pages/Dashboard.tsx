@@ -1,14 +1,19 @@
 import Button from '@mui/material/Button';
 import DashboardSummary from '../components/Dashboard/DashboardSummary';
 import AddIcon from '@mui/icons-material/Add';
-import EventListItem from '../components/ListView/EventsView/EventListItem';
 import { useEffect, useState } from 'react';
-import { createEvent, fetchEvents, fetchOngoingEventByAPI } from '../handlers/EventHandlers';
+import {
+    createEvent,
+    deleteEvent,
+    fetchEvents,
+    fetchOngoingEventByAPI,
+    startEvent,
+    stopEvent,
+} from '../handlers/EventHandlers';
 import { Event } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import CreateEventModal from '../components/Modal/CreateEventModal';
 import { useNotification } from '../contexts/NotificationContext';
-import axios from 'axios';
 
 export default function Dashboard() {
     const [events, setEvents] = useState<Event[]>([]);
@@ -21,7 +26,6 @@ export default function Dashboard() {
         description: '',
     });
     const { addNotification } = useNotification();
-
     const handleOpenModal = () => setIsModalOpen(true);
     const handleCloseModal = () => setIsModalOpen(false);
 
@@ -30,13 +34,58 @@ export default function Dashboard() {
         setNewEvent((prev) => ({ ...prev, [name]: value }));
     };
 
+    // Create a new event, updating database and state
     const handleCreateEvent = async (eventData: typeof newEvent) => {
         try {
             const createdEvent = await createEvent(eventData);
-            setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
+            setEvents((prev) => [...prev, createdEvent]);
             console.log('Event created successfully:', createdEvent);
         } catch (error) {
             console.error('Failed to create event:', error);
+        }
+    };
+
+    const handleToggleEventStatus = async (eventId: number, currentlyOngoing: boolean) => {
+        try {
+            if (currentlyOngoing) {
+                await stopEvent();
+            } else {
+                await startEvent(eventId);
+            }
+
+            setOngoingEventId(currentlyOngoing ? null : eventId);
+
+            addNotification({
+                type: currentlyOngoing ? 'info' : 'success',
+                message: `Event "${eventId}" has been ${currentlyOngoing ? 'finished' : 'started'} successfully`,
+            });
+        } catch (error) {
+            console.error('Failed to update event status:', error);
+            addNotification({
+                type: 'error',
+                message: `Failed to update event status: ${(error as any).message}`,
+            });
+        }
+    };
+
+    const handleDeleteEvent = async (eventId: number) => {
+        try {
+            await deleteEvent(eventId);
+            setEvents((prev) => prev.filter((event) => event.id !== eventId));
+            if (ongoingEventId === eventId) {
+                setOngoingEventId(null);
+            }
+
+            addNotification({
+                type: 'info',
+                message: `Event "${eventId}" has been deleted successfully`,
+            });
+        } catch (error) {
+            console.error('Failed to delete event:', error);
+            addNotification({
+                type: 'error',
+                message: `Failed to delete event: ${(error as any).message}`,
+            });
         }
     };
 
@@ -47,12 +96,9 @@ export default function Dashboard() {
                 console.log('Fetched events:', fetchedEvents);
                 setEvents(fetchedEvents);
 
-            
-
                 // Determine the ongoing event (if any)
                 const ongoing = await fetchOngoingEventByAPI();
                 setOngoingEventId(ongoing || null);
-
             } catch (error) {
                 console.error('Failed to fetch events or ongoing event:', error);
             }
@@ -64,13 +110,15 @@ export default function Dashboard() {
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">
             <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] ">Dashboard</h1>
+                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
+                    Dashboard
+                </h1>
                 {/* Search component */}
             </header>
 
             {/* Array of statistics component */}
             <div className="mb-4">
-                <DashboardSummary />
+                <DashboardSummary ongoingEventId={ongoingEventId} />
             </div>
 
             {/* Create new Event button component */}
@@ -94,9 +142,14 @@ export default function Dashboard() {
             />
 
             {/* List of Upcoming Events component */}
-            <h1 className="font-bold text-lg ml-2 mt-2">Upcoming Events</h1>
-            <div className="overflow-auto max-h-[48vh] rounded-lg">
-                <EventsView items={events} ongoingEventId={ongoingEventId} />
+            <h1 className="font-bold text-lg ml-2 mt-2 dark:text-white">Upcoming Events</h1>
+            <div className="overflow-auto max-h-[48vh] rounded-lg list-scroll-container">
+                <EventsView
+                    items={events}
+                    ongoingEventId={ongoingEventId}
+                    toggleEventStatus={handleToggleEventStatus}
+                    deleteEvent={handleDeleteEvent}
+                />
             </div>
         </div>
     );

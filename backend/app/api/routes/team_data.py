@@ -249,7 +249,7 @@ def get_race_data(
     race_data = db.query(TeamData).filter(TeamData.race_id == race_id).all()
 
     if not race_data:
-        raise HTTPException(status_code=404, detail="No data found for this race")
+        raise HTTPException(status_code=204, detail="No data found for this race")
     
     data_by_team = defaultdict(list)
     for record in race_data:

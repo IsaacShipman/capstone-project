@@ -1,5 +1,4 @@
-import * as React from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
@@ -7,6 +6,7 @@ import TabPanel from './TabPanel';
 import TeamSummary from '../TeamDetails/TeamSummary';
 import TeamRaceDataTabs from './TeamRaceDataTabs';
 import { Team, TeamRaceData } from '../../types/Types';
+import { useTheme } from '@mui/material';
 import RaceEnergyMap from './RaceEnergyMap';
 
 interface TeamDetailTabsProps {
@@ -16,7 +16,8 @@ interface TeamDetailTabsProps {
 }
 
 const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, teamRaceData }) => {
-    const [value, setValue] = React.useState(0);
+    const [value, setValue] = useState(0);
+    const theme = useTheme();
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
@@ -29,10 +30,6 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
             </div>
         );
     }
-
-
-
-
 
     function getRaceTime(raceData: TeamRaceData[]): number {
         const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
@@ -56,7 +53,13 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
     }
 
     return (
-        <div className="bg-white rounded-xl p-2 shadow-md">
+        <div
+            className="rounded-xl p-2 shadow-md h-[85dvh] overflow-hidden"
+            style={{
+                backgroundColor: theme.palette.background.paper,
+                color: theme.palette.text.primary,
+            }}
+        >
             <Box sx={{ width: '100%' }}>
                 <Box>
                     <Tabs
@@ -67,50 +70,78 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                             borderColor: 'divider',
                             '.MuiTab-root': {
                                 textTransform: 'none',
-                                color: '#2C3E50',
+                                color: theme.palette.text.primary,
                                 fontWeight: 'bold',
-                                fontSize: '1.2rem',
+                                fontSize: '1rem',
                                 '&.Mui-selected': {
-                                    color: '#1976d2',
+                                    color: theme.palette.primary.main,
                                 },
                             },
                             '.MuiTabs-flexContainer': {
-                                gap: '30px',
+                                gap: '20px',
                             },
                         }}
                     >
-                        <Tab label="Dashboard" />
+                        <Tab label="Summary" />
                         <Tab label="Results" />
                         <Tab label="Team Details" />
                         <Tab label="Power Usage" />
                     </Tabs>
                 </Box>
                 <TabPanel value={value} index={0}>
-                    <TeamSummary
-                        team={teamData}
-                        totalRaces={Object.values(teamRaceData).length}
-                        averageEfficiency={1}
-                        bestRaceTime={getBestRaceTime(teamRaceData)}
-                    />
-                    <TeamRaceDataTabs
-                        team={teamData}
-                        eventId={eventId}
-                        teamRaceData={teamRaceData}
-                    />
+                    <div
+                        className="px-2"
+                        style={{
+                            backgroundColor: theme.palette.background.paper,
+                            color: theme.palette.text.primary,
+                        }}
+                    >
+                        <TeamSummary
+                            team={teamData}
+                            totalRaces={Object.values(teamRaceData).length}
+                            averageEfficiency={1}
+                            bestRaceTime={getBestRaceTime(teamRaceData)}
+                        />
+                        <TeamRaceDataTabs
+                            team={teamData}
+                            eventId={eventId}
+                            teamRaceData={teamRaceData}
+                        />
+                    </div>
                 </TabPanel>
                 <TabPanel value={value} index={1}>
-                    Item Three
+                    <div
+                        className="overflow-y-auto h-[70dvh] px-2 list-scroll-container"
+                        style={{
+                            backgroundColor: theme.palette.background.paper,
+                            color: theme.palette.text.primary,
+                        }}
+                    >
+                        Item Three
+                    </div>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
-                    Item Four
+                    <div
+                        className="overflow-y-auto h-[70dvh] px-2 list-scroll-container"
+                        style={{
+                            backgroundColor: theme.palette.background.paper,
+                            color: theme.palette.text.primary,
+                        }}
+                    >
+                        Item Four
+                    </div>
                 </TabPanel>
                 <TabPanel value={value} index={3}>
-                  
-                        <RaceEnergyMap 
-                            teamId={teamData.id.toString()} 
-                            raceId={parseInt(Object.keys(teamRaceData)[0])} 
-                        />
-                
+                    <RaceEnergyMap
+                        teamId={teamData.id.toString()}
+                        raceId={parseInt(Object.keys(teamRaceData)[0])}
+                    />
+                </TabPanel>
+                <TabPanel value={value} index={3}>
+                    <RaceEnergyMap
+                        teamId={teamData.id.toString()}
+                        raceId={parseInt(Object.keys(teamRaceData)[0])}
+                    />
                 </TabPanel>
             </Box>
         </div>

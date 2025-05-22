@@ -10,7 +10,7 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
 import { EventWithTeams, NavItem } from '../../../types/Types';
 
-const ICON_COLOR = "#bfbfbf";
+const ICON_COLOR = '#f8f8f8';
 const MAX_EVENTS = 4;
 const MAX_TEAMS = 3;
 const MAX_RACES = 3;
@@ -20,7 +20,7 @@ function generateNavItems(events: EventWithTeams[]): NavItem[] {
         title: 'Events',
         icon: <EmojiEventsIcon sx={{ color: ICON_COLOR }} />,
         children: [
-            ...events.slice(0, MAX_EVENTS).map(event => ({
+            ...events.slice(0, MAX_EVENTS).map((event) => ({
                 title: event.name,
                 icon: <EventIcon sx={{ color: ICON_COLOR }} />,
                 children: [
@@ -32,17 +32,18 @@ function generateNavItems(events: EventWithTeams[]): NavItem[] {
                     {
                         title: `Event ${event.id} Teams`,
                         icon: <GroupsIcon sx={{ color: ICON_COLOR }} />,
-                        children: [...event.teams.slice(0, MAX_TEAMS).map(team => ({
-                            title: `Team ${team.name}`,
-                            destination: `/events/${event.id}/teams/${team.id}`,
-                            icon: <GroupIcon sx={{ color: ICON_COLOR }} />,
-                        })),
-                        {
-                            title: `All Teams`,
-                            destination: `/events/${event.id}/teams`,
-                            icon: <GroupsIcon sx={{ color: ICON_COLOR }} />,
-                        }
-                        ]
+                        children: [
+                            ...event.teams.slice(0, MAX_TEAMS).map((team) => ({
+                                title: `Team ${team.name}`,
+                                destination: `/events/${event.id}/teams/${team.id}`,
+                                icon: <GroupIcon sx={{ color: ICON_COLOR }} />,
+                            })),
+                            {
+                                title: `All Teams`,
+                                destination: `/events/${event.id}/teams`,
+                                icon: <GroupsIcon sx={{ color: ICON_COLOR }} />,
+                            },
+                        ],
                     },
                     {
                         title: `Event ${event.id} Races`,
@@ -52,8 +53,8 @@ function generateNavItems(events: EventWithTeams[]): NavItem[] {
                                 title: `All Races`,
                                 destination: `/events/${event.id}/races`,
                                 icon: <FeedIcon sx={{ color: ICON_COLOR }} />,
-                            }
-                        ]
+                            },
+                        ],
                     },
                 ],
             })),
@@ -61,7 +62,7 @@ function generateNavItems(events: EventWithTeams[]): NavItem[] {
                 title: 'All Events',
                 destination: '/events',
                 icon: <CalendarViewMonthIcon sx={{ color: ICON_COLOR }} />,
-            }
+            },
         ],
     };
 

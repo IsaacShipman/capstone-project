@@ -51,8 +51,8 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                     onClick={onClose}
                     sx={{
                         position: 'absolute',
-                        top: 8,
-                        right: 8,
+                        top: 12,
+                        right: 12,
                         minWidth: 'auto',
                         padding: 0,
                         fontSize: '1.2rem',
@@ -62,7 +62,7 @@ const CreateEventModal: React.FC<CreateEventModalProps> = ({
                     ✖
                 </Button>
 
-                <h2 className="text-xl font-bold mb-4">Create New Event</h2>
+                <h2 className="text-xl font-bold mb-4 dark:text-white">Create New Event</h2>
                 <TextField
                     label="Event Name"
                     name="name"

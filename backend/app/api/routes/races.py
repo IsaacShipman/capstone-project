@@ -18,7 +18,7 @@ def create_race(race: RaceCreate, db: Session = Depends(get_db)):
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
     
-    db_race = Race(**race.dict())
+    db_race = Race(**race.model_dump())
     db.add(db_race)
     db.commit()
     db.refresh(db_race)
