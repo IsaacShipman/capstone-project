@@ -1,78 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import NavButton from './NavButton';
-import { EventWithTeams, Team, Event, NavItem } from '../../types/Types';
+import { EventWithTeamsRaces, Team, Event, NavItem, Race } from '../../types/Types';
 import { fetchEvents } from '../../handlers/EventHandlers';
 import { fetchTeams } from '../../handlers/TeamHandlers';
 import { useLocation } from 'react-router-dom';
 import generateNavItems from './util/NavItemCreator';
-
-// Removed duplicate import of DeviceManagerPopup
-import { Button } from '@mui/material';
-
-// Type definition for navigation items to ensure type safety
-type NavNode = {
-    title: string;
-    route?: string;
-    children?: NavNode[];
-};
-
-// Hardcoded navigation structure
-// Actual structure will be gathered from backend
-const navStructure: NavNode[] = [
-    { title: 'Dashboard', route: '/dashboard', children: [] },
-    {
-        title: 'Events',
-        route: '/events',
-        children: [
-            {
-                title: 'Event 1',
-                route: '/events/1',
-                children: [
-                    {
-                        title: 'Teams',
-                        route: '/events/1/teams',
-                        children: [
-                            { title: 'Team 1', route: '/events/1/teams/1' },
-                            { title: 'Team 2', route: '/events/1/teams/2' },
-                        ],
-                    },
-                    { title: 'Races', route: '/events/1/races' },
-                    { title: 'Results', route: '/events/1/results' },
-                ],
-            },
-            {
-                title: 'Event 2',
-                route: '/events/2',
-                children: [
-                    {
-                        title: 'Teams',
-                        route: '/events/2/teams',
-                        children: [
-                            { title: 'Team 1', route: '/events/2/teams/1' },
-                            { title: 'Team 2', route: '/events/2/teams/2' },
-                        ],
-                    },
-                    { title: 'Races', route: '/events/2/races' },
-                    { title: 'Results', route: '/events/2/results' },
-                ],
-            },
-        ],
-    },
-    {
-        title: 'Energy Monitor',
-        route: '/monitor',
-    },
-];
+import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 
 const Navigation: React.FC = () => {
-    const [isPopupVisible, setIsPopupVisible] = useState(false);
     const [navItems, setNavItems] = useState<NavItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const currentPath = useLocation().pathname;
-
-    const togglePopup = () => {
-        setIsPopupVisible((prev) => !prev);
-    };
 
     // Fetch events and teams data to generate nav on mount
     useEffect(() => {
@@ -81,12 +19,14 @@ const Navigation: React.FC = () => {
             try {
                 const fetchedEvents: Event[] = await fetchEvents();
 
-                const eventsWithTeams: EventWithTeams[] = await Promise.all(
+                const eventsWithTeams: EventWithTeamsRaces[] = await Promise.all(
                     fetchedEvents.map(async (event) => {
                         const teamsForEvent: Team[] = await fetchTeams(event.id);
+                        const racesForEvent: Race[] = await fetchRacesByEventId(event.id);
                         return {
                             ...event,
                             teams: teamsForEvent,
+                            races: racesForEvent,
                         };
                     })
                 );

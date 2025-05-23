@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
-
 import { Typography, Box, Button } from '@mui/material';
-
 import EnergyMonitorDeviceList from '../components/EnergyMonitor/EnergyMonitorDeviceList';
 import { fetchRegisteredDevices as fetchDevicesFromAPI } from '../handlers/DeviceHandlers';
 import AddDevicePopup from '../components/EnergyMonitor/AddDevicePopup';
@@ -17,7 +15,7 @@ export default function EnergyMonitor() {
     const [isAddDevicePopupOpen, setIsAddDevicePopupOpen] = useState(false);
     const [isCSVUploaderOpen, setIsCSVUploaderOpen] = useState(false);
     const [ongoingEvent, setOngoingEvent] = useState<Event>();
-    const [isScanPopupOpen, setIsScanPopupOpen] = useState(false); // State for the scan popup
+    const [isScanPopupOpen, setIsScanPopupOpen] = useState(false);
 
 
     const fetchDevices = async () => {
@@ -90,7 +88,7 @@ export default function EnergyMonitor() {
                     <Button variant="contained" color="primary" onClick={handleOpenAddDevicePopup}>
                         Add Device
                     </Button>
-      
+
                 </Box>
             </Box>
 
@@ -112,7 +110,7 @@ export default function EnergyMonitor() {
                 />
             )}
 
-        
+
         </div>
     );
 }

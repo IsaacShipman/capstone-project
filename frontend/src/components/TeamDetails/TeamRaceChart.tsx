@@ -23,7 +23,6 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
 
             try {
                 const data = await fetchMaxEnergyUsage(race.id, teamId);
-                console.log('Energy data:', data);
                 setTotalEnergy(data.max_energy_consumption);
             } catch (error) {
                 console.error('Error fetching energy data:', error);

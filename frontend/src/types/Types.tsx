@@ -19,7 +19,7 @@ export interface Team {
     technical_specs?: string;
     created_at: string;
     updated_at?: string;
-  }
+}
 
 export interface Event {
     id: number;
@@ -31,8 +31,9 @@ export interface Event {
     updated_at?: string;
 }
 
-export interface EventWithTeams extends Event {
+export interface EventWithTeamsRaces extends Event {
     teams: Team[];
+    races: Race[];
 }
 
 export interface NavItem {

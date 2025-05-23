@@ -1,11 +1,9 @@
 import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import TeamSummary from '../components/TeamDetails/TeamSummary';
 import { Team, TeamRaceData } from '../types/Types';
 import { fetchTeamById, updateTeam } from '../handlers/TeamHandlers';
 import TeamDetailTabs from '../components/tabs/TeamDetailTabs';
 import { fetchAllTeamRaceDataById } from '../handlers/TeamRaceDataHandlers';
-import Button from '@mui/material/Button';
 import EditTeamModal from '../components/Modal/EditTeamModal';
 import BackButton from '../components/navigation/BackButton';
 
@@ -108,7 +106,7 @@ export default function TeamDetail() {
                     </h1>
                 </div>
 
-         
+
             </header>
             {eventId && teamId ? (
                 <TeamDetailTabs
