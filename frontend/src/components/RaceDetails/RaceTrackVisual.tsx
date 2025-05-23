@@ -11,7 +11,8 @@ import DragTrackPath from './svg/DragTrackPath';
 interface Highlight {
     percentage: number;
     time_sec: number;
-    
+    power: number; 
+
 }
 
 interface RaceTrackVisualProps {
@@ -86,7 +87,8 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                         visible: true,
                         x: x,
                         y: y - 30,
-                        content: `Violation at ${timeFormatted}`
+                        content: `${highlight.power.toFixed(1)} Watts at ${timeFormatted}`
+
                     });
                 });
                 
@@ -115,7 +117,8 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                         visible: true,
                         x: e.clientX,
                         y: e.clientY - 30,
-                        content: `Violation at ${timeFormatted}`
+
+                        content: `${highlight.power.toFixed(1)} Watts at ${timeFormatted}`
                     });
                 });
 
