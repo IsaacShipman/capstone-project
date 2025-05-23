@@ -17,11 +17,8 @@ import {
 import { Event } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
-
 import EditEventModal from '../components/Modal/EditEventModal';
-
 import CreateTeamModal from '../components/Modal/CreateTeamModal';
-
 import { useNotification } from '../contexts/NotificationContext';
 import BackButton from '../components/navigation/BackButton';
 
@@ -31,7 +28,7 @@ export default function EventDetails() {
     const [teams, setTeams] = useState([]);
     const [popupOpen, setPopupOpen] = useState(false);
     const [isOngoing, setIsOngoing] = useState(false);
-    const [importData, setImportData] = useState<any>(null);
+    const [_, setImportData] = useState<any>(null);
     const [races, setRaces] = useState([]);
     const { addNotification } = useNotification();
 

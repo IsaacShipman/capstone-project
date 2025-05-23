@@ -137,12 +137,6 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         raceId={parseInt(Object.keys(teamRaceData)[0])}
                     />
                 </TabPanel>
-                <TabPanel value={value} index={3}>
-                    <RaceEnergyMap
-                        teamId={teamData.id.toString()}
-                        raceId={parseInt(Object.keys(teamRaceData)[0])}
-                    />
-                </TabPanel>
             </Box>
         </div>
     );
