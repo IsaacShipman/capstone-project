@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { use, useState, useEffect } from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
@@ -8,6 +8,7 @@ import TeamRaceDataTabs from './TeamRaceDataTabs';
 import { Team, TeamRaceData } from '../../types/Types';
 import { useTheme } from '@mui/material';
 import RaceEnergyMap from './RaceEnergyMap';
+import TeamDetail from './TeamDetail';
 
 interface TeamDetailTabsProps {
     eventId: number;
@@ -22,6 +23,11 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
     };
+
+    useEffect(() => {
+        setValue(0);
+    }, [teamData?.id]);
+
 
     if (!teamData || !teamRaceData) {
         return (
@@ -121,15 +127,12 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                     </div>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
-                    <div
-                        className="overflow-y-auto h-[70dvh] px-2 list-scroll-container"
-                        style={{
-                            backgroundColor: theme.palette.background.paper,
-                            color: theme.palette.text.primary,
+                    <TeamDetail
+                        team={teamData}
+                        onTeamUpdate={(updatedTeam) => {
+
                         }}
-                    >
-                        Item Four
-                    </div>
+                    />
                 </TabPanel>
                 <TabPanel value={value} index={3}>
                     <RaceEnergyMap
@@ -137,9 +140,11 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         raceId={parseInt(Object.keys(teamRaceData)[0])}
                     />
                 </TabPanel>
+
             </Box>
         </div>
     );
 };
 
 export default TeamDetailTabs;
+

@@ -141,8 +141,8 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
     # Read the file contents
     contents = await file.read()
     
-
-    await check_data_thresholds(contents, device_name, team_id, int(race_number))
+    # Get max power from check_data_thresholds
+    max_power = await check_data_thresholds(contents, device_name, team_id, int(race_number))
     
     # Process energy consumption and race time
     max_energy, total_time = await process_energy_and_time(contents)
@@ -156,13 +156,12 @@ async def upload_device_data(file: UploadFile = File(...), db: Session = Depends
         raise HTTPException(status_code=400, detail=str(e))
 
     # Store the score
-   
-    
     score_data = ScoreCreate(
         team_id=int(team_id),
         race_id=race_number,
         max_energy_consumption=max_energy,
-        total_time=total_time
+        total_time=total_time,
+        max_power=max_power 
     )
     
     # Use the API endpoint instead of direct database manipulation
@@ -198,8 +197,8 @@ async def process_energy_and_time(contents: bytes):
     return max_energy, total_time
 
 async def check_data_thresholds(contents: bytes, device_name: str, team_id: str, race_id: int):
-
     POWER_MAX = 7.5  # Power threshold in watts
+    max_power = 0  # Initialize max power
     
     try:
         lines = contents.decode('utf-8').splitlines()
@@ -220,12 +219,16 @@ async def check_data_thresholds(contents: bytes, device_name: str, team_id: str,
         
         anomalies = []
         power_violations = []
+    
         
         for i, row in enumerate(csv_reader, start=2):
             if len(row) >= 4:
                 time_sec = float(row[0])
             
                 power = float(row[1]) * float(row[2])
+                
+                # Track maximum power
+                max_power = max(max_power, power)
                 
                 if power > POWER_MAX:
                     position_percent = ((time_sec - start_time) / total_time) * 100
@@ -251,6 +254,8 @@ async def check_data_thresholds(contents: bytes, device_name: str, team_id: str,
         
         # Send notifications for anomalies
         await send_anomaly_notifications(anomalies)
+
+        return max_power
                 
     except Exception as e:
         print(f"Error checking thresholds: {e}")
@@ -258,6 +263,7 @@ async def check_data_thresholds(contents: bytes, device_name: str, team_id: str,
             "type": "error",
             "message": f"Error processing data from device {device_name}: {str(e)}"
         }])
+        return 0 
 
 async def send_anomaly_notifications(anomalies):
     """

@@ -55,12 +55,7 @@ export default function TeamDetail() {
         }
     };
 
-    // To open the modal for a specific team:
-    const openEditModal = (team: Team) => {
-        setEditTeamData(team);
-        setSelectedTeamId(team.id);
-        setEditModalOpen(true);
-    };
+
 
     useEffect(() => {
         const fetchTeamData = async () => {
@@ -85,6 +80,7 @@ export default function TeamDetail() {
                 const data = await fetchAllTeamRaceDataById(Number(teamId));
                 if (!data) {
                     console.warn('No data found for the team');
+                    setTeamRaceData({}); // Clear previous data
                     return;
                 }
                 const newRaceData: Record<number, TeamRaceData[]> = {};
@@ -94,11 +90,12 @@ export default function TeamDetail() {
                 setTeamRaceData(newRaceData);
             } catch (error) {
                 console.error('Error fetching team race data:', error);
+                setTeamRaceData({}); // Also clear data on error
             }
         };
 
         fetchAllRaces();
-    }, [eventId, teamData]);
+    }, [eventId, teamData, teamId]);
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none">
@@ -110,18 +107,11 @@ export default function TeamDetail() {
                     </h1>
                 </div>
 
-                {teamData && (
-                    <Button
-                        className="w-[180px] rounded-md font-bold text-lg"
-                        variant="contained"
-                        onClick={() => openEditModal(teamData)}
-                    >
-                        Edit Team
-                    </Button>
-                )}
+         
             </header>
             {eventId && teamId ? (
                 <TeamDetailTabs
+                    key={teamId}
                     eventId={Number(eventId)}
                     teamData={teamData}
                     teamRaceData={teamRaceData}
@@ -140,3 +130,7 @@ export default function TeamDetail() {
         </div>
     );
 }
+function setValue(tabIndex: number) {
+    console.log(`Tab index set to: ${tabIndex}`);
+}
+

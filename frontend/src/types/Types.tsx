@@ -1,10 +1,24 @@
 export interface Team {
     id: number;
     name: string;
-    event_id: number;
     vehicle_type: string;
     vehicle_class: string;
-    races: Race[];
+    event_id: number;
+    position?: number;
+    lap_time?: number;
+    driver1_name?: string;
+    driver2_name?: string;
+    contact_email?: string;
+    contact_phone?: string;
+    kart_type?: string;
+    team_manager?: string;
+    country?: string;
+    team_logo?: string;
+    team_description?: string;
+    sponsor_info?: string;
+    technical_specs?: string;
+    created_at: string;
+    updated_at?: string;
 }
 
 export interface Event {
@@ -17,8 +31,9 @@ export interface Event {
     updated_at?: string;
 }
 
-export interface EventWithTeams extends Event {
+export interface EventWithTeamsRaces extends Event {
     teams: Team[];
+    races: Race[];
 }
 
 export interface NavItem {

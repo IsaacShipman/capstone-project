@@ -55,7 +55,11 @@ const NavButton = ({ item, currentPath }: NavButtonProps) => {
             {item.children ? (
                 renderButton()
             ) : (
-                <Link to={item.destination || currentPath}>{renderButton()}</Link>
+                <Link
+                    to={item.destination || currentPath}
+                >
+                    {renderButton()}
+                </Link>
             )}
 
             {/* Render children if open */}
