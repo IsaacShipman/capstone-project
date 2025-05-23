@@ -3,6 +3,10 @@ import EnduranceTrackPath from './svg/EnduranceTrackPath';
 import EnduranceTrackBase from './svg/EnduranceTrackBase';
 import { createScope, svg, createSpring, createTimeline } from 'animejs';
 import './svg/TrackVisualStyles.css'
+import AgilityTrackBase from './svg/AgilityTrackBase';
+import AgilityTrackPath from './svg/AgilityTrackPath';
+import DragTrackBase from './svg/DragTrackBase';
+import DragTrackPath from './svg/DragTrackPath';
 
 interface Highlight {
     percentage: number;
@@ -10,10 +14,11 @@ interface Highlight {
 
 interface RaceTrackVisualProps {
     highlights: Highlight[];
+    type: 'endurance' | 'agility' | 'drag' | (string & {});
     animDuration?: number;
 }
 
-const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDuration = 5000 }) => {
+const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDuration = 5000, type }) => {
     const root = useRef<HTMLDivElement>(null);
     const trackRef = useRef<SVGSVGElement>(null);
 
@@ -99,14 +104,17 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
         };
     }, [highlights, animDuration]);
 
+    const TrackBase = type === 'endurance' ? EnduranceTrackBase : type === 'agility' ? AgilityTrackBase : type === 'drag' ? DragTrackBase : null;
+    const TrackPath = type === 'endurance' ? EnduranceTrackPath : type === 'agility' ? AgilityTrackPath : type === 'drag' ? DragTrackPath : null;
+
     return (
         <div className='relative w-full h-full select-none svg-3d-wrapper' ref={root}>
             <div className="orbital-group">
                 <div id="base-svg">
-                    <EnduranceTrackBase />
+                    {TrackBase && <TrackBase />}
                 </div>
                 <div id="overlay-svg">
-                    <EnduranceTrackPath ref={trackRef} />
+                    {TrackPath && <TrackPath ref={trackRef} />}
                 </div>
             </div>
         </div>

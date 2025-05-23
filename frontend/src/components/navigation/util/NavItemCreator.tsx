@@ -8,14 +8,17 @@ import FeedIcon from '@mui/icons-material/Feed';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import MonitorHeartIcon from '@mui/icons-material/MonitorHeart';
-import { EventWithTeams, NavItem } from '../../../types/Types';
+import SpeedIcon from '@mui/icons-material/Speed';
+import BoltIcon from '@mui/icons-material/Bolt';
+import GestureIcon from '@mui/icons-material/Gesture';
+import { EventWithTeamsRaces, NavItem } from '../../../types/Types';
 
 const ICON_COLOR = '#f8f8f8';
 const MAX_EVENTS = 4;
 const MAX_TEAMS = 3;
 const MAX_RACES = 3;
 
-function generateNavItems(events: EventWithTeams[]): NavItem[] {
+function generateNavItems(events: EventWithTeamsRaces[]): NavItem[] {
     const eventNavItem: NavItem = {
         title: 'Events',
         icon: <EmojiEventsIcon sx={{ color: ICON_COLOR }} />,
@@ -49,6 +52,17 @@ function generateNavItems(events: EventWithTeams[]): NavItem[] {
                         title: `Event ${event.id} Races`,
                         icon: <FlagIcon sx={{ color: ICON_COLOR }} />,
                         children: [
+                            ...event.races.slice(0, MAX_RACES).map((race) => ({
+                                title: `Race ${race.id}`,
+                                destination: `/events/${event.id}/races/${race.id}`,
+                                icon: race.race_type === 'endurance' ? (
+                                    <BoltIcon sx={{ color: ICON_COLOR }} />
+                                ) : race.race_type === 'drag' ? (
+                                    <SpeedIcon sx={{ color: ICON_COLOR }} />
+                                ) : (
+                                    <GestureIcon sx={{ color: ICON_COLOR }} />
+                                ),
+                            })),
                             {
                                 title: `All Races`,
                                 destination: `/events/${event.id}/races`,

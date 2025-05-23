@@ -9,6 +9,7 @@ import { Team, TeamRaceData } from '../../types/Types';
 import { useTheme } from '@mui/material';
 import RaceEnergyMap from './RaceEnergyMap';
 import TeamDetail from './TeamDetail';
+import ResultsTabs from './ResultsTabs';
 
 interface TeamDetailTabsProps {
     eventId: number;
@@ -123,7 +124,6 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                             color: theme.palette.text.primary,
                         }}
                     >
-                        Item Three
                     </div>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
@@ -137,7 +137,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                 <TabPanel value={value} index={3}>
                     <RaceEnergyMap
                         teamId={teamData.id.toString()}
-                        raceId={parseInt(Object.keys(teamRaceData)[0])}
+                        eventId={eventId}
                     />
                 </TabPanel>
 
