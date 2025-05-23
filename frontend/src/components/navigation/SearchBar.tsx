@@ -28,6 +28,12 @@ const SearchBar: React.FC<Props> = ({ options }) => {
         setQuery('');
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter' && filtered.length > 0) {
+            handleSelect(filtered[0]);
+        }
+    };
+
     return (
         <div className="relative w-full mb-4">
             <TextField
@@ -36,6 +42,7 @@ const SearchBar: React.FC<Props> = ({ options }) => {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search..."
+                onKeyDown={handleKeyDown}
                 variant="outlined"
                 slotProps={{
                     input: {
@@ -70,7 +77,7 @@ const SearchBar: React.FC<Props> = ({ options }) => {
                             <li
                                 key={idx}
                                 onClick={() => handleSelect(opt)}
-                                className="px-1 py-1 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer text-sm"
+                                className={`px-1 py-1 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer text-sm ${idx === 0 ? 'bg-gray-200' : ''}`}
                             >
                                 {opt.eventId && <span className="text-gray-500 dark:text-white">Event ID: {opt.eventId} | </span>}
                                 {opt.label}

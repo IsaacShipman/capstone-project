@@ -37,13 +37,15 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                 translateY: motionPath.translateY,
                 rotate: motionPath.rotate,
                 ease: 'linear',
-                duration: animDuration,
+                duration: type === 'agility' ? animDuration / 3 : animDuration,
+                loop: type === 'agility' ? 2 : 0,
             }, 0);
 
             transport.add(svg.createDrawable(trackPath), {
                 draw: '0 1',
                 ease: 'linear',
-                duration: animDuration,
+                duration: type === 'agility' ? animDuration / 3 : animDuration,
+                loop: type === 'agility' ? 2 : 0,
             }, 0);
 
             const totalLength = (trackPath as SVGPathElement).getTotalLength();
