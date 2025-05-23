@@ -10,6 +10,7 @@ interface Props {
 
 const SearchBar: React.FC<Props> = ({ options }) => {
     const [query, setQuery] = useState('');
+    const [selectedIndex, setSelectedIndex] = useState<number>(-1);
     const navigate = useNavigate();
     const theme = useTheme();
 
@@ -26,11 +27,18 @@ const SearchBar: React.FC<Props> = ({ options }) => {
             navigate(`/events/${option.eventId}/races/${option.id}`);
         }
         setQuery('');
+        setSelectedIndex(-1);
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter' && filtered.length > 0) {
-            handleSelect(filtered[0]);
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setSelectedIndex(prev => Math.min(prev + 1, filtered.length - 1));
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setSelectedIndex(prev => Math.max(prev - 1, 0));
+        } else if (e.key === 'Enter' && selectedIndex >= 0 && selectedIndex < filtered.length) {
+            handleSelect(filtered[selectedIndex]);
         }
     };
 
@@ -40,18 +48,19 @@ const SearchBar: React.FC<Props> = ({ options }) => {
                 fullWidth
                 size="small"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search..."
+                onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSelectedIndex(0);
+                }}
                 onKeyDown={handleKeyDown}
+                placeholder="Search..."
                 variant="outlined"
-                slotProps={{
-                    input: {
-                        startAdornment: (
-                            <InputAdornment position="start">
-                                <SearchIcon />
-                            </InputAdornment>
-                        ),
-                    },
+                InputProps={{
+                    startAdornment: (
+                        <InputAdornment position="start">
+                            <SearchIcon />
+                        </InputAdornment>
+                    ),
                 }}
                 sx={{
                     backgroundColor: theme.palette.background.paper,
@@ -71,20 +80,27 @@ const SearchBar: React.FC<Props> = ({ options }) => {
                 }}
             />
             {query && (
-                <ul className="absolute bg-white dark:bg-neutral-700 text-black dark:text-white w-full max-h-48 overflow-y-auto border border-gray-300 dark:border-gray-700 shadow scroll-container">
+                <ul className="absolute bg-white dark:bg-neutral-700 text-black dark:text-white w-full max-h-48 overflow-y-auto border border-gray-300 dark:border-gray-700 shadow scroll-container z-10">
                     {filtered.length > 0 ? (
                         filtered.map((opt, idx) => (
                             <li
                                 key={idx}
                                 onClick={() => handleSelect(opt)}
-                                className={`px-1 py-1 hover:bg-gray-200 dark:hover:bg-gray-700 cursor-pointer text-sm ${idx === 0 ? 'bg-gray-200' : ''}`}
+                                className={`px-2 py-1 text-sm cursor-pointer ${selectedIndex === idx
+                                    ? 'bg-gray-300 dark:bg-gray-600'
+                                    : 'hover:bg-gray-200 dark:hover:bg-gray-700'
+                                    }`}
                             >
-                                {opt.eventId && <span className="text-gray-500 dark:text-white">Event ID: {opt.eventId} | </span>}
+                                {opt.eventId && (
+                                    <span className="text-gray-500 dark:text-white">
+                                        Event ID: {opt.eventId} |{' '}
+                                    </span>
+                                )}
                                 {opt.label}
                             </li>
                         ))
                     ) : (
-                        <li className="px-1 py-1 text-sm">No results found</li>
+                        <li className="px-2 py-1 text-sm">No results found</li>
                     )}
                 </ul>
             )}
