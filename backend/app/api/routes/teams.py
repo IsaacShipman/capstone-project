@@ -6,11 +6,13 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.api.dependancies import get_db
 from app.models.team import Team
-from app.models.event import Event  # Import Event model
+from app.models.event import Event
 from app.schemas.team import TeamCreate, TeamUpdate, Team as TeamSchema
 from datetime import datetime as Datetime
+import logging
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 @router.post("/", response_model=TeamSchema, status_code=status.HTTP_201_CREATED)
 def create_team(team: TeamCreate, db: Session = Depends(get_db)):
@@ -24,7 +26,6 @@ def create_team(team: TeamCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(db_team)
 
-    # If event_id exists, add TeamData for each race in the event
     if db_team.event_id:
         races = db.query(Race).filter(Race.event_id == db_team.event_id).all()
         for race in races:
@@ -59,16 +60,35 @@ def read_team(team_id: int, db: Session = Depends(get_db)):
 
 @router.put("/{team_id}", response_model=TeamSchema)
 def update_team(team_id: int, team: TeamUpdate, db: Session = Depends(get_db)):
+
     db_team = db.query(Team).filter(Team.id == team_id).first()
     if db_team is None:
         raise HTTPException(status_code=404, detail="Team not found")
     
-    for key, value in team.dict(exclude_unset=True).items():
-        setattr(db_team, key, value)
     
-    db.commit()
-    db.refresh(db_team)
-    return db_team
+    try:
+        # Update team with provided fields
+        update_data = team.dict(exclude_unset=True)
+        for key, value in update_data.items():
+            setattr(db_team, key, value)
+        
+        # Update the updated_at timestamp
+        db_team.updated_at = Datetime.now()
+        
+        db.commit()
+        db.refresh(db_team)
+        
+        # Log successful update
+        logger.info(f"Successfully updated team {team_id}")
+        return db_team
+    except Exception as e:
+        # Rollback on error
+        db.rollback()
+        logger.error(f"Error updating team {team_id}: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to update team: {str(e)}"
+        )
 
 @router.delete("/{team_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_team(team_id: int, db: Session = Depends(get_db)):

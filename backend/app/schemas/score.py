@@ -5,6 +5,7 @@ class ScoreBase(BaseModel):
     race_id: int
     max_energy_consumption: float
     total_time: float
+    max_power: float
 
 class ScoreCreate(ScoreBase):
     pass

@@ -9,5 +9,6 @@ class Score(Base):
     race_id = Column(Integer, ForeignKey("races.id"), primary_key=True)
     max_energy_consumption = Column(Float, nullable=False)
     total_time = Column(Float, nullable=False)
+    max_power = Column(Float, nullable=False)
 
 

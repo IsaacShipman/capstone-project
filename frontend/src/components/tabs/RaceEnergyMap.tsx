@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { useThemeMode } from '../../contexts/ThemeContext';
 
 interface Point {
     x: number;
@@ -42,6 +43,8 @@ interface RaceEnergyMapProps {
 }
 
 const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceId }) => {
+    const { theme } = useThemeMode(); // Get the current theme
+
     // Race tracks data
     const raceTracks: RaceTrack[] = [
         {
@@ -79,14 +82,35 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
     const [error, setError] = useState<string | null>(null);
     const [powerViolations, setPowerViolations] = useState<PowerViolation[]>([]);
 
-   
+    // Define theme-based colors
+    const colors = {
+        background: theme === 'dark' ? '#1e1e2f' : '#f5f5f5',
+        card: theme === 'dark' ? '#2a2a3c' : '#ffffff',
+        text: {
+            primary: theme === 'dark' ? '#ffffff' : '#333333',
+            secondary: theme === 'dark' ? '#aaaaaa' : '#666666',
+        },
+        track: {
+            base: theme === 'dark' ? '#ffffff' : '#333333',
+            highlight: theme === 'dark' ? 'url(#trackGradientDark)' : 'url(#trackGradientLight)',
+            centerLine: theme === 'dark' ? 'rgba(0, 0, 0, 0.6)' : 'rgba(255, 255, 255, 0.8)',
+        },
+        violations: {
+            fill: theme === 'dark' ? '#ff5555' : '#ff4444',
+            glow: theme === 'dark' ? '#ff3333' : '#ff2222',
+        }
+    };
+
     const width = 1000;
     const height = 500;
     const baseTrackWidth = 20;
     const baseYTranslate = 50;
 
-    // Fetch power violations from the backend
+ 
     useEffect(() => {
+      
+        setHighlights([]);
+        
         if (!teamId || !currentRaceId) {
             return;
         }
@@ -126,7 +150,7 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
         fetchPowerViolations();
     }, [teamId, currentRaceId]);
 
-    // Process violations into highlight format
+ 
     const processViolationsToHighlights = (violations: PowerViolation[]): Highlight[] => {
         if (!violations || violations.length === 0) {
             return [];
@@ -191,23 +215,24 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
         const newIndex = parseInt(event.target.value);
         setSelectedRaceIndex(newIndex);
         
-   
+  
+        setHighlights([]);
+        
         const newRaceId = raceTracks[newIndex].raceId;
-
         setCurrentRaceId(newRaceId);
         console.log(`Race changed to index ${newIndex}, Race ID: ${newRaceId}`);
     };
 
-    // Initialize component state only once at mount
-    useEffect(() => {
   
+    useEffect(() => {
+    
+        setHighlights([]);
+        setPowerViolations([]);
+        
         if (!propRaceId) {
             setCurrentRaceId(raceTracks[0].raceId);
         }
-        
-
-
-    }, []);
+    }, [propRaceId]); // Re-run when propRaceId changes
 
     // Function to render the start/finish line
     const renderStartFinishLine = () => {
@@ -240,27 +265,29 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
 
     return (
         <div className="space-y-6">
-            <div className="bg-white p-4 rounded-lg shadow">
+            <div className={`${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} p-4 rounded-lg shadow`}>
                 <div className="mb-4">
-                    <h2 className="text-gray-800 text-xl font-bold mb-3">Race Track Power Usage Map</h2>
+                    <h2 className={`${theme === 'dark' ? 'text-gray-100' : 'text-gray-800'} text-xl font-bold mb-3`}>
+                        Race Track Power Usage Map
+                    </h2>
                     
                     {/* Display team and race info if available */}
                     {teamId && currentRaceId && (
-                        <div className="text-gray-600 mb-2">
+                        <div className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'} mb-2`}>
                             <p>Team ID: {teamId} | Race ID: {currentRaceId}</p>
                         </div>
                     )}
                     
                     {/* Loading state */}
                     {loading && (
-                        <div className="bg-blue-50 text-blue-600 p-2 rounded mb-4">
+                        <div className={`${theme === 'dark' ? 'bg-blue-900 text-blue-300' : 'bg-blue-50 text-blue-600'} p-2 rounded mb-4`}>
                             Loading power violation data...
                         </div>
                     )}
                     
                     {/* Error state */}
                     {error && (
-                        <div className="bg-red-50 text-red-600 p-2 rounded mb-4">
+                        <div className={`${theme === 'dark' ? 'bg-red-900 text-red-300' : 'bg-red-50 text-red-600'} p-2 rounded mb-4`}>
                             Error: {error}
                         </div>
                     )}
@@ -270,21 +297,31 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
                         <div className="flex gap-4 text-sm">
                             <div className="flex items-center gap-2">
                                 <div className="w-4 h-1 bg-red-500"></div>
-                                <span className="text-gray-700">Power Usage Violation</span>
+                                <span className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                    Power Usage Violation
+                                </span>
                             </div>
                             <div className="flex items-center gap-2">
                                 <div className="w-4 h-1 bg-gray-600"></div>
-                                <span className="text-gray-700">Race Track</span>
+                                <span className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                                    Race Track
+                                </span>
                             </div>
                         </div>
                         
                         {/* Race selection dropdown */}
                         <div className="w-64">
-                            <label className="block text-sm font-medium text-gray-700 mr-2">Select Race Circuit</label>
+                            <label className={`block text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'} mr-2`}>
+                                Select Race Circuit
+                            </label>
                             <select 
                                 value={selectedRaceIndex}
                                 onChange={handleRaceChange}
-                                className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                className={`block w-full rounded-md ${
+                                    theme === 'dark' 
+                                        ? 'bg-gray-700 border-gray-600 text-white' 
+                                        : 'border-gray-300 text-gray-700'
+                                } shadow-sm focus:border-indigo-500 focus:ring-indigo-500`}
                             >
                                 {raceTracks.map((track, index) => (
                                     <option key={index} value={index}>{track.name}</option>
@@ -294,10 +331,12 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
                     </div>
                     
                     {/* Race description */}
-                    <p className="text-gray-600 italic mt-2">{raceTracks[selectedRaceIndex].description}</p>
+                    <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} italic mt-2`}>
+                        {raceTracks[selectedRaceIndex].description}
+                    </p>
                 </div>
                 
-                <svg width={width} height={height} className="bg-gray-100 rounded">
+                <svg width={width} height={height} className={`${theme === 'dark' ? 'bg-gray-900' : 'bg-gray-100'} rounded`}>
                     <defs>
                         <filter id="glow">
                             <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
@@ -307,27 +346,34 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
                             </feMerge>
                         </filter>
                         
-                        <linearGradient id="trackGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        {/* Light theme track gradient */}
+                        <linearGradient id="trackGradientLight" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stopColor="#2a2a2a"/>
                             <stop offset="50%" stopColor="#404040"/>
                             <stop offset="100%" stopColor="#2a2a2a"/>
                         </linearGradient>
                         
-                        {/* Standard checker pattern for races 1 and 2 */}
-    <pattern id="checkerPattern" patternUnits="userSpaceOnUse" width="10" height="10">
-        <rect width="5" height="5" fill="white" />
-        <rect x="5" y="0" width="5" height="5" fill="black" />
-        <rect x="0" y="5" width="5" height="5" fill="black" />
-        <rect x="5" y="5" width="5" height="5" fill="white" />
-    </pattern>
-    
-    {/* Rotated checker pattern for race 3 */}
-    <pattern id="checkerPatternRotated" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(45)">
-        <rect width="7" height="7" fill="white" />
-        <rect x="7" y="0" width="7" height="7" fill="black" />
-        <rect x="0" y="7" width="7" height="7" fill="black" />
-        <rect x="7" y="7" width="7" height="7" fill="white" />
-    </pattern>
+                        {/* Dark theme track gradient */}
+                        <linearGradient id="trackGradientDark" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#e0e0e0"/>
+                            <stop offset="50%" stopColor="#ffffff"/>
+                            <stop offset="100%" stopColor="#e0e0e0"/>
+                        </linearGradient>
+                        
+                        {/* Checker patterns */}
+                        <pattern id="checkerPattern" patternUnits="userSpaceOnUse" width="10" height="10">
+                            <rect width="5" height="5" fill={theme === 'dark' ? '#aaa' : 'white'} />
+                            <rect x="5" y="0" width="5" height="5" fill="black" />
+                            <rect x="0" y="5" width="5" height="5" fill="black" />
+                            <rect x="5" y="5" width="5" height="5" fill={theme === 'dark' ? '#aaa' : 'white'} />
+                        </pattern>
+                        
+                        <pattern id="checkerPatternRotated" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(45)">
+                            <rect width="7" height="7" fill={theme === 'dark' ? '#aaa' : 'white'} />
+                            <rect x="7" y="0" width="7" height="7" fill="black" />
+                            <rect x="0" y="7" width="7" height="7" fill="black" />
+                            <rect x="7" y="7" width="7" height="7" fill={theme === 'dark' ? '#aaa' : 'white'} />
+                        </pattern>
                     </defs>
                     
                     <g transform={`translate(${translateX}, ${translateY})`}>
@@ -335,7 +381,7 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
                         <path
                             d={currentPath}
                             fill="none"
-                            stroke="url(#trackGradient)"
+                            stroke={colors.track.highlight}
                             strokeWidth={trackWidth + 10}
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -345,7 +391,7 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
                         <path
                             d={currentPath}
                             fill="none"
-                            stroke="#333"
+                            stroke={colors.track.base}
                             strokeWidth={trackWidth}
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -355,7 +401,7 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
                         <path
                             d={currentPath}
                             fill="none"
-                            stroke="white"
+                            stroke={colors.track.centerLine}
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -412,20 +458,29 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, raceId: propRaceI
                 </svg>
             </div>
             
-            {/* Power violation summary */}
+            {/* Power violation summary with themed styling */}
             {powerViolations.length > 0 ? (
-    <div className="bg-white p-4 rounded-lg shadow">
-        <h3 className="text-lg font-medium mb-3">Power Violation Summary</h3>
-        <p>Found {powerViolations.length} power violations above the {7.5}W threshold.</p>
-        <p>Violations have been highlighted on the track map.</p>
-    </div>
-) : (
-    <div className="bg-white p-4 rounded-lg shadow">
-        <h3 className="text-lg font-medium mb-3">Power Violation Summary</h3>
-        <p>No power violations for this race.</p>
-    </div>
-)}
-          
+                <div className={`${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} p-4 rounded-lg shadow`}>
+                    <h3 className={`text-lg font-medium mb-3 ${theme === 'dark' ? 'text-gray-100' : 'text-gray-800'}`}>
+                        Power Violation Summary
+                    </h3>
+                    <p className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>
+                        Found {powerViolations.length} power violations above the {7.5}W threshold.
+                    </p>
+                    <p className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>
+                        Violations have been highlighted on the track map.
+                    </p>
+                </div>
+            ) : (
+                <div className={`${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} p-4 rounded-lg shadow`}>
+                    <h3 className={`text-lg font-medium mb-3 ${theme === 'dark' ? 'text-gray-100' : 'text-gray-800'}`}>
+                        Power Violation Summary
+                    </h3>
+                    <p className={theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}>
+                        No power violations for this race.
+                    </p>
+                </div>
+            )}
         </div>
     );
 };
