@@ -68,3 +68,10 @@ export interface TeamRaceData {
     power: number;
     energy: number;
 }
+
+export interface SearchOption {
+    label: string;
+    type: 'team' | 'event' | 'race';
+    id: number;
+    eventId?: number;
+};
