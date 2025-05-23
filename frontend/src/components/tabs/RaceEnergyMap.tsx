@@ -8,6 +8,7 @@ import { Race } from '../../types/Types';
 interface Highlight {
     startPercent: number;
     endPercent: number;
+    time_sec: number;
 }
 
 interface PowerViolation {
@@ -74,8 +75,11 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
                 const response = await axios.get(`/power-violations/${teamId}/${currentRace.id}`);
                 setPowerViolations(response.data);
 
+             
+
                 // Convert violations to highlights
                 const violationHighlights = processViolationsToHighlights(response.data);
+              
 
                 // Only set highlights if there are violations
                 if (violationHighlights.length > 0) {
@@ -103,44 +107,12 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
             return [];
         }
 
-        // Sort violations by position
-        const sortedViolations = [...violations].sort((a, b) =>
-            a.position_percent - b.position_percent
-        );
-
-        // Merge nearby violations into segments
-        const mergedHighlights: Highlight[] = [];
-        let currentHighlight: Highlight | null = null;
-
-        sortedViolations.forEach(violation => {
-            const startPercent = Math.max(0, violation.position_percent - 0.5);
-            const endPercent = Math.min(100, violation.position_percent + 0.5);
-
-            if (!currentHighlight) {
-                currentHighlight = {
-                    startPercent,
-                    endPercent,
-                };
-            } else if (startPercent <= currentHighlight.endPercent + 1) {
-                // If this violation is close to the current highlight, extend it
-                currentHighlight.endPercent = Math.max(currentHighlight.endPercent, endPercent);
-                // Update label as needed
-            } else {
-                // This violation is far from the previous one, create a new segment
-                mergedHighlights.push(currentHighlight);
-                currentHighlight = {
-                    startPercent,
-                    endPercent,
-                };
-            }
-        });
-
-        // Add the last segment
-        if (currentHighlight) {
-            mergedHighlights.push(currentHighlight);
-        }
-
-        return mergedHighlights;
+        // Create one highlight per violation without merging
+        return violations.map(violation => ({
+            startPercent: Math.max(0, violation.position_percent - 0.5),
+            endPercent: Math.min(100, violation.position_percent + 0.5),
+            time_sec: violation.time_sec
+        }));
     };
 
 
@@ -222,7 +194,7 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
 
                 {currentRace && !loading && (
                     <div className='rounded-lg overflow-hidden relative w-[30vw] min-w-[200px] max-w-[400px] h-[30vh] min-h-[120px]'>
-                        <RaceTrackVisual highlights={highlights.map((h) => ({ percentage: h.startPercent }))} type={currentRace.race_type} animDuration={getAnimDurationForRaceType(currentRace.race_type)} />
+                        <RaceTrackVisual highlights={highlights.map((h) => ({ percentage: h.startPercent, time_sec: h.time_sec }))} type={currentRace.race_type} animDuration={getAnimDurationForRaceType(currentRace.race_type)} hasPowerViolations={false}  />
                     </div>
                 )}
             </div>
