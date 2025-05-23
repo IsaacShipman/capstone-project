@@ -9,6 +9,7 @@ interface Highlight {
     startPercent: number;
     endPercent: number;
     time_sec: number;
+    power: number; 
 }
 
 interface PowerViolation {
@@ -111,7 +112,8 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
         return violations.map(violation => ({
             startPercent: Math.max(0, violation.position_percent - 0.5),
             endPercent: Math.min(100, violation.position_percent + 0.5),
-            time_sec: violation.time_sec
+            time_sec: violation.time_sec,
+            power: violation.power 
         }));
     };
 
@@ -194,7 +196,16 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
 
                 {currentRace && !loading && (
                     <div className='rounded-lg overflow-hidden relative w-[30vw] min-w-[200px] max-w-[400px] h-[30vh] min-h-[120px]'>
-                        <RaceTrackVisual highlights={highlights.map((h) => ({ percentage: h.startPercent, time_sec: h.time_sec }))} type={currentRace.race_type} animDuration={getAnimDurationForRaceType(currentRace.race_type)} hasPowerViolations={false}  />
+                        <RaceTrackVisual 
+                            highlights={highlights.map((h) => ({ 
+                                percentage: h.startPercent, 
+                                time_sec: h.time_sec,
+                                power: h.power 
+                            }))} 
+                            type={currentRace.race_type} 
+                            animDuration={getAnimDurationForRaceType(currentRace.race_type)} 
+                            hasPowerViolations={false} 
+                        />
                     </div>
                 )}
             </div>
