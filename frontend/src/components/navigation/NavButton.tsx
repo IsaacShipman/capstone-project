@@ -57,7 +57,6 @@ const NavButton = ({ item, currentPath }: NavButtonProps) => {
             ) : (
                 <Link
                     to={item.destination || currentPath}
-                    replace={item.destination?.includes('/teams/')}
                 >
                     {renderButton()}
                 </Link>
