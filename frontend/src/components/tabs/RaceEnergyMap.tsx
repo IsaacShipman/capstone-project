@@ -10,6 +10,7 @@ interface Highlight {
     endPercent: number;
     time_sec: number;
     power: number; 
+
 }
 
 interface PowerViolation {
@@ -114,6 +115,7 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
             endPercent: Math.min(100, violation.position_percent + 0.5),
             time_sec: violation.time_sec,
             power: violation.power 
+
         }));
     };
 
@@ -206,6 +208,7 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
                             animDuration={getAnimDurationForRaceType(currentRace.race_type)} 
                             hasPowerViolations={false} 
                         />
+
                     </div>
                 )}
             </div>

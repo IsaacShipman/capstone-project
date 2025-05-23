@@ -12,6 +12,7 @@ interface Highlight {
     percentage: number;
     time_sec: number;
     power: number; 
+
 }
 
 interface RaceTrackVisualProps {
@@ -87,6 +88,7 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                         x: x,
                         y: y - 30,
                         content: `${highlight.power.toFixed(1)} Watts at ${timeFormatted}`
+
                     });
                 });
                 
@@ -115,6 +117,7 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                         visible: true,
                         x: e.clientX,
                         y: e.clientY - 30,
+
                         content: `${highlight.power.toFixed(1)} Watts at ${timeFormatted}`
                     });
                 });
