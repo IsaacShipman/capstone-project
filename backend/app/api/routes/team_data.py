@@ -176,9 +176,6 @@ async def upload_csv_data(
                 team_data_objects.append(team_data_obj)
                 new_records += 1
                 
-                # Log progress periodically
-                if new_records % 25 == 0:
-                    logger.info(f"[CSV_UPLOAD] Processed {new_records} records so far")
                 
             except (ValueError, KeyError) as e:
                 error_records += 1

@@ -436,7 +436,6 @@ async def store_power_violations(team_id, race_id, violations):
             db.bulk_save_objects(violation_objects)
             db.commit()
             
-        print(f"Stored {len(violation_objects)} power violations for team {team_id}, race {race_id}")
     
     except Exception as e:
         db.rollback()
