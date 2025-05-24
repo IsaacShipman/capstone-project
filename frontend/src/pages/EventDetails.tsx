@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import TeamsView from '../components/ListView/TeamsView';
 import { createTeam, fetchTeams } from '../handlers/TeamHandlers';
 import { fetchRaces } from '../handlers/RaceHandlers';
@@ -23,6 +23,7 @@ import { useNotification } from '../contexts/NotificationContext';
 import BackButton from '../components/navigation/BackButton';
 
 export default function EventDetails() {
+    const navigate = useNavigate();
     const { eventId } = useParams<{ eventId: string }>();
     const [event, setEvent] = useState<Event>();
     const [teams, setTeams] = useState([]);
@@ -210,6 +211,16 @@ export default function EventDetails() {
                     </h1>
                 </div>
                 <div className="flex gap-4 flex-1 justify-end">
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        size="large"
+                        className="w-[180px] rounded-md font-bold text-lg"
+                        sx={{ alignSelf: 'right' }}
+                        onClick={() => navigate(`/events/${eventId}/leaderboard`)}
+                    >
+                        Leaderboard
+                    </Button>
                     <Button
                         variant="contained"
                         color="primary"

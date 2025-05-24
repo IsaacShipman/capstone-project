@@ -10,6 +10,7 @@ import NotFoundPage from './pages/404Page';
 import RacesList from './pages/RacesList';
 import RaceDetails from './pages/RaceDetails';
 import { ThemeProviderWrapper } from './contexts/ThemeContext';
+import EventLeaderboard from './pages/EventLeaderboard';
 
 function App() {
     return (
@@ -21,6 +22,7 @@ function App() {
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/events" element={<EventsList />} />
                         <Route path="/events/:eventId" element={<EventDetails />} />
+                        <Route path="/events/:eventId/leaderboard" element={<EventLeaderboard />} />
                         <Route path="/events/:eventId/teams" element={<TeamList />} />
                         <Route path="/events/:eventId/teams/:teamId" element={<TeamDetail />} />
 

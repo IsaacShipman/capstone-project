@@ -70,6 +70,11 @@ function generateNavItems(events: EventWithTeamsRaces[]): NavItem[] {
                             },
                         ],
                     },
+                    {
+                        title: `Event ${event.id} Leaderboard`,
+                        destination: `/events/${event.id}/leaderboard`,
+                        icon: <EmojiEventsIcon sx={{ color: ICON_COLOR }} />,
+                    },
                 ],
             })),
             {

@@ -1,0 +1,101 @@
+import React, { useState } from 'react';
+import { Team, Race, Score } from '../../types/Types';
+import { useNavigate } from 'react-router-dom';
+
+interface RaceLeaderboardProps {
+    teams: Team[];
+    race: Race;
+    scores: Score[];
+}
+
+const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }) => {
+    const [sortBy, setSortBy] = useState<'time' | 'energy'>('time');
+    const navigate = useNavigate();
+
+    if (!teams || teams.length === 0) {
+        return <div>No teams available</div>;
+    }
+
+    const leaderboardEntries = teams.map((team) => {
+        const score = scores?.find((s) => s?.team_id === team.id);
+        return {
+            team,
+            score,
+            isDNS: !score,
+        };
+    });
+
+    const sortedEntries = leaderboardEntries.sort((a, b) => {
+        if (a.isDNS && !b.isDNS) return 1;
+        if (!a.isDNS && b.isDNS) return -1;
+        if (a.isDNS && b.isDNS) return 0;
+
+        if (sortBy === 'time') {
+            return (a.score?.total_time ?? Infinity) - (b.score?.total_time ?? Infinity);
+        } else {
+            return (a.score?.max_energy_consumption ?? Infinity) - (b.score?.max_energy_consumption ?? Infinity);
+        }
+    });
+
+    return (
+        <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between mb-4">
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Race type: {race.race_type}</h1>
+                <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as 'time' | 'energy')}
+                    className="border border-gray-300 dark:border-gray-600 dark:bg-[#2e2e2e] dark:text-white rounded px-2 py-1 text-sm"
+                >
+                    <option value="time">Sort by Time</option>
+                    <option value="energy">Sort by Energy Used</option>
+                </select>
+            </div>
+            <table className="w-full border-collapse text-sm">
+                <thead>
+                    <tr className="bg-gray-100 dark:bg-[#1f1f1f] text-gray-600 dark:text-gray-300 font-bold text-2xl">
+                        <th className="border px-4 py-2 text-left dark:border-gray-600">Rank</th>
+                        <th className="border px-4 py-2 text-left dark:border-gray-600">Team</th>
+                        <th className="border px-4 py-2 text-left dark:border-gray-600">Vehicle Type</th>
+                        <th
+                            className={`border px-4 py-2 text-left dark:border-gray-600 cursor-pointer hover:bg-[#b1d4f3] dark:hover:bg-[#003f7f] transition-colors ${sortBy === 'time' ? 'bg-[#125ea9] text-white font-bold' : ''}`}
+                            onClick={() => setSortBy('time')}
+                        >
+                            Min Time (s)
+                        </th>
+                        <th
+                            className={`border px-4 py-2 text-left dark:border-gray-600 cursor-pointer hover:bg-[#b1d4f3] dark:hover:bg-[#003f7f] transition-colors ${sortBy === 'energy' ? 'bg-[#125ea9] text-white font-bold' : ''}`}
+                            onClick={() => setSortBy('energy')}
+                        >
+                            Min Energy (J)
+                        </th>
+                        <th className="border px-4 py-2 text-left dark:border-gray-600">Max Power (W)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {sortedEntries.map((entry, idx) => {
+                        const actualRank = entry.isDNS ? '-' : sortedEntries.filter(e => !e.isDNS).indexOf(entry) + 1;
+                        const maxPower = entry.score?.max_power ?? NaN;
+                        const isHighPower = !entry.isDNS && maxPower > 30;
+                        return (
+                        <tr
+                            key={entry.team.id}
+                            onClick={() => navigate(`/events/${entry.team.event_id}/teams/${entry.team.id}?race_id=${race.id}`)}
+                            className={`hover:bg-gray-100 dark:hover:bg-[#333] cursor-pointer font-semibold text-lg ${entry.isDNS ? 'text-gray-400 dark:text-gray-500' : 'dark:text-white'}`}
+                        >
+                            <td className="border px-4 py-2 dark:border-gray-600">{actualRank}</td>
+                            <td className="border px-4 py-2 dark:border-gray-600">{entry.team.name}</td>
+                            <td className="border px-4 py-2 dark:border-gray-600">{entry.team.vehicle_type}</td>
+                            <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.total_time}</td>
+                            <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.max_energy_consumption.toFixed(2)}</td>
+                            <td className={`border px-4 py-2 dark:border-gray-600 ${isHighPower ? 'bg-red-100 dark:bg-red-900 font-bold text-red-600' : ''}`}>
+                                {entry.score?.max_power.toFixed(2) ?? 'DNS'}
+                            </td>
+                        </tr>
+                    )})}
+                </tbody>
+            </table>
+        </div>
+    );
+};
+
+export default RaceLeaderboard;

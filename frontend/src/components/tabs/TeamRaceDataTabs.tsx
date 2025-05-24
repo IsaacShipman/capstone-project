@@ -7,6 +7,7 @@ import TeamRaceChart from '../TeamDetails/TeamRaceChart';
 import { useState, useEffect } from 'react';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { useTheme } from '@mui/material';
+import { useSearchParams } from 'react-router-dom';
 
 interface TeamRaceDataTabsProps {
     team: Team | undefined;
@@ -18,12 +19,23 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
     const theme = useTheme();
     const [value, setValue] = useState(0);
     const [races, setRaces] = useState<Race[]>([]);
+    const [searchParams] = useSearchParams();
 
     useEffect(() => {
         const getRaces = async () => {
             if (!team) return;
-            const races = await fetchRacesByEventId(eventId);
-            setRaces(races);
+            const fetchedRaces = await fetchRacesByEventId(eventId);
+            setRaces(fetchedRaces);
+
+            const raceIdFromQuery = searchParams.get('race_id');
+            const raceId = raceIdFromQuery ? parseInt(raceIdFromQuery) : null;
+
+            if (raceId !== null && !isNaN(raceId)) {
+                const index = fetchedRaces.findIndex((r: { id: number; }) => r.id === raceId);
+                if (index !== -1) {
+                    setValue(index);
+                }
+            }
         };
 
         getRaces();
@@ -36,7 +48,7 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
     if (!team || !teamRaceData) {
         return (
             <div className="flex flex-col gap-4">
-                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Loading...</h1>
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Not available</h1>
             </div>
         );
     }

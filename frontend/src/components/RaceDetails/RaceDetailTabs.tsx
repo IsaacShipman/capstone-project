@@ -3,9 +3,11 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import TabPanel from '../tabs/TabPanel';
-import { useState } from 'react';
-import { Race, Team, TeamRaceData } from '../../types/Types';
+import { useState, useEffect } from 'react';
+import { Race, Team, TeamRaceData, Score } from '../../types/Types';
 import RaceDetailsDashboard from './RaceDetailsDashboard';
+import RaceLeaderboard from '../Leaderboard/RaceLeaderboard';
+import { fetchScoresById } from '../../handlers/ScoreHandlers';
 import { useTheme } from '@mui/material';
 
 interface RaceDetailTabsProps {
@@ -15,11 +17,26 @@ interface RaceDetailTabsProps {
 
 const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ raceData, teamData }) => {
     const [value, setValue] = useState(0);
+    const [scores, setScores] = useState<Score[]>([]);
     const theme = useTheme();
 
     const handleChange = (newValue: number) => {
         setValue(newValue);
     };
+
+    useEffect(() => {
+        const getScores = async () => {
+            if (!teamData || teamData.length === 0) {
+                return;
+            }
+            const promises = teamData.map(team => fetchScoresById(team.id, raceData.id));
+            const results = await Promise.all(promises);
+            const flatScores: Score[] = results.flat();
+            setScores(flatScores);
+        };
+
+        getScores();
+    }, []);
 
     if (!teamData) {
         return (
@@ -60,7 +77,7 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ raceData, teamData }) =
                         }}
                     >
                         <Tab label="Dashboard" />
-                        <Tab label="Results" />
+                        <Tab label="Leaderboard" />
                         <Tab label="Team Details" />
                     </Tabs>
                 </Box>
@@ -76,7 +93,7 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ raceData, teamData }) =
                     </div>
                 </TabPanel>
                 <TabPanel value={value} index={1}>
-                    2
+                    <RaceLeaderboard teams={teamData} race={raceData} scores={scores} />
                 </TabPanel>
                 <TabPanel value={value} index={2}>
                     3

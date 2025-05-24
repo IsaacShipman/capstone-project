@@ -69,9 +69,25 @@ export interface TeamRaceData {
     energy: number;
 }
 
+export interface Score {
+    team_id: number;
+    race_id: number;
+    max_energy_consumption: number;
+    total_time: number;
+    max_power: number;
+}
+
+export interface ScoreSummary {
+    team_id: number;
+    min_energy_consumption: number;
+    min_time: number;
+    score: number;
+}
+
 export interface SearchOption {
     label: string;
     type: 'team' | 'event' | 'race';
     id: number;
     eventId?: number;
 };
+
