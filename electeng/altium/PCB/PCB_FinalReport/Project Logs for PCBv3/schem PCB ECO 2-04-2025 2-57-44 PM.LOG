@@ -1,0 +1,2 @@
+Removed Pin From Net: NetName=GND Pin=RPI_PICO-24
+Added Pin To Net: NetName=GND Pin=RPI_PICO-28

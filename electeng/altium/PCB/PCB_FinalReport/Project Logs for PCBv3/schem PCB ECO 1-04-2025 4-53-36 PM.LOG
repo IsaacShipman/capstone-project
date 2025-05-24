@@ -1,0 +1,3 @@
+Added Pin To Net: NetName=NetD1_2 Pin=D1-2
+Added Pin To Net: NetName=NetD1_2 Pin=R12-2
+Change Class Name : Old Net Name=alternate New Net Name=schem
