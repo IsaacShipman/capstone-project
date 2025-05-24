@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from typing import List
 from app.api.dependancies import get_db
@@ -13,6 +14,22 @@ import csv
 import json
 from app.schemas.score import ScoreCreate
 from app.api.routes.scores import create_score
+import tempfile
+from pathlib import Path
+import shutil
+from fastapi import UploadFile
+from tempfile import SpooledTemporaryFile
+import io
+import logging
+from datetime import datetime
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
+logger = logging.getLogger("device_api")
 
 router = APIRouter()
 
@@ -119,56 +136,158 @@ async def unlink_device(device_id: int, db: Session = Depends(get_db)):
 
 
 
-@router.post("/upload", status_code=status.HTTP_201_CREATED)
-async def upload_device_data(file: UploadFile = File(...), db: Session = Depends(get_db)):
-    filename = os.path.basename(file.filename)
-    print(f"Received file: {filename}")
-    try:
-        race_number, mac_address = filename.split("_")
-        mac_address = mac_address.split(".")[0]
-        print(f"Parsed mac_address: {mac_address}")
-        print(f"Race number:  {race_number}")
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid file name format. Expected format: <race_number>_<mac_address>.csv")
+# Dictionary to track partial uploads
+chunk_storage = {}
 
+@router.post("/upload")
+async def upload_device_data(request: Request, db: Session = Depends(get_db)):
+    """
+    Handle chunked uploads from devices sending binary data
+    """
+    # Get request details for logging
+    client_host = request.client.host if request.client else "unknown"
+    
+    # Log request receipt
+    logger.info(f"[UPLOAD] Received upload request from {client_host}")
+    
+    # Verify content type
+    content_type = request.headers.get("Content-Type", "")
+    if "application/octet-stream" not in content_type:
+        logger.warning(f"[UPLOAD] Invalid content type: {content_type}")
+        raise HTTPException(status_code=400, detail="Expected application/octet-stream")
+    
+    # Get MAC address from header
+    mac_address = request.headers.get("X-MAC")
+    if not mac_address:
+        logger.warning("[UPLOAD] Missing MAC address in headers")
+        raise HTTPException(status_code=400, detail="Missing X-MAC header")
+    
+    logger.info(f"[UPLOAD] Processing request from device MAC: {mac_address}")
+    
+    # Look up device
     device = db.query(DeviceModel).filter(DeviceModel.mac_address == mac_address).first()
     if not device or not device.assigned_team:
-        raise HTTPException(status_code=404, detail="Device or assigned team not found.")
-
+        logger.warning(f"[UPLOAD] Device not found or not assigned to a team: {mac_address}")
+        raise HTTPException(status_code=404, detail="Device or assigned team not found")
+    
     team_id = device.assigned_team
-    device_name = device.id or mac_address
-
-    # Read the file contents
-    contents = await file.read()
+    logger.info(f"[UPLOAD] Device {mac_address} is assigned to team {team_id}")
     
-    # Get max power from check_data_thresholds
-    max_power = await check_data_thresholds(contents, device_name, team_id, int(race_number))
+    # Read the binary chunk
+    chunk_data = await request.body()
+    chunk_size = len(chunk_data) if chunk_data else 0
+    if not chunk_data:
+        logger.warning("[UPLOAD] Empty chunk received")
+        raise HTTPException(status_code=400, detail="Empty chunk")
     
-    # Process energy consumption and race time
-    max_energy, total_time = await process_energy_and_time(contents)
+    # Determine the filename - use race number from query param or header
+    race_number = request.query_params.get("race")
+    if not race_number:
+        race_number = request.headers.get("X-Race-Number")
+        
+    if not race_number:
+        logger.warning("[UPLOAD] Missing race number in request")
+        raise HTTPException(status_code=400, detail="Missing race number")
+        
+    filename = f"{race_number}_{mac_address}.csv"
     
-    # Reset file position for subsequent reading
-    await file.seek(0)
-
-    try:
-        event_id = get_ongoing_event_id(db)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    # Store the score
-    score_data = ScoreCreate(
-        team_id=int(team_id),
-        race_id=race_number,
-        max_energy_consumption=max_energy,
-        total_time=total_time,
-        max_power=max_power 
-    )
+    # Set up temp directory for storing chunks
+    temp_dir = Path(tempfile.gettempdir()) / "device_uploads"
+    os.makedirs(temp_dir, exist_ok=True)
+    file_path = temp_dir / filename
     
-    # Use the API endpoint instead of direct database manipulation
-    create_score(score_data)
+    # Check if this is the first/final chunk
+    is_first_chunk = request.headers.get("X-Chunk-Start") == "true"
+    is_final_chunk = request.headers.get("X-Chunk-End") == "true"
     
-    # Proceed with original upload logic
-    return await upload_csv_data(team_id, race_number, file, db)
+    # Write chunk to temp file
+    mode = "wb" if is_first_chunk else "ab"
+    with open(file_path, mode) as f:
+        f.write(chunk_data)
+    
+    if is_first_chunk:
+        logger.info(f"[UPLOAD] Started new file: {filename} (chunk size: {chunk_size} bytes)")
+    else:
+        logger.info(f"[UPLOAD] Appended chunk to {filename} (chunk size: {chunk_size} bytes)")
+        
+    if is_final_chunk:
+        total_size = os.path.getsize(file_path)
+        logger.info(f"[UPLOAD] Final chunk received for {filename}. Total file size: {total_size} bytes")
+        
+        try:
+            logger.info(f"[UPLOAD] Processing complete file: {filename}")
+            
+            # Read the complete file
+            with open(file_path, "rb") as f:
+                contents = f.read()
+            
+            # Extract race information
+            try:
+                race_number = int(race_number)
+                logger.info(f"[UPLOAD] Processing race number: {race_number}")
+            except ValueError:
+                logger.error(f"[UPLOAD] Invalid race number format: {race_number}")
+                raise HTTPException(status_code=400, detail="Invalid race number")
+            
+            device_name = device.id or mac_address
+            
+            # Process the file data
+            logger.info(f"[UPLOAD] Checking data thresholds for device {device_name}")
+            max_power = await check_data_thresholds(contents, device_name, team_id, race_number)
+            logger.info(f"[UPLOAD] Maximum power detected: {max_power} watts")
+            
+            logger.info(f"[UPLOAD] Calculating energy consumption and race time")
+            max_energy, total_time = await process_energy_and_time(contents)
+            logger.info(f"[UPLOAD] Energy: {max_energy:.2f}J, Race time: {total_time:.2f} seconds")
+            
+            # Get event ID
+            try:
+                event_id = get_ongoing_event_id(db)
+                logger.info(f"[UPLOAD] Associated with event ID: {event_id}")
+            except ValueError as e:
+                logger.error(f"[UPLOAD] Event ID error: {str(e)}")
+                raise HTTPException(status_code=400, detail=str(e))
+            
+            # Store score
+            logger.info(f"[UPLOAD] Creating score record for team {team_id}, race {race_number}")
+            score_data = ScoreCreate(
+                team_id=int(team_id),
+                race_id=race_number,
+                max_energy_consumption=max_energy,
+                total_time=total_time,
+                max_power=max_power
+            )
+            create_score(score_data)
+            logger.info(f"[UPLOAD] Score saved successfully")
+            
+            # Prepare file for upload_csv_data
+            logger.info(f"[UPLOAD] Preparing file for CSV processing")
+            spool = SpooledTemporaryFile()
+            spool.write(contents)
+            spool.seek(0)
+            
+            file = UploadFile(file=spool, filename=filename)
+            
+            # Call the upload_csv_data function
+            logger.info(f"[UPLOAD] Forwarding to CSV processing for team {team_id}, race {race_number}")
+            result = await upload_csv_data(team_id, race_number, file, db)
+            
+            # Clean up
+            os.unlink(file_path)
+            logger.info(f"[UPLOAD] Temporary file {filename} removed")
+            logger.info(f"[UPLOAD] Processing complete for {filename}")
+            return result
+            
+        except Exception as e:
+            logger.error(f"[UPLOAD] ERROR processing file {filename}: {str(e)}", exc_info=True)
+            # Clean up on error
+            if os.path.exists(file_path):
+                os.unlink(file_path)
+                logger.info(f"[UPLOAD] Temporary file {filename} removed after error")
+            raise HTTPException(status_code=500, detail=f"Error processing file: {str(e)}")
+    
+    # If not final chunk
+    return JSONResponse(content={"message": "Chunk received"}, status_code=200)
 
 # Update process_energy_and_time function
 async def process_energy_and_time(contents: bytes):
@@ -192,7 +311,6 @@ async def process_energy_and_time(contents: bytes):
     # Calculate total time in seconds
     total_time = end_time - start_time
     
-    print(f"Calculated max_energy: {max_energy}, total_time: {total_time} seconds")
     
     return max_energy, total_time
 
@@ -240,7 +358,7 @@ async def check_data_thresholds(contents: bytes, device_name: str, team_id: str,
                     })
         
         violation_count = len(power_violations)
-        print(f"Found {violation_count} power violations")
+      
         
         # Create a single summary notification if violations were found
         if violation_count > 0:
@@ -258,7 +376,7 @@ async def check_data_thresholds(contents: bytes, device_name: str, team_id: str,
         return max_power
                 
     except Exception as e:
-        print(f"Error checking thresholds: {e}")
+     
         await send_anomaly_notifications([{
             "type": "error",
             "message": f"Error processing data from device {device_name}: {str(e)}"
@@ -272,12 +390,11 @@ async def send_anomaly_notifications(anomalies):
     if not anomalies:
         return
     
-    print(f"Attempting to send {len(anomalies)} notifications")
     
     from app.main import manager
     
     active_connections = len(manager.active_connections)
-    print(f"Active WebSocket connections: {active_connections}")
+ 
     
     if active_connections == 0:
         print("Warning: No active WebSocket connections to send notifications to")

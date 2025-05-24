@@ -38,10 +38,16 @@ def transferFile(host, port, upload_path, raceNum, macAddress,
                 for attempt in range(1, max_retries + 2):  # e.g. attempts 1,2,3
                     try:
                         url = f"http://{host}:{port}{upload_path}"
+                        
+                        # Enhanced headers for chunked upload
                         headers = {
                             "Content-Type": "application/octet-stream",
-                            "X-MAC": macAddress
+                            "X-MAC": macAddress,
+                            "X-Race-Number": str(raceNum),
+                            "X-Chunk-Start": "true" if chunk_id == 0 else "false",
+                            "X-Chunk-End": "true" if chunk_id == total_chunks - 1 else "false",
                         }
+                        
                         start = time.time()
                         resp = urequests.post(url, data=chunk, headers=headers, timeout=timeout_sec)
                         elapsed = time.time() - start

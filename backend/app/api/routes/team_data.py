@@ -7,6 +7,7 @@ from collections import defaultdict
 from datetime import datetime
 import csv
 import io
+import logging
 from app.api.dependancies import get_db
 from app.models.team_data import TeamData
 from app.models.race import Race
@@ -14,6 +15,9 @@ from app.models.team import Team
 from app.schemas.team_data import TeamDataCreate, TeamDataUpdate, TeamData as TeamDataSchema
 
 router = APIRouter()
+
+# Configure logging if not already configured
+logger = logging.getLogger("team_data_api")
 
 async def send_success_notification(message):
     """
@@ -64,114 +68,164 @@ async def upload_csv_data(
     file: UploadFile = File(...), 
     db: Session = Depends(get_db)
 ):
+    logger.info(f"[CSV_UPLOAD] Starting CSV processing for team {team_id}, race {race_id}, file: {file.filename}")
+    
     try:
+        # Verify race exists
         race = db.query(Race).filter(Race.id == race_id).first()
         if not race:
             error_msg = f"Race with ID {race_id} not found"
+            logger.warning(f"[CSV_UPLOAD] {error_msg}")
             await send_error_notification(error_msg)
             raise HTTPException(status_code=404, detail=error_msg)
         
+        # Verify team exists
         team = db.query(Team).filter(Team.id == team_id).first()
         if not team:
             error_msg = f"Team with ID {team_id} not found"
+            logger.warning(f"[CSV_UPLOAD] {error_msg}")
             await send_error_notification(error_msg)
             raise HTTPException(status_code=404, detail=error_msg)
         
+        team_name = team.name if hasattr(team, 'name') else f"Team {team_id}"
+        race_name = race.name if hasattr(race, 'name') else f"Race {race_id}"
+        logger.info(f"[CSV_UPLOAD] Processing data for {team_name} in {race_name}")
+        
         # Delete existing data for the team/race combination
         try:
-            db.query(TeamData).filter(
+            delete_count = db.query(TeamData).filter(
                 TeamData.team_id == team_id,
                 TeamData.race_id == race_id
             ).delete(synchronize_session=False)
             db.commit()
+            logger.info(f"[CSV_UPLOAD] Removed {delete_count} existing records for team {team_id}, race {race_id}")
         except Exception as e:
             error_msg = f"Error deleting existing data: {str(e)}"
+            logger.error(f"[CSV_UPLOAD] {error_msg}")
             await send_error_notification(error_msg)
             raise HTTPException(status_code=500, detail=error_msg)
         
         # Process CSV file
+        logger.info(f"[CSV_UPLOAD] Reading file contents")
         content = await file.read()
+        content_size = len(content)
+        logger.info(f"[CSV_UPLOAD] Read {content_size} bytes from file")
+        
         csv_file = io.StringIO(content.decode('utf-8'))
 
-        # Print the first line of the CSV for debugging
+        # Display the CSV header for validation
         csv_file_copy = io.StringIO(content.decode('utf-8'))
         first_line = csv_file_copy.readline().strip()
-        print(f"First line of CSV: '{first_line}'")
+        logger.info(f"[CSV_UPLOAD] CSV header: '{first_line}'")
 
-        # Parse CSV
+        # Parse and validate CSV
         csv_reader = csv.DictReader(csv_file)
-        required_headers = ["time", "voltage", "current", "energy"]  # Required headers
+        required_headers = ["time", "voltage", "current", "energy"]
 
-        # Normalize headers to lowercase
+        # Normalize and validate headers
         headers = [header.lower().strip() for header in csv_reader.fieldnames] if csv_reader.fieldnames else []
+        logger.info(f"[CSV_UPLOAD] Found headers: {headers}")
 
-        # Validate headers
-        if not headers or not all(header in headers for header in required_headers):
-            error_msg = f"CSV must contain all required columns: {', '.join(required_headers)}"
+        if not headers:
+            error_msg = "CSV file has no headers"
+            logger.error(f"[CSV_UPLOAD] {error_msg}")
+            await send_error_notification(error_msg)
+            raise HTTPException(status_code=400, detail=error_msg)
+            
+        missing_headers = [h for h in required_headers if h not in headers]
+        if missing_headers:
+            error_msg = f"CSV missing required columns: {', '.join(missing_headers)}"
+            logger.error(f"[CSV_UPLOAD] {error_msg}")
             await send_error_notification(error_msg)
             raise HTTPException(status_code=400, detail=error_msg)
         
         # Process each row in the CSV
+        logger.info(f"[CSV_UPLOAD] Starting data processing")
         team_data_objects = []
         new_records = 0
         error_records = 0
         
-        for row in csv_reader:
-            # Normalize row keys to lowercase
+        for row_index, row in enumerate(csv_reader, start=2):
+            # Normalize row keys
             row = {key.lower().strip(): value for key, value in row.items()}
             try:
-                
                 try:
                     time = float(row["time"])
                 except ValueError:
-                    error_msg = f"Invalid time format: {row['time']}."
+                    error_msg = f"Invalid time format at row {row_index}: {row['time']}"
+                    logger.warning(f"[CSV_UPLOAD] {error_msg}")
                     await send_error_notification(error_msg)
                     raise HTTPException(status_code=400, detail=error_msg)
                 
                 # Create team data object
                 voltage = float(row["voltage"])
                 current = float(row["current"])
+                energy = float(row["energy"])
+                power = voltage * current
+                
                 team_data_obj = TeamData(
                     team_id=team_id,
                     race_id=race_id,
                     time=time,
                     voltage=voltage,
                     current=current,
-                    # Calculate power as V*I
-                    power=voltage * current,
-                    # Read energy directly from CSV
-                    energy=float(row["energy"])
+                    power=power,
+                    energy=energy
                 )
                 
                 team_data_objects.append(team_data_obj)
                 new_records += 1
                 
+                # Log progress periodically
+                if new_records % 25 == 0:
+                    logger.info(f"[CSV_UPLOAD] Processed {new_records} records so far")
+                
             except (ValueError, KeyError) as e:
                 error_records += 1
+                logger.warning(f"[CSV_UPLOAD] Error in row {row_index}: {str(e)}")
                 continue
         
         # Bulk save all objects
         if team_data_objects:
+            logger.info(f"[CSV_UPLOAD] Saving {len(team_data_objects)} records to database")
             db.bulk_save_objects(team_data_objects)
             db.commit()
+            logger.info(f"[CSV_UPLOAD] Database commit successful")
+        else:
+            logger.warning(f"[CSV_UPLOAD] No valid records found to save")
         
         # Send success notification
-        team_name = team.name if hasattr(team, 'name') else f"Team {team_id}"
-        race_name = race.name if hasattr(race, 'name') else f"Race {race_id}"
         success_message = f"Data for {team_name} in {race_name} uploaded successfully: {new_records} records processed with {error_records} errors"
+        logger.info(f"[CSV_UPLOAD] {success_message}")
+        
+        # Check if we have WebSocket connections for notifications
+        from app.main import manager
+        active_connections = len(manager.active_connections)
+        if active_connections == 0:
+            logger.info(f"[CSV_UPLOAD] No active WebSocket connections for notifications")
+        else:
+            logger.info(f"[CSV_UPLOAD] Sending notification to {active_connections} active connections")
+        
         await send_success_notification(success_message)
         
-        return {
+        # Return final result
+        result = {
             "message": "CSV processed successfully",
             "new_records": new_records,
-            "error_records": error_records
+            "error_records": error_records,
+            "team_name": team_name,
+            "race_name": race_name
         }
+        logger.info(f"[CSV_UPLOAD] Completed processing with {new_records} records added")
+        return result
     
     except HTTPException as he:
-        # HTTPExceptions are already handled with notifications above
+        # Re-log the HTTPException for clarity
+        logger.error(f"[CSV_UPLOAD] HTTP Exception: {he.detail} (status {he.status_code})")
         raise he
     except Exception as e:
         error_msg = f"Error processing CSV file: {str(e)}"
+        logger.error(f"[CSV_UPLOAD] Unexpected error: {error_msg}", exc_info=True)
         await send_error_notification(error_msg)
         raise HTTPException(status_code=500, detail=error_msg)
     
