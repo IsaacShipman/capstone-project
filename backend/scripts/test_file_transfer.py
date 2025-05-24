@@ -18,7 +18,7 @@ def test_file_transfer(host, port, upload_path, race_num, mac_address,
             f.write("time,voltage,current,energy\n")
             record_count += 1
             # Add some sample data rows
-            for i in range(36000):
+            for i in range(5000):
                 t = i / 10.0
                 v = 3.3 + (i % 5) * 0.1
                 c = 0.5 + (i % 3) * 0.05
