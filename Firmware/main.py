@@ -138,11 +138,15 @@ def transmit_file_in_chunks(filename):
                 s.connect(addr)
 
                 headers = (
-                    f"POST {UPLOAD_PATH} HTTP/1.1\r\n"
-                    f"Host: {HOST}\r\n"
-                    "Content-Type: application/octet-stream\r\n"
-                    f"Content-Length: {len(data)}\r\n"
-                    "Connection: close\r\n\r\n"
+                f"POST {UPLOAD_PATH} HTTP/1.1\r\n"
+                f"Host: {HOST}\r\n"
+                "Content-Type: application/octet-stream\r\n"
+                f"Content-Length: {len(data)}\r\n"
+                f"X-MAC: {mac}\r\n"
+                f"X-Race-Number: {race_number}\r\n"
+                f"X-Chunk-Start: {'true' if chunk_id == 0 else 'false'}\r\n"
+                f"X-Chunk-End: {'true' if chunk_id == total_chunks - 1 else 'false'}\r\n"
+                "Connection: close\r\n\r\n"
                 )
                 s.write(headers.encode() + data)
 
