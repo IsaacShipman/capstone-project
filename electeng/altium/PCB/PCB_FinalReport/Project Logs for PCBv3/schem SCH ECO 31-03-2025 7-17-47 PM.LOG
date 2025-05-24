@@ -1,0 +1,3 @@
+Remove Pin=D1-2 From Net=Vreg
+Change Pin Designator/Name:  Old Designator=D1-1 Old Name=C New Designator =A New Name=2
+Change Pin Designator/Name:  Old Designator=R12-1 Old Name=1 New Designator =2 New Name=2

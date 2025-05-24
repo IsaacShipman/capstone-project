@@ -1,0 +1,5 @@
+Added Component: Designator=R12(RESC2013X65X40LL15T20)
+Added Pin To Net: NetName=Vreg Pin=D1-2
+Add Pin To Net: Unknown Pin: Pin R12-2
+Add Pin To Net: Unknown Pin: Pin R12-2
+Add Class Member: Failed to add class member : Component R12 CRG0805ZR

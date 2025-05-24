@@ -1,0 +1,19 @@
+Removed Pin From Net: NetName=Vin Pin=U1-1
+Removed Pin From Net: NetName=GND Pin=U1-2
+Removed Pin From Net: NetName=Vreg Pin=U1-3
+Change Component Footprint: Designator=U1 Old Footprint=TO220FP New Footprint=SOT-223_N
+Change Component Comment : Designator=U1 Old Comment=L7805CP New Comment=LD1117S50CTR
+Change Managed Component Library Link : Designator=U1 Old VaultGUID=B7D15EC3-160A-466F-A46C-7801FE6295A7 New VaultGUID=B7D15EC3-160A-466F-A46C-7801FE6295A7 Old ItemGUID=BB49E08E-92E5-418D-8116-675EFAC7F19F New ItemGUID=2257201C-B7DA-4935-9A6B-3BA42698371B Old RevisionGUID=FC5CCE6A-543F-4486-B838-063A457111BB New RevisionGUID=107852FB-C660-4135-88B5-07C89B1BB599
+Change component parameters: Designator = "U1" ("U1"); Footprint = "TO220FP"; UniqueID = "\RDCCSHEJ" ("\RDCCSHEJ")
+Change component parameters (AddParameter): Name = "ComponentLink1Description"; Value = "Manufacturer URL"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "ComponentLink1URL"; Value = "http://www.st.com"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "ComponentLink2Description"; Value = "Datasheet"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "ComponentLink2URL"; Value = "http://www.st.com/internet/com/TECHNICAL_RESOURCES/TECHNICAL_LITERATURE/DATASHEET/CD00000544.pdf"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "DatasheetVersion"; Value = "1/11/2011"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "PackageDescription"; Value = "4-Pin SOT-223 Package, 6.5 x 3.5 mm Body, 2.3 mm Pitch, 7 mm Lead Span"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "PackageReference"; Value = "SOT-223"; VariantName = "[No Variations]"
+Change component parameters (AddParameter): Name = "PackageVersion"; Value = "2010"; VariantName = "[No Variations]"
+Added Pin To Net: NetName=GND Pin=U1-1
+Added Pin To Net: NetName=Vreg Pin=U1-2
+Added Pin To Net: NetName=Vin Pin=U1-3
+Added Pin To Net: NetName=Vreg Pin=U1-4
