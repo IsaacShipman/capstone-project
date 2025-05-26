@@ -48,6 +48,10 @@ export interface Race {
     name: string;
     event_id: number;
     race_type: string;
+    start_time: string;
+    end_time: string;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface Device {

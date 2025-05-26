@@ -9,6 +9,7 @@ interface RaceDetailsDashboardProps {
 
 const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData }) => {
     const [raceTeamData, setRaceTeamData] = useState<Record<number, TeamRaceData[] | null>>({});
+    console.log('RaceDetailsDashboard', raceData);
 
     useEffect(() => {
         const fetchRaceData = async () => {
@@ -27,21 +28,69 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
         fetchRaceData();
     }, []);
 
+    const formatDate = (dateString: string | null | undefined): string => {
+        if (!dateString) return 'Invalid';
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleString('en-NZ', {
+                year: 'numeric',
+                month: 'short',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true,
+            });
+        } catch {
+            return 'Invalid';
+        }
+    };
+
     return (
-        <div className="flex flex-col gap-4 h-full">
-            <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">
-                Race {raceData.id} Details
+        <div className="flex flex-col h-full p-4 gap-6 overflow-hidden">
+            <h1 className="text-3xl font-bold text-[#2C3E50] dark:text-white">
+                Race {raceData.id}: {raceData.name}
             </h1>
-            <div className="flex flex-row gap-2 w-full h-full justify-between">
-                <div className="flex-1 shadow-md"></div>
-                <div className="shadow-md rounded-lg overflow-hidden relative w-[30vw] min-w-[200px] max-w-[400px] h-[30vh] min-h-[120px]">
-                    <RaceTrackVisual highlights={[]} type={raceData.race_type} />
+
+            <div className="grid grid-cols-3 gap-6 flex-grow min-h-0">
+                <div className="flex flex-col gap-6 overflow-auto">
+                    {/* Race Info */}
+                    <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4">
+                        <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">Race Information</h2>
+                        <div className="grid grid-cols-2 gap-2 text-gray-600 dark:text-gray-200">
+                            <div>Race Type:</div>
+                            <div className="font-medium">{raceData.race_type ?? 'Invalid'}</div>
+
+                            <div>Start Time:</div>
+                            <div className="font-medium">{formatDate(raceData.start_time)}</div>
+
+                            <div>End Time:</div>
+                            <div className="font-medium">{formatDate(raceData.end_time)}</div>
+
+                            <div>Created At:</div>
+                            <div className="font-medium">{formatDate(raceData.created_at)}</div>
+
+                            <div>Updated At:</div>
+                            <div className="font-medium">{formatDate(raceData.updated_at)}</div>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col flex-grow min-h-0 bg-white dark:bg-gray-800 shadow-md rounded-lg p-4">
+                        <h2 className="text-xl font-semibold mb-2 text-gray-700 dark:text-white">More Info</h2>
+                        <p className="text-gray-600 dark:text-gray-300">This area can be used for team list, lap stats, etc.</p>
+                    </div>
+
+                </div>
+
+                <div className="col-span-2 flex flex-col bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 overflow-hidden">
+                    <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">Track Overview</h2>
+                    <div className="flex-grow overflow-hidden flex items-center justify-center">
+                        <RaceTrackVisual highlights={[]} type={raceData.race_type} />
+                    </div>
                 </div>
             </div>
-
-            {/* Have list of total placement */}
         </div>
     );
+
 };
 
 export default RaceDetailsDashboard;
