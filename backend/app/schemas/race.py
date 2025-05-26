@@ -2,7 +2,7 @@
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
-from app.models.race import RaceType
+from app.models.race import RaceType, RaceMarkOn
 
 # Race schemas
 class RaceBase(BaseModel):
@@ -11,6 +11,7 @@ class RaceBase(BaseModel):
     start_time: datetime
     end_time: Optional[datetime] = None
     event_id: int
+    mark_on: Optional[RaceMarkOn] = RaceMarkOn.TIME
 
 class RaceCreate(RaceBase):
     # Creating an event is the same as the event base hence the pass function, this just makes the wording in the API cleaner and more explicit 
@@ -23,6 +24,7 @@ class RaceUpdate(BaseModel):
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
     event_id: Optional[int] = None
+    mark_on: Optional[RaceMarkOn] = RaceMarkOn.TIME
 
 class RaceInEvent(BaseModel):
     id: int
@@ -31,6 +33,7 @@ class RaceInEvent(BaseModel):
     start_time: datetime
     end_time: Optional[datetime] = None
     event_id: int 
+    mark_on: Optional[RaceMarkOn] = RaceMarkOn.TIME
 
     class Config:
         orm_mode = True
@@ -57,6 +60,7 @@ class RaceInTeam(BaseModel):
     start_time: datetime
     end_time: Optional[datetime] = None
     event_id: int  
+    mark_on: Optional[RaceMarkOn] = RaceMarkOn.TIME
 
     class Config:
         orm_mode = True

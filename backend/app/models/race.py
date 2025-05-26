@@ -11,6 +11,9 @@ class RaceType(enum.Enum):
     AGILITY = "agility"
     ENDURANCE = "endurance"
 
+class RaceMarkOn(enum.Enum):
+    TIME = "time"
+    EFFICIENCY = "efficiency"
 
 class Race(Base):
     __tablename__ = "races"
@@ -23,6 +26,7 @@ class Race(Base):
     event_id = Column(Integer, ForeignKey("events.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    mark_on = Column(Enum(RaceMarkOn), nullable=True)
     
     # Relationships
     event = relationship("Event", back_populates="races")
