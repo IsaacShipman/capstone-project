@@ -9,7 +9,10 @@ interface RaceLeaderboardProps {
 }
 
 const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }) => {
-    const [sortBy, setSortBy] = useState<'time' | 'energy'>('time');
+    const initialSortBy: 'time' | 'energy' =
+        race.mark_on === 'efficiency' ? 'energy' : 'time';
+
+    const [sortBy, setSortBy] = useState<'time' | 'energy'>(initialSortBy);
     const navigate = useNavigate();
 
     if (!teams || teams.length === 0) {
@@ -40,7 +43,9 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
     return (
         <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between mb-4">
-                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Race type: {race.race_type}</h1>
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">
+                    Race type: {race.race_type.charAt(0).toUpperCase() + race.race_type.slice(1)} | Scoring mode: {(race.mark_on ?? 'time').charAt(0).toUpperCase() + (race.mark_on ?? 'time').slice(1)}
+                </h1>
                 <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as 'time' | 'energy')}
@@ -77,21 +82,22 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
                         const maxPower = entry.score?.max_power ?? NaN;
                         const isHighPower = !entry.isDNS && maxPower > 30;
                         return (
-                        <tr
-                            key={entry.team.id}
-                            onClick={() => navigate(`/events/${entry.team.event_id}/teams/${entry.team.id}?race_id=${race.id}`)}
-                            className={`hover:bg-gray-100 dark:hover:bg-[#333] cursor-pointer font-semibold text-lg ${entry.isDNS ? 'text-gray-400 dark:text-gray-500' : 'dark:text-white'}`}
-                        >
-                            <td className="border px-4 py-2 dark:border-gray-600">{actualRank}</td>
-                            <td className="border px-4 py-2 dark:border-gray-600">{entry.team.name}</td>
-                            <td className="border px-4 py-2 dark:border-gray-600">{entry.team.vehicle_type}</td>
-                            <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.total_time}</td>
-                            <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.max_energy_consumption.toFixed(2)}</td>
-                            <td className={`border px-4 py-2 dark:border-gray-600 ${isHighPower ? 'bg-red-100 dark:bg-red-900 font-bold text-red-600' : ''}`}>
-                                {entry.score?.max_power.toFixed(2) ?? 'DNS'}
-                            </td>
-                        </tr>
-                    )})}
+                            <tr
+                                key={entry.team.id}
+                                onClick={() => navigate(`/events/${entry.team.event_id}/teams/${entry.team.id}?race_id=${race.id}`)}
+                                className={`hover:bg-gray-100 dark:hover:bg-[#333] cursor-pointer font-semibold text-lg ${entry.isDNS ? 'text-gray-400 dark:text-gray-500' : 'dark:text-white'}`}
+                            >
+                                <td className="border px-4 py-2 dark:border-gray-600">{actualRank}</td>
+                                <td className="border px-4 py-2 dark:border-gray-600">{entry.team.name}</td>
+                                <td className="border px-4 py-2 dark:border-gray-600">{entry.team.vehicle_type}</td>
+                                <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.total_time}</td>
+                                <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.max_energy_consumption.toFixed(2)}</td>
+                                <td className={`border px-4 py-2 dark:border-gray-600 ${isHighPower ? 'bg-red-100 dark:bg-red-900 font-bold text-red-600' : ''}`}>
+                                    {entry.score?.max_power.toFixed(2) ?? 'DNS'}
+                                </td>
+                            </tr>
+                        )
+                    })}
                 </tbody>
             </table>
         </div>

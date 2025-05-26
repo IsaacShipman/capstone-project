@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import TabPanel from './TabPanel';
 import RaceLeaderboard from '../Leaderboard/RaceLeaderboard';
 import SummaryLeaderboard from '../Leaderboard/SummaryLeaderboard';
-import { Race, Team, TeamRaceData, Score, ScoreSummary } from '../../types/Types';
+import { Race, Team, Score, ScoreSummary } from '../../types/Types';
 import { useState, useEffect, use } from 'react';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { fetchScoresById } from '../../handlers/ScoreHandlers';
@@ -55,9 +55,17 @@ const LeaderboardTabs: React.FC<LeaderboardTabsProps> = ({ eventId }) => {
                 // Calculate max and min time
                 let maxTime = 0;
                 let minTime = Number.MAX_VALUE;
+                let maxEnergyConsumption = 0;
+                let minEnergyConsumption = Number.MAX_VALUE;
                 allScores.forEach(score => {
                     if (score.total_time > maxTime) maxTime = score.total_time;
                     if (score.total_time < minTime) minTime = score.total_time;
+                    if (score.max_energy_consumption < minEnergyConsumption) {
+                        minEnergyConsumption = score.max_energy_consumption;
+                    }
+                    if (score.max_energy_consumption > maxEnergyConsumption) {
+                        maxEnergyConsumption = score.max_energy_consumption;
+                    }
                 });
 
                 const scored: Score[] = [];
@@ -79,10 +87,18 @@ const LeaderboardTabs: React.FC<LeaderboardTabsProps> = ({ eventId }) => {
 
                     // Score calculation
                     let timeScore = 0;
-                    if (maxTime !== minTime) {
-                        timeScore = ((maxTime - teamScore.total_time) / (maxTime - minTime)) * 75 + 25;
+                    if (race.mark_on === "time") {
+                        if (maxTime !== minTime) {
+                            timeScore = ((maxTime - teamScore.total_time) / (maxTime - minTime)) * 75 + 25;
+                        } else {
+                            timeScore = 100;
+                        }
                     } else {
-                        timeScore = 100;
+                        if (maxEnergyConsumption !== minEnergyConsumption) {
+                            timeScore = ((maxEnergyConsumption - teamScore.max_energy_consumption) / (maxEnergyConsumption - minEnergyConsumption)) * 75 + 25;
+                        } else {
+                            timeScore = 100;
+                        }
                     }
 
                     // Add to summary

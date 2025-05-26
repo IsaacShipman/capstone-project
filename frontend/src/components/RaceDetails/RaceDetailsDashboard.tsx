@@ -9,7 +9,7 @@ interface RaceDetailsDashboardProps {
 
 const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData }) => {
     const [raceTeamData, setRaceTeamData] = useState<Record<number, TeamRaceData[] | null>>({});
-    console.log('RaceDetailsDashboard', raceData);
+    const [markOn, setMarkOn] = useState<string>(raceData.mark_on ?? 'time');
 
     useEffect(() => {
         const fetchRaceData = async () => {
@@ -27,6 +27,10 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
 
         fetchRaceData();
     }, []);
+
+    useEffect(() => {
+        setMarkOn(raceData.mark_on ?? '');
+    }, [raceData.mark_on]);
 
     const formatDate = (dateString: string | null | undefined): string => {
         if (!dateString) return 'Invalid';
@@ -75,8 +79,38 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
                     </div>
 
                     <div className="flex flex-col flex-grow min-h-0 bg-white dark:bg-gray-800 shadow-md rounded-lg p-4">
-                        <h2 className="text-xl font-semibold mb-2 text-gray-700 dark:text-white">More Info</h2>
-                        <p className="text-gray-600 dark:text-gray-300">This area can be used for team list, lap stats, etc.</p>
+                        <h2 className="text-xl font-semibold mb-2 text-gray-700 dark:text-white">Race Setting</h2>
+
+                        <label htmlFor="mark-on-select" className="text-gray-600 dark:text-gray-300 mb-2 font-medium">
+                            Mark On (Scoring Mode):
+                        </label>
+
+                        <select
+                            id="mark-on-select"
+                            className="p-2 border rounded-md bg-white dark:bg-gray-700 text-gray-800 dark:text-white"
+                            value={markOn}
+                            onChange={(e) => {
+                                const newValue = e.target.value;
+                                if (newValue === markOn) return;
+                                setMarkOn(newValue);
+
+                                fetch(`/races/${raceData.id}`, {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ mark_on: newValue }),
+                                })
+                                    .then((res) => {
+                                        if (res.ok) {
+                                            console.log("Updated successfully");
+                                        } else {
+                                            console.error("Failed to update");
+                                        }
+                                    });
+                            }}
+                        >
+                            <option value="time">Time</option>
+                            <option value="efficiency">Efficiency</option>
+                        </select>
                     </div>
 
                 </div>
