@@ -5,11 +5,14 @@ import Box from '@mui/material/Box';
 import TabPanel from './TabPanel';
 import TeamSummary from '../TeamDetails/TeamSummary';
 import TeamRaceDataTabs from './TeamRaceDataTabs';
-import { Team, TeamRaceData } from '../../types/Types';
+import { Team, TeamRaceData, Race, Score } from '../../types/Types';
 import { useTheme } from '@mui/material';
 import RaceEnergyMap from './RaceEnergyMap';
 import TeamDetail from './TeamDetail';
 import ResultsTabs from './ResultsTabs';
+import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
+import { fetchTeams } from '../../handlers/TeamHandlers';
+import { calculateScoreForRace } from '../../handlers/ScoreHandlers';
 
 interface TeamDetailTabsProps {
     eventId: number;
@@ -19,6 +22,10 @@ interface TeamDetailTabsProps {
 
 const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, teamRaceData }) => {
     const [value, setValue] = useState(0);
+    const [teams, setTeams] = useState<Team[]>([]);
+    const [races, setRaces] = useState<Race[]>([]);
+    const [scores, setScores] = useState<Score[]>([]);
+    const [totalScore, setTotalScore] = useState<number>(-1);
     const theme = useTheme();
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -28,6 +35,59 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
     useEffect(() => {
         setValue(0);
     }, [teamData?.id]);
+
+    useEffect(() => {
+        const getRaces = async () => {
+            const races = await fetchRacesByEventId(eventId);
+            setRaces(races);
+        };
+
+        const loadTeams = async () => {
+            try {
+                const fetchedTeams = await fetchTeams(Number(eventId));
+                setTeams(fetchedTeams);
+            } catch (error) {
+                console.error('Failed to fetch teams:', error);
+            }
+        };
+
+        loadTeams();
+        getRaces();
+
+    }, [eventId]);
+
+    useEffect(() => {
+        const getScore = async () => {
+            if (!teamData || !teamRaceData) return;
+            let total = 0;
+            const scores: Score[] = [];
+            for (const race of races) {
+                const temp = await calculateScoreForRace(teams, race);
+                if (temp && temp.length > 0) {
+                    const teamScore = temp.find((s) => s.team_id === teamData.id);
+                    if (teamScore && teamScore.score !== undefined) {
+                        scores[race.id] = teamScore;
+                        total += teamScore.score;
+                    } else {
+                        // Create a default score if not found
+                        scores[race.id] = ({
+                            team_id: teamData.id,
+                            race_id: race.id,
+                            max_energy_consumption: 0,
+                            total_time: 0,
+                            max_power: 0,
+                            score: 0,
+                        });
+                    }
+                }
+                setScores(scores);
+                setTotalScore(total);
+            }
+
+        }
+        getScore();
+    }, [teams]);
+
 
 
     if (!teamData || !teamRaceData) {
@@ -108,11 +168,13 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                             totalRaces={Object.values(teamRaceData).length}
                             averageEfficiency={1}
                             bestRaceTime={getBestRaceTime(teamRaceData)}
+                            totalScore={totalScore}
                         />
                         <TeamRaceDataTabs
                             team={teamData}
                             eventId={eventId}
                             teamRaceData={teamRaceData}
+                            scores={scores}
                         />
                     </div>
                 </TabPanel>

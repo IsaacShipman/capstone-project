@@ -110,7 +110,7 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
                     <tr className="bg-gray-100 dark:bg-[#1f1f1f] text-gray-600 dark:text-gray-300 font-bold text-2xl">
                         <th className="border px-4 py-2 text-left dark:border-gray-600">Rank</th>
                         <th className="border px-4 py-2 text-left dark:border-gray-600">Team</th>
-                        <th className="border px-4 py-2 text-left dark:border-gray-600">Vehicle Type</th>
+                        <th className="border px-4 py-2 text-left dark:border-gray-600">Vehicle Class</th>
                         <th
                             className={`border px-4 py-2 text-left dark:border-gray-600 cursor-pointer hover:bg-[#b1d4f3] dark:hover:bg-[#003f7f] transition-colors ${sortBy === 'time' ? 'bg-[#125ea9] text-white font-bold' : ''}`}
                             onClick={() => setSortBy('time')}
@@ -141,7 +141,7 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
                             >
                                 <td className="border px-4 py-2 dark:border-gray-600">{entry.rank}</td>
                                 <td className="border px-4 py-2 dark:border-gray-600">{entry.team.name}</td>
-                                <td className="border px-4 py-2 dark:border-gray-600">{entry.team.vehicle_type}</td>
+                                <td className="border px-4 py-2 dark:border-gray-600">{entry.team.vehicle_class}</td>
                                 <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.total_time}</td>
                                 <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.max_energy_consumption.toFixed(2)}</td>
                                 <td className={`border px-4 py-2 dark:border-gray-600 ${isHighPower ? 'bg-red-100 dark:bg-red-900 font-bold text-red-600' : ''}`}>

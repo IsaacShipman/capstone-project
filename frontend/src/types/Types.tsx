@@ -79,6 +79,7 @@ export interface Score {
     max_energy_consumption: number;
     total_time: number;
     max_power: number;
+    score?: number;
 }
 
 export interface ScoreSummary {

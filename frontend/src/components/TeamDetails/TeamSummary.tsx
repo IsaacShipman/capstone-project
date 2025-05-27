@@ -8,6 +8,7 @@ interface TeamSummaryProps {
     totalRaces: number;
     averageEfficiency: number;
     bestRaceTime: number;
+    totalScore: number;
 }
 
 const TeamSummary: React.FC<TeamSummaryProps> = ({
@@ -15,6 +16,7 @@ const TeamSummary: React.FC<TeamSummaryProps> = ({
     totalRaces,
     averageEfficiency,
     bestRaceTime,
+    totalScore,
 }) => {
     return (
         <div>
@@ -31,6 +33,7 @@ const TeamSummary: React.FC<TeamSummaryProps> = ({
                             text={String(averageEfficiency * 100) + '%'}
                         ></TextBox>
                         <TextBox title="Best Race Time" text={String(bestRaceTime) + 's'}></TextBox>
+                        <TextBox title="Total Score" text={String(totalScore)}></TextBox>
                     </div>
                 </div>
             ) : (
