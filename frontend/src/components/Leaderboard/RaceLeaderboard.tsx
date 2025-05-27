@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Team, Race, Score } from '../../types/Types';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import Button from '@mui/material/Button';
 
 interface RaceLeaderboardProps {
     teams: Team[];
@@ -9,11 +10,10 @@ interface RaceLeaderboardProps {
 }
 
 const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }) => {
-    const initialSortBy: 'time' | 'energy' =
-        race.mark_on === 'efficiency' ? 'energy' : 'time';
-
-    const [sortBy, setSortBy] = useState<'time' | 'energy'>(initialSortBy);
+    const [sortBy, setSortBy] = useState<'time' | 'energy'>('time');
     const navigate = useNavigate();
+    const location = useLocation();
+    const isCurrentRacePage = location.pathname === `/events/${race.event_id}/races/${race.id}`;
 
     if (!teams || teams.length === 0) {
         return <div>No teams available</div>;
@@ -25,6 +25,7 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
             team,
             score,
             isDNS: !score,
+            rank: 0, // Placeholder for rank, will be calculated later
         };
     });
 
@@ -40,12 +41,60 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
         }
     });
 
+    type RankedEntry = {
+        team: Team;
+        score: Score | undefined;
+        isDNS: boolean;
+        rank: number | string;
+    };
+
+    const rankedEntries: RankedEntry[] = sortedEntries.map((entry, idx, arr) => {
+        if (entry.isDNS) {
+            return { ...entry, rank: '-' };
+        }
+
+        const prev = arr[idx - 1];
+        const currValue = sortBy === 'time'
+            ? entry.score?.total_time
+            : entry.score?.max_energy_consumption;
+
+        const prevValue = sortBy === 'time'
+            ? prev?.score?.total_time
+            : prev?.score?.max_energy_consumption;
+
+        const rank =
+            idx === 0
+                ? 1
+                : (prev?.isDNS || currValue !== prevValue)
+                    ? idx + 1
+                    : Number((arr[idx - 1] as RankedEntry).rank) + 1;
+
+        return { ...entry, rank };
+    });
+
     return (
         <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between mb-4">
-                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">
-                    Race type: {race.race_type.charAt(0).toUpperCase() + race.race_type.slice(1)} | Scoring mode: {(race.mark_on ?? 'time').charAt(0).toUpperCase() + (race.mark_on ?? 'time').slice(1)}
-                </h1>
+                <div className="flex items-center gap-4">
+                    <h1
+                        className="text-2xl font-bold text-[#2C3E50] dark:text-white"
+                    >
+                        Race type: {race.race_type.charAt(0).toUpperCase() + race.race_type.slice(1)}
+                        {/* Scoring mode: {(race.mark_on ?? 'time').charAt(0).toUpperCase() + (race.mark_on ?? 'time').slice(1)} */}
+                    </h1>
+                    {!isCurrentRacePage && (
+                        <Button
+                            variant="contained"
+                            color="primary"
+                            size="large"
+                            className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
+                            sx={{ alignSelf: 'right' }}
+                            onClick={() => navigate(`/events/${race.event_id}/races/${race.id}`)}
+                        >
+                            View Details
+                        </Button>
+                    )}
+                </div>
                 <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as 'time' | 'energy')}
@@ -55,6 +104,7 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
                     <option value="energy">Sort by Energy Used</option>
                 </select>
             </div>
+
             <table className="w-full border-collapse text-sm">
                 <thead>
                     <tr className="bg-gray-100 dark:bg-[#1f1f1f] text-gray-600 dark:text-gray-300 font-bold text-2xl">
@@ -77,17 +127,19 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
                     </tr>
                 </thead>
                 <tbody>
-                    {sortedEntries.map((entry, idx) => {
-                        const actualRank = entry.isDNS ? '-' : sortedEntries.filter(e => !e.isDNS).indexOf(entry) + 1;
+                    {rankedEntries.map((entry) => {
                         const maxPower = entry.score?.max_power ?? NaN;
                         const isHighPower = !entry.isDNS && maxPower > 30;
                         return (
                             <tr
                                 key={entry.team.id}
-                                onClick={() => navigate(`/events/${entry.team.event_id}/teams/${entry.team.id}?race_id=${race.id}`)}
-                                className={`hover:bg-gray-100 dark:hover:bg-[#333] cursor-pointer font-semibold text-lg ${entry.isDNS ? 'text-gray-400 dark:text-gray-500' : 'dark:text-white'}`}
+                                onClick={() =>
+                                    navigate(`/events/${entry.team.event_id}/teams/${entry.team.id}?race_id=${race.id}`)
+                                }
+                                className={`hover:bg-gray-100 dark:hover:bg-[#333] cursor-pointer font-semibold text-lg ${entry.isDNS ? 'text-gray-400 dark:text-gray-500' : 'dark:text-white'
+                                    }`}
                             >
-                                <td className="border px-4 py-2 dark:border-gray-600">{actualRank}</td>
+                                <td className="border px-4 py-2 dark:border-gray-600">{entry.rank}</td>
                                 <td className="border px-4 py-2 dark:border-gray-600">{entry.team.name}</td>
                                 <td className="border px-4 py-2 dark:border-gray-600">{entry.team.vehicle_type}</td>
                                 <td className="border px-4 py-2 dark:border-gray-600">{entry.isDNS ? 'DNS' : entry.score?.total_time}</td>
@@ -96,9 +148,10 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
                                     {entry.score?.max_power.toFixed(2) ?? 'DNS'}
                                 </td>
                             </tr>
-                        )
+                        );
                     })}
                 </tbody>
+
             </table>
         </div>
     );

@@ -52,7 +52,6 @@ export interface Race {
     end_time: string;
     created_at: string;
     updated_at: string;
-    mark_on: string;
 }
 
 export interface Device {

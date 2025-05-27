@@ -87,17 +87,16 @@ const LeaderboardTabs: React.FC<LeaderboardTabsProps> = ({ eventId }) => {
 
                     // Score calculation
                     let timeScore = 0;
-                    if (race.mark_on === "time") {
                         if (maxTime !== minTime) {
                             timeScore = ((maxTime - teamScore.total_time) / (maxTime - minTime)) * 75 + 25;
                         } else {
                             timeScore = 100;
                         }
-                    } else {
+                    if (race.race_type === "endurance") {
                         if (maxEnergyConsumption !== minEnergyConsumption) {
-                            timeScore = ((maxEnergyConsumption - teamScore.max_energy_consumption) / (maxEnergyConsumption - minEnergyConsumption)) * 75 + 25;
+                            timeScore += ((maxEnergyConsumption - teamScore.max_energy_consumption) / (maxEnergyConsumption - minEnergyConsumption)) * 75 + 25;
                         } else {
-                            timeScore = 100;
+                            timeScore += 100;
                         }
                     }
 
