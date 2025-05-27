@@ -25,7 +25,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
     const [teams, setTeams] = useState<Team[]>([]);
     const [races, setRaces] = useState<Race[]>([]);
     const [scores, setScores] = useState<Score[]>([]);
-    const [totalScore, setTotalScore] = useState<number>(-1);
+    const [totalScore, setTotalScore] = useState<number>(0);
     const theme = useTheme();
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
