@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Race, TeamRaceData } from '../../types/Types';
-import { fetchSpecificRaceTeamDataById } from '../../handlers/TeamRaceDataHandlers';
 import { useTheme } from '@mui/material';
 import RaceTrackVisual from './RaceTrackVisual';
+import { fetchDataByRace } from '../../handlers/TeamRaceDataHandlers';
 interface RaceDetailsDashboardProps {
     raceData: Race;
 }
@@ -12,16 +12,12 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
 
     useEffect(() => {
         const fetchRaceData = async () => {
-            const response = await fetchSpecificRaceTeamDataById(raceData.id);
+            const response = await fetchDataByRace(raceData.id);
             if (!response) {
                 console.warn('No data found for race');
                 return;
             }
-            const newRaceData: Record<number, TeamRaceData[]> = {};
-            Object.entries(response).forEach(([teamId, teamData]) => {
-                newRaceData[Number(teamId)] = teamData as TeamRaceData[];
-            });
-            setRaceTeamData(newRaceData);
+            setRaceTeamData(response);
         };
 
         fetchRaceData();

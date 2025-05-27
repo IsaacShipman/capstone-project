@@ -11,7 +11,7 @@ import DragTrackPath from './svg/DragTrackPath';
 interface Highlight {
     percentage: number;
     time_sec: number;
-    power: number; 
+    power: number;
 
 }
 
@@ -58,7 +58,7 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                 loop: type === 'agility' ? 2 : 0,
             }, 0);
 
-          
+
             const totalLength = (trackPath as SVGPathElement).getTotalLength();
 
             highlights.forEach((highlight, i) => {
@@ -73,18 +73,18 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                 core.setAttribute("opacity", "0");
 
                 core.addEventListener('mouseenter', (e) => {
-                    
-                    
+
+
                     // Get the cursor position relative to the viewport
                     const rect = (e.currentTarget as Element).getBoundingClientRect();
                     const x = e.clientX;
                     const y = e.clientY;
-                    
+
 
                     const minutes = Math.floor(highlight.time_sec / 60);
                     const seconds = Math.floor(highlight.time_sec % 60);
                     const timeFormatted = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-                    
+
                     setTooltip({
                         visible: true,
                         x: x,
@@ -93,7 +93,7 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
 
                     });
                 });
-                
+
                 // Fix the stale closure issue
                 core.addEventListener('mouseleave', () => {
                     setTooltip(prevState => ({ ...prevState, visible: false }));
@@ -114,7 +114,7 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                     const minutes = Math.floor(highlight.time_sec / 60);
                     const seconds = Math.floor(highlight.time_sec % 60);
                     const timeFormatted = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-                    
+
                     setTooltip({
                         visible: true,
                         x: e.clientX,
@@ -128,7 +128,7 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                     setTooltip(prevState => ({ ...prevState, visible: false }));
                 });
 
-             
+
 
                 trackRef.current?.appendChild(ring);
                 trackRef.current?.appendChild(core);
@@ -178,25 +178,25 @@ const RaceTrackVisual: React.FC<RaceTrackVisualProps> = ({ highlights, animDurat
                     {TrackPath && <TrackPath ref={trackRef} />}
                 </div>
             </div>
-            
+
             {/* Tooltip */}
             {tooltip.visible && (
                 <div
                     className="fixed z-[9999] bg-gradient-to-br from-red-500 to-pink-700 text-white px-4 py-2 rounded-xl shadow-xl pointer-events-none transition-opacity duration-200"
                     style={{
-                    left: `${tooltip.x - 340}px`,
-                    top: `${tooltip.y-320}px`,
-                    transform: 'translate(-50%, -100%)',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    backdropFilter: 'blur(6px)',
-                    maxWidth: '240px'
+                        left: `${tooltip.x - 340}px`,
+                        top: `${tooltip.y - 320}px`,
+                        transform: 'translate(-50%, -100%)',
+                        border: '1px solid rgba(255,255,255,0.1)',
+                        backdropFilter: 'blur(6px)',
+                        maxWidth: '240px'
                     }}
                 >
                     <div className="font-medium text-sm leading-tight">{tooltip.content}</div>
                 </div>
-                )}
+            )}
 
-         
+
         </div>
     );
 };

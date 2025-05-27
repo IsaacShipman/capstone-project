@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 import { fetchTeams } from '../handlers/TeamHandlers';
 import TeamsView from '../components/ListView/TeamsView';
 import BackButton from '../components/navigation/BackButton';
+import { Team } from '../types/Types';
 
 export default function TeamList() {
     const { eventId } = useParams<{ eventId: string }>();
-    const [teams, setTeams] = useState([]);
+    const [teams, setTeams] = useState<Team[]>([]);
 
     useEffect(() => {
         // Fetch teams from the database

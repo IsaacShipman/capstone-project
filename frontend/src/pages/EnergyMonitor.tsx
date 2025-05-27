@@ -14,7 +14,7 @@ export default function EnergyMonitor() {
     const [loading, setLoading] = useState(false);
     const [isAddDevicePopupOpen, setIsAddDevicePopupOpen] = useState(false);
     const [isCSVUploaderOpen, setIsCSVUploaderOpen] = useState(false);
-    const [ongoingEvent, setOngoingEvent] = useState<Event>();
+    const [ongoingEvent, setOngoingEvent] = useState<number>();
     const [isScanPopupOpen, setIsScanPopupOpen] = useState(false);
 
 

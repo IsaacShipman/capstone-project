@@ -4,6 +4,7 @@ export interface Team {
     vehicle_type: string;
     vehicle_class: string;
     event_id: number;
+    created_at: string;
     position?: number;
     lap_time?: number;
     driver1_name?: string;
@@ -17,8 +18,16 @@ export interface Team {
     team_description?: string;
     sponsor_info?: string;
     technical_specs?: string;
-    created_at: string;
     updated_at?: string;
+}
+
+export type TeamDraft = Omit<Team, 'id' | 'created_at'>;
+
+export interface Race {
+    id: number;
+    name: string;
+    event_id: number;
+    race_type: string;
 }
 
 export interface Event {
@@ -31,23 +40,11 @@ export interface Event {
     updated_at?: string;
 }
 
+export type EventDraft = Omit<Event, 'id' | 'created_at' | 'updated_at'>;
+
 export interface EventWithTeamsRaces extends Event {
     teams: Team[];
     races: Race[];
-}
-
-export interface NavItem {
-    title: string;
-    destination?: string;
-    icon?: React.ReactNode;
-    children?: NavItem[];
-}
-
-export interface Race {
-    id: number;
-    name: string;
-    event_id: number;
-    race_type: string;
 }
 
 export interface Device {
@@ -59,6 +56,13 @@ export interface Device {
     status: string;
     created_at: string;
     updated_at?: string;
+}
+
+export interface NavItem {
+    title: string;
+    destination?: string;
+    icon?: React.ReactNode;
+    children?: NavItem[];
 }
 
 export interface TeamRaceData {
@@ -75,6 +79,7 @@ export interface Score {
     max_energy_consumption: number;
     total_time: number;
     max_power: number;
+    timeScore?: number; // TODO: Should refactor typing
 }
 
 export interface ScoreSummary {

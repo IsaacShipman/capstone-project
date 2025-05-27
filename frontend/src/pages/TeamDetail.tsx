@@ -1,35 +1,28 @@
 import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Team, TeamRaceData } from '../types/Types';
+import { Team, TeamDraft, TeamRaceData } from '../types/Types';
 import { fetchTeamById, updateTeam } from '../handlers/TeamHandlers';
 import TeamDetailTabs from '../components/tabs/TeamDetailTabs';
-import { fetchAllTeamRaceDataById } from '../handlers/TeamRaceDataHandlers';
 import EditTeamModal from '../components/Modal/EditTeamModal';
 import BackButton from '../components/navigation/BackButton';
+import { fetchDataByTeam } from '../handlers/TeamRaceDataHandlers';
 
 export default function TeamDetail() {
     const { eventId, teamId } = useParams<{
         eventId: string | undefined;
         teamId: string | undefined;
     }>();
-    const [teamData, setTeamData] = useState<Team>();
-    // race_id : TeamRaceData[]
+    const [teamData, setTeamData] = useState<Team | null>();
     const [teamRaceData, setTeamRaceData] = useState<Record<number, TeamRaceData[] | null>>({});
 
     // Edit team modal state
     const [editModalOpen, setEditModalOpen] = useState(false);
-    const [editTeamData, setEditTeamData] = useState<{
-        name: string;
-        vehicle_type: string;
-        vehicle_class: string;
-        event_id: number;
-    }>({
+    const [editTeamData, setEditTeamData] = useState<TeamDraft>({
         name: '',
         vehicle_type: '',
         vehicle_class: '',
         event_id: 0,
     });
-    const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
 
     const handleEditInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -43,8 +36,9 @@ export default function TeamDetail() {
     };
 
     const handleEditTeam = async (teamData: typeof editTeamData) => {
-        if (selectedTeamId == null) return;
-        await updateTeam(selectedTeamId, teamData);
+        if (teamId) {
+            await updateTeam(Number(teamId), teamData);
+        }
         setEditModalOpen(false);
 
         // Refresh team data
@@ -76,17 +70,13 @@ export default function TeamDetail() {
         const fetchAllRaces = async () => {
             try {
                 if (!teamData) return;
-                const data = await fetchAllTeamRaceDataById(Number(teamId));
+                const data = await fetchDataByTeam(Number(teamId));
                 if (!data) {
                     console.warn('No data found for the team');
                     setTeamRaceData({}); // Clear previous data
                     return;
                 }
-                const newRaceData: Record<number, TeamRaceData[]> = {};
-                Object.entries(data).forEach(([raceId, raceData]) => {
-                    newRaceData[Number(raceId)] = raceData as TeamRaceData[];
-                });
-                setTeamRaceData(newRaceData);
+                setTeamRaceData(data);
             } catch (error) {
                 console.error('Error fetching team race data:', error);
                 setTeamRaceData({}); // Also clear data on error
@@ -108,7 +98,7 @@ export default function TeamDetail() {
 
 
             </header>
-            {eventId && teamId ? (
+            {eventId && teamId && teamData ? (
                 <TeamDetailTabs
                     key={teamId}
                     eventId={Number(eventId)}
@@ -116,7 +106,7 @@ export default function TeamDetail() {
                     teamRaceData={teamRaceData}
                 />
             ) : (
-                <p className="text-red-500">Invalid event or team ID</p>
+                <p className="text-black dark:text-white">Loading...</p>
             )}
 
             <EditTeamModal
@@ -129,7 +119,3 @@ export default function TeamDetail() {
         </div>
     );
 }
-function setValue(tabIndex: number) {
-    console.log(`Tab index set to: ${tabIndex}`);
-}
-

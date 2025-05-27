@@ -14,7 +14,7 @@ import {
     startEvent,
     stopEvent,
 } from '../handlers/EventHandlers';
-import { Event } from '../types/Types';
+import { Event, EventDraft, Race, Team, TeamDraft } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
 import EditEventModal from '../components/Modal/EditEventModal';
@@ -23,31 +23,21 @@ import { useNotification } from '../contexts/NotificationContext';
 import BackButton from '../components/navigation/BackButton';
 
 export default function EventDetails() {
+    const { addNotification } = useNotification();
     const navigate = useNavigate();
+
     const { eventId } = useParams<{ eventId: string }>();
     const [event, setEvent] = useState<Event>();
-    const [teams, setTeams] = useState([]);
-    const [popupOpen, setPopupOpen] = useState(false);
+    const [teams, setTeams] = useState<Team[]>([]);
+    const [races, setRaces] = useState<Race[]>([]);
     const [isOngoing, setIsOngoing] = useState(false);
-    const [_, setImportData] = useState<any>(null);
-    const [races, setRaces] = useState([]);
-    const { addNotification } = useNotification();
 
+    const [_, setImportData] = useState<any>(null); // TODO: Add typing to import
+    const [popupOpen, setPopupOpen] = useState(false);
     const [editModalOpen, setEditModalOpen] = useState(false);
-    const [editEventData, setEditEventData] = useState({
-        name: '',
-        date: '',
-        location: '',
-        description: '',
-    });
-
+    const [editEventData, setEditEventData] = useState<EventDraft>();
     const [teamModalOpen, setTeamModalOpen] = useState(false);
-    const [newTeam, setNewTeam] = useState({
-        name: '',
-        vehicle_type: '',
-        vehicle_class: '',
-        event_id: Number(eventId),
-    });
+    const [newTeam, setNewTeam] = useState<TeamDraft>();
 
     useEffect(() => {
         const loadTeams = async () => {
@@ -142,12 +132,16 @@ export default function EventDetails() {
 
     const handleEditInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setEditEventData((prev) => ({ ...prev, [name]: value }));
+        setEditEventData((prev) => prev ? { ...prev, [name]: value } : undefined);
     };
 
     const handleEditEvent = async (updatedData: typeof editEventData) => {
         if (!eventId) return;
         try {
+            if (!updatedData) {
+                console.error('No updated data provided for editing event');
+                return;
+            }
             await editEvent(Number(eventId), updatedData);
             const updatedEvent = await fetchEventById(Number(eventId));
             setEvent(updatedEvent);
@@ -159,16 +153,28 @@ export default function EventDetails() {
 
     const handleTeamInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setNewTeam((prev) => ({
-            ...prev,
-            [name]:
-                name === 'event_id' || name === 'position' || name === 'lap_time'
-                    ? Number(value)
-                    : value,
-        }));
+        setNewTeam((prev) => {
+            const safePrev = prev ?? {
+                name: '',
+                vehicle_type: '',
+                vehicle_class: '',
+                event_id: Number(eventId),
+            };
+            return {
+                ...safePrev,
+                [name]:
+                    name === 'event_id' || name === 'position' || name === 'lap_time'
+                        ? Number(value)
+                        : value,
+            };
+        });
     };
 
     const handleCreateTeam = async (teamData: typeof newTeam) => {
+        if (!teamData) {
+            console.error('No team data provided for creating team');
+            return;
+        }
         try {
             await createTeam(teamData);
             setTeamModalOpen(false);
@@ -183,10 +189,15 @@ export default function EventDetails() {
 
     // Update newTeam.event_id when eventId changes
     useEffect(() => {
-        setNewTeam((prev) => ({
-            ...prev,
-            event_id: Number(eventId),
-        }));
+        setNewTeam((prev) => {
+            return {
+                name: prev?.name ?? '',
+                vehicle_type: prev?.vehicle_type ?? '',
+                vehicle_class: prev?.vehicle_class ?? '',
+                event_id: Number(eventId),
+                ...prev,
+            };
+        });
     }, [eventId]);
 
     // Modified version to reset the form when opening
@@ -207,7 +218,7 @@ export default function EventDetails() {
                 <div className="flex flex-row items-center gap-x-2">
                     <BackButton route="/events" />
                     <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
-                        Event {eventId} Details
+                        {event?.name}
                     </h1>
                 </div>
                 <div className="flex gap-4 flex-1 justify-end">
@@ -314,15 +325,21 @@ export default function EventDetails() {
                 isOpen={editModalOpen}
                 onClose={() => setEditModalOpen(false)}
                 onEdit={handleEditEvent}
-                eventData={editEventData}
+                eventData={editEventData ?? { name: '', date: '', location: '', description: '' }}
                 onInputChange={handleEditInputChange}
             />
-
             <CreateTeamModal
                 isOpen={teamModalOpen}
                 onClose={() => setTeamModalOpen(false)}
                 onCreate={handleCreateTeam}
-                teamData={newTeam}
+                teamData={
+                    newTeam ?? {
+                        name: '',
+                        vehicle_type: '',
+                        vehicle_class: '',
+                        event_id: Number(eventId),
+                    }
+                }
                 onInputChange={handleTeamInputChange}
             />
         </div>
