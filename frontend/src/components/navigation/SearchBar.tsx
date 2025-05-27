@@ -55,12 +55,14 @@ const SearchBar: React.FC<Props> = ({ options }) => {
                 onKeyDown={handleKeyDown}
                 placeholder="Search..."
                 variant="outlined"
-                InputProps={{
-                    startAdornment: (
-                        <InputAdornment position="start">
-                            <SearchIcon />
-                        </InputAdornment>
-                    ),
+                slotProps={{
+                    input: {
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon />
+                            </InputAdornment>
+                        ),
+                    }
                 }}
                 sx={{
                     backgroundColor: theme.palette.background.paper,

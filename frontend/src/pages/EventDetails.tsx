@@ -9,29 +9,25 @@ import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/Edit';
 import {
     editEvent,
-    fetchEventById,
-    fetchOngoingEventByAPI,
     startEvent,
     stopEvent,
 } from '../handlers/EventHandlers';
-import { Event, EventDraft, Race, Team, TeamDraft } from '../types/Types';
+import { EventDraft, TeamDraft } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
 import { Modal } from '@mui/material';
 import EditEventModal from '../components/Modal/EditEventModal';
 import CreateTeamModal from '../components/Modal/CreateTeamModal';
 import { useNotification } from '../contexts/NotificationContext';
 import BackButton from '../components/navigation/BackButton';
+import NotFound from '../components/Responses/NotFound';
+import { useFetch } from '../hooks/useFetch';
+import { useEventDetails } from '../hooks/useEventDetails';
+import Loading from '../components/Responses/Loading';
 
 export default function EventDetails() {
     const { addNotification } = useNotification();
     const navigate = useNavigate();
-
     const { eventId } = useParams<{ eventId: string }>();
-    const [event, setEvent] = useState<Event>();
-    const [teams, setTeams] = useState<Team[]>([]);
-    const [races, setRaces] = useState<Race[]>([]);
-    const [isOngoing, setIsOngoing] = useState(false);
-
     const [_, setImportData] = useState<any>(null); // TODO: Add typing to import
     const [popupOpen, setPopupOpen] = useState(false);
     const [editModalOpen, setEditModalOpen] = useState(false);
@@ -39,55 +35,25 @@ export default function EventDetails() {
     const [teamModalOpen, setTeamModalOpen] = useState(false);
     const [newTeam, setNewTeam] = useState<TeamDraft>();
 
-    useEffect(() => {
-        const loadTeams = async () => {
-            try {
-                const fetchedTeams = await fetchTeams(Number(eventId));
-                setTeams(fetchedTeams);
-            } catch (error) {
-                console.error('Failed to fetch teams:', error);
-            }
-        };
+    const {
+        event,
+        eventLoading,
+        isOngoing,
+        refetchEvent,
+        refetchOngoing,
+        isNotFound,
+    } = useEventDetails(Number(eventId));
 
-        const loadRaces = async () => {
-            try {
-                const fetchedRaces = await fetchRaces(Number(eventId));
-                setRaces(fetchedRaces);
-            } catch (error) {
-                console.error('Failed to fetch races:', error);
-            }
-        };
+    const {
+        data: teams,
+        loading: teamsLoading,
+        refetch: refetchTeams,
+    } = useFetch(() => fetchTeams(Number(eventId)), [eventId]);
 
-        const loadEvent = async () => {
-            try {
-                if (!eventId) {
-                    console.error('Event ID is not defined');
-                    return;
-                }
-                const fetchedEvent = await fetchEventById(Number(eventId));
-                setEvent(fetchedEvent);
-
-                try {
-                    const ongoingEvent = await fetchOngoingEventByAPI();
-                    console.log('Ongoing event:', ongoingEvent, 'Event ID:', eventId);
-
-                    if (ongoingEvent && eventId === ongoingEvent.toString()) {
-                        setIsOngoing(true);
-                    } else {
-                        setIsOngoing(false);
-                    }
-                } catch (error) {
-                    console.error('Failed to fetch ongoing event:', error);
-                }
-            } catch (error) {
-                console.error('Failed to fetch event:', error);
-            }
-        };
-
-        loadEvent();
-        loadTeams();
-        loadRaces();
-    }, [eventId]);
+    const {
+        data: races,
+        loading: racesLoading,
+    } = useFetch(() => fetchRaces(Number(eventId)), [eventId]);
 
     const handlePopupOpen = () => {
         setPopupOpen(true);
@@ -110,7 +76,7 @@ export default function EventDetails() {
                 message: 'Event started successfully',
             });
 
-            setIsOngoing(true); // Update the state to reflect the ongoing event
+            refetchOngoing();
         } catch (error) {
             console.error('Failed to start event:', error);
         }
@@ -124,7 +90,7 @@ export default function EventDetails() {
                 message: 'Event ended successfully',
             });
 
-            setIsOngoing(false); // Update the state to reflect the event has ended
+            refetchOngoing();
         } catch (error) {
             console.error('Failed to end event:', error);
         }
@@ -143,8 +109,7 @@ export default function EventDetails() {
                 return;
             }
             await editEvent(Number(eventId), updatedData);
-            const updatedEvent = await fetchEventById(Number(eventId));
-            setEvent(updatedEvent);
+            refetchEvent();
         } catch (error) {
             console.error('Failed to edit event:', error);
         }
@@ -178,27 +143,11 @@ export default function EventDetails() {
         try {
             await createTeam(teamData);
             setTeamModalOpen(false);
-            // Optionally refresh the teams list:
-            const updatedTeams = await fetchTeams(teamData.event_id);
-            setTeams(updatedTeams);
+            refetchTeams();
         } catch (error) {
-            // Handle error (show message, etc.)
             console.error(error);
         }
     };
-
-    // Update newTeam.event_id when eventId changes
-    useEffect(() => {
-        setNewTeam((prev) => {
-            return {
-                name: prev?.name ?? '',
-                vehicle_type: prev?.vehicle_type ?? '',
-                vehicle_class: prev?.vehicle_class ?? '',
-                event_id: Number(eventId),
-                ...prev,
-            };
-        });
-    }, [eventId]);
 
     // Modified version to reset the form when opening
     const handleOpenTeamModal = () => {
@@ -211,6 +160,14 @@ export default function EventDetails() {
         });
         setTeamModalOpen(true);
     };
+
+    if (isNotFound) {
+        return <NotFound itemType="Event" route="/events" />;
+    }
+
+    if (eventLoading || teamsLoading || racesLoading || !event || !teams || !races) {
+        return <Loading />;
+    }
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none w-full">
@@ -304,12 +261,12 @@ export default function EventDetails() {
                 <div className="flex gap-4 w-full overflow-y-auto pb-2">
                     <div className="flex-1 bg-[#f6f6f6] dark:bg-[#242838] rounded-lg p-4 shadow-md overflow-y-auto list-scroll-container">
                         <h1 className="font-bold text-lg ml-2 dark:text-white">Races</h1>
-                        <RacesView items={races} />
+                        <RacesView items={races ?? []} />
                     </div>
 
                     <div className="flex-1 bg-[#f6f6f6] dark:bg-[#242838] rounded-lg p-4 shadow-md overflow-y-auto list-scroll-container">
                         <h1 className="font-bold text-lg ml-2 dark:text-white">Teams</h1>
-                        <TeamsView items={teams} />
+                        <TeamsView items={teams ?? []} />
                     </div>
                 </div>
 

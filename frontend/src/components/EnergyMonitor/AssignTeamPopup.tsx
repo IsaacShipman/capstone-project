@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import TeamsView from '../ListView/TeamsView';
 import TeamListItem from '../ListView/TeamsView/TeamListItem';
 import { assignDeviceToTeam } from '../../handlers/DeviceHandlers';
 import { fetchTeams } from '../../handlers/TeamHandlers';
+import { Team } from '../../types/Types';
 
 interface AssignTeamPopupProps {
     eventId: number;
@@ -12,9 +13,8 @@ interface AssignTeamPopupProps {
     onTeamSelect: (teamId: string) => void;
 }
 
-
 export default function AssignTeamPopup({ deviceId, onClose, onTeamSelect, eventId }: AssignTeamPopupProps) {
-    const [teams, setTeams] = React.useState<any[]>([]); // State to hold teams
+    const [teams, setTeams] = useState<Team[]>([]);
 
     useEffect(() => {
         console.log("Device ID:", deviceId);
@@ -62,14 +62,8 @@ export default function AssignTeamPopup({ deviceId, onClose, onTeamSelect, event
             <DialogContent>
                 <TeamsView
                     items={teams}
-                    renderItem={(team) => (
-                        <TeamListItem
-                            key={team.id}
-                            team={team}
-                            showButtons={true}
-                            onLinkDevice={handleLinkDevice} // Pass the handler
-                        />
-                    )}
+                    showButtons={true}
+                    onLinkDevice={handleLinkDevice}
                 />
             </DialogContent>
             <DialogActions>
