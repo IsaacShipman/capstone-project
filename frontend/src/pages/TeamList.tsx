@@ -1,27 +1,29 @@
 import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { fetchTeams } from '../handlers/TeamHandlers';
+import { fetchTeamsByEventId } from '../handlers/TeamHandlers';
 import TeamsView from '../components/ListView/TeamsView';
 import BackButton from '../components/navigation/BackButton';
 import { Team } from '../types/Types';
+import { useFetch } from '../hooks/useFetch';
+import Loading from '../components/Responses/Loading';
+import NotFound from '../components/Responses/NotFound';
 
 export default function TeamList() {
     const { eventId } = useParams<{ eventId: string }>();
-    const [teams, setTeams] = useState<Team[]>([]);
 
-    useEffect(() => {
-        // Fetch teams from the database
-        const loadTeams = async () => {
-            try {
-                const fetchedTeams = await fetchTeams(Number(eventId));
-                setTeams(fetchedTeams);
-            } catch (error) {
-                console.error('Failed to fetch teams:', error);
-            }
-        };
+    const {
+        data: teams,
+        loading: teamsLoading,
+        isNotFound: isTeamsNotFound,
+    } = useFetch(() => fetchTeamsByEventId(Number(eventId)), [eventId]);
 
-        loadTeams();
-    }, []);
+    if (teamsLoading) {
+        return <Loading />;
+    }
+
+    if (isTeamsNotFound || !teams) {
+        return <NotFound itemType="Teams" route={`/events/${eventId}`} />;
+    }
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none h-full">

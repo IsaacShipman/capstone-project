@@ -8,7 +8,7 @@ import { Race, Team, Score, ScoreSummary } from '../../types/Types';
 import { useState, useEffect } from 'react';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { fetchScoresById } from '../../handlers/ScoreHandlers';
-import { fetchTeams } from '../../handlers/TeamHandlers';
+import { fetchTeamsByEventId } from '../../handlers/TeamHandlers';
 import { useTheme } from '@mui/material';
 
 interface LeaderboardTabsProps {
@@ -31,7 +31,7 @@ const LeaderboardTabs: React.FC<LeaderboardTabsProps> = ({ eventId }) => {
 
         const loadTeams = async () => {
             try {
-                const fetchedTeams = await fetchTeams(Number(eventId));
+                const fetchedTeams = await fetchTeamsByEventId(Number(eventId));
                 setTeams(fetchedTeams);
             } catch (error) {
                 console.error('Failed to fetch teams:', error);

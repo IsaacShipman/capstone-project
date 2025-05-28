@@ -28,19 +28,17 @@ def create_race(race: RaceCreate, db: Session = Depends(get_db)):
 def read_races(skip: int = 0, limit: int = 100, event_id: Optional[int] = None, db: Session = Depends(get_db)):
     query = db.query(Race)
     if event_id:
+        # Check if event exists
+        event = db.query(Event).filter(Event.id == event_id).first()
+        if not event:
+            raise HTTPException(status_code=404, detail="Event not found")
         query = query.filter(Race.event_id == event_id)
-    
+        if not query.first():
+            raise HTTPException(status_code=204, detail="No races found for this event")
+
     races = query.offset(skip).limit(limit).all()
     print(f"Filtered races: {races}")
     return races
-
-# Get races by event_id
-@router.get("/event/{event_id}", response_model=List[RaceSchema])
-def read_races_by_event(event_id: int, db: Session = Depends(get_db)):
-    race = db.query(Race).filter(Race.event_id == event_id).all()
-    if not race:
-        raise HTTPException(status_code=404, detail="Race not found")
-    return race
 
 
 @router.get("/{race_id}", response_model=RaceWithTeams)

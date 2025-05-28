@@ -6,7 +6,7 @@ import {
     fetchOngoingEventByAPI,
     startEvent,
 } from '../handlers/EventHandlers';
-import { Event } from '../types/Types';
+import { Event, EventDraft } from '../types/Types';
 import EventsView from '../components/ListView/EventsView';
 import Button from '@mui/material/Button';
 import AddIcon from '@mui/icons-material/Add';
@@ -14,12 +14,14 @@ import CreateEventModal from '../components/Modal/CreateEventModal';
 import { Typography } from '@mui/material';
 import { useNotification } from '../contexts/NotificationContext';
 import BackButton from '../components/navigation/BackButton';
+import { useFetch } from '../hooks/useFetch';
+import NotFound from '../components/Responses/NotFound';
+import Loading from '../components/Responses/Loading';
 
 export default function EventsList() {
-    const [events, setEvents] = useState<Event[]>([]);
     const [ongoingEventId, setOngoingEventId] = useState<number | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [newEvent, setNewEvent] = useState({
+    const [newEvent, setNewEvent] = useState<EventDraft>({
         name: '',
         date: '',
         location: '',
@@ -27,22 +29,12 @@ export default function EventsList() {
     });
     const { addNotification } = useNotification();
 
-    useEffect(() => {
-        const loadEvents = async () => {
-            try {
-                const fetchedEvents = await fetchEvents();
-                console.log('Fetched events:', fetchedEvents);
-                setEvents(fetchedEvents);
-
-                const fetchedOngoing = await fetchOngoingEventByAPI();
-                setOngoingEventId(fetchedOngoing || null);
-            } catch (error) {
-                console.error('Failed to fetch events:', error);
-            }
-        };
-
-        loadEvents();
-    }, []);
+    const {
+        data: events,
+        loading: eventsLoading,
+        isNotFound: isEventsNotFound,
+        refetch: refetchEvents,
+    } = useFetch(() => fetchEvents(), []);
 
     const handleOpenModal = () => setIsModalOpen(true);
     const handleCloseModal = () => setIsModalOpen(false);
@@ -55,7 +47,7 @@ export default function EventsList() {
     const handleCreateEvent = async (eventData: typeof newEvent) => {
         try {
             const createdEvent = await createEvent(eventData);
-            setEvents((prev) => [...prev, createdEvent]); // Update the events list with the new event
+            refetchEvents();
             console.log('Event created successfully:', createdEvent);
         } catch (error) {
             console.error('Failed to create event:', error);
@@ -85,7 +77,7 @@ export default function EventsList() {
     const handleDeleteEvent = async (eventId: number) => {
         try {
             await deleteEvent(eventId);
-            setEvents((prev) => prev.filter((event) => event.id !== eventId));
+            refetchEvents();
             if (ongoingEventId === eventId) {
                 setOngoingEventId(null);
             }
@@ -102,6 +94,15 @@ export default function EventsList() {
             });
         }
     };
+
+    if (eventsLoading) {
+        return <Loading />;
+    }
+
+    if (isEventsNotFound || !events) {
+        return <NotFound itemType="Events" route="/dashboard" />;
+    }
+
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">
@@ -145,5 +146,5 @@ export default function EventsList() {
                 />
             </div>
         </div>
-    );
+    )
 }

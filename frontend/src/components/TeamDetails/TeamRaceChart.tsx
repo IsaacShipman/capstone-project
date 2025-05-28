@@ -5,32 +5,41 @@ import TextBox from './TextBox';
 import { useTheme } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { fetchMaxEnergyUsage } from '../../handlers/TeamRaceDataHandlers';
+import { useFetch } from '../../hooks/useFetch';
+import Loading from '../Responses/Loading';
 
 interface TeamRaceChartProps {
     race: Race;
     teamRaceData: TeamRaceData[] | null;
-    teamId?: number;
+    teamId: number;
 }
 
 const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId }) => {
     const theme = useTheme();
 
-    const [totalEnergy, setTotalEnergy] = useState<string>('0');
+    // const [totalEnergy, setTotalEnergy] = useState<string>('0');
 
-    useEffect(() => {
-        const fetchEnergy = async () => {
-            if (!teamId || !race.id) return;
+    // useEffect(() => {
+    //     const fetchEnergy = async () => {
+    //         if (!teamId || !race.id) return;
 
-            try {
-                const data = await fetchMaxEnergyUsage(race.id, teamId);
-                setTotalEnergy(String(data.max_energy_consumption));
-            } catch (error) {
-                console.error('Error fetching energy data:', error);
-            }
-        };
+    //         try {
+    //             const data = await fetchMaxEnergyUsage(race.id, teamId);
+    //             setTotalEnergy(String(data.max_energy_consumption));
+    //         } catch (error) {
+    //             console.error('Error fetching energy data:', error);
+    //         }
+    //     };
 
-        fetchEnergy();
-    }, [race.id, teamId]);
+    //     fetchEnergy();
+    // }, [race.id, teamId]);
+
+    const {
+        data: totalEnergy,
+        loading: totalEnergyLoading,
+        isNotFound: isTotalEnergyNotFound,
+        refetch: refetchTotalEnergy,
+    } = useFetch(() => fetchMaxEnergyUsage(race.id, teamId), []);
 
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
         return 1;
@@ -40,10 +49,6 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
         if (!raceData || raceData.length === 0) return 0;
         const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
         return times[times.length - 1] - times[0];
-    }
-
-    function calculateTotalWork(raceData: TeamRaceData[] | null): string {
-        return totalEnergy;
     }
 
     if (!teamRaceData || teamRaceData.length === 0) {
@@ -112,6 +117,24 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
         dataZoom: [{ type: 'inside' }, { type: 'slider', show: true, xAxisIndex: [0] }],
     };
 
+    if (totalEnergyLoading) {
+        return (
+            <div className="flex flex-col gap-2">
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Loading...</h1>
+            </div>
+        );
+    }
+
+    if (isTotalEnergyNotFound || !totalEnergy) {
+        return (
+            <div className="flex flex-col gap-2 text-[#7b7e81]">
+                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">
+                    Data not found
+                </h1>
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-col gap-2 text-[#7b7e81] dark:text-white w-full">
             <div className="grid grid-cols-3 items-center w-full mb-6">
@@ -140,7 +163,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                     />
                     <TextBox
                         title="Total Energy Consumption"
-                        text={calculateTotalWork(teamRaceData) + 'J'}
+                        text={totalEnergy.max_energy_consumption + 'J'}
                         gap="gap-2"
                         fontSize=""
                     />

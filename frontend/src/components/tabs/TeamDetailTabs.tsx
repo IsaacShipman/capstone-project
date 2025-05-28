@@ -9,34 +9,24 @@ import { Team, TeamRaceData } from '../../types/Types';
 import { useTheme } from '@mui/material';
 import RaceEnergyMap from './RaceEnergyMap';
 import TeamDetail from './TeamDetail';
-import ResultsTabs from './ResultsTabs';
 
 interface TeamDetailTabsProps {
     eventId: number;
-    teamData: Team | undefined;
-    teamRaceData: Record<number, TeamRaceData[] | null>;
+    teamData: Team;
+    teamRaceData: Record<number, TeamRaceData[]> | null;
 }
 
 const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, teamRaceData }) => {
     const [value, setValue] = useState(0);
     const theme = useTheme();
 
-    const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    const handleChange = (_: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
     };
 
     useEffect(() => {
         setValue(0);
     }, [teamData?.id]);
-
-
-    if (!teamData || !teamRaceData) {
-        return (
-            <div className="flex flex-col gap-4">
-                <h1 className="text-2xl font-bold text-[#2C3E50]">Loading...</h1>
-            </div>
-        );
-    }
 
     function getRaceTime(raceData: TeamRaceData[]): number {
         const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
@@ -105,14 +95,14 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                     >
                         <TeamSummary
                             team={teamData}
-                            totalRaces={Object.values(teamRaceData).length}
+                            totalRaces={teamRaceData ? Object.values(teamRaceData).length : 0}
                             averageEfficiency={1}
-                            bestRaceTime={getBestRaceTime(teamRaceData)}
+                            bestRaceTime={getBestRaceTime(teamRaceData ?? {})}
                         />
                         <TeamRaceDataTabs
                             team={teamData}
                             eventId={eventId}
-                            teamRaceData={teamRaceData}
+                            teamRaceData={teamRaceData ?? {}}
                         />
                     </div>
                 </TabPanel>

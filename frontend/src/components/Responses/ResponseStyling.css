@@ -1,0 +1,24 @@
+.car-drive-container {
+    position: relative;
+    width: 15%;
+    height: 6rem;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+
+.car-drive {
+    position: absolute;
+    animation: drive-across 1s linear infinite;
+}
+
+/* Smooth horizontal motion */
+@keyframes drive-across {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(15vw);
+    }
+}

@@ -54,12 +54,13 @@ export default function TeamDetail() {
         closeEditModal();
     };
 
-    if (isNotFound) {
-        return <NotFound itemType="Team" route={`/events/${eventId}`} />;
+
+    if (teamLoading || raceLoading) {
+        return <Loading />;
     }
 
-    if (teamLoading || raceLoading || !teamData || !teamRaceData) {
-        return <Loading />;
+    if (isNotFound || !teamData) {
+        return <NotFound itemType="Team" route={`/events/${eventId}`} />;
     }
 
     return (

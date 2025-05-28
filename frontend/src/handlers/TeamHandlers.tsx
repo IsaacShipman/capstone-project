@@ -1,7 +1,10 @@
 import { request } from './CentralHandler';
 import { Team, TeamDraft } from '../types/Types';
 
-export const fetchTeams = (eventId: number) =>
+export const fetchTeams = () =>
+    request<Team[]>('/teams/');
+
+export const fetchTeamsByEventId = (eventId: number) =>
     request<Team[]>(`/teams/?event_id=${eventId}`);
 
 export const fetchTeamById = (id: number) =>

@@ -2,7 +2,7 @@ import { useParams } from 'react-router-dom';
 import RaceDetailTabs from '../components/RaceDetails/RaceDetailTabs';
 import BackButton from '../components/navigation/BackButton';
 import { fetchRaceById } from '../handlers/RaceHandlers';
-import { fetchTeams } from '../handlers/TeamHandlers';
+import { fetchTeamsByEventId } from '../handlers/TeamHandlers';
 import { useFetch } from '../hooks/useFetch';
 import NotFound from '../components/Responses/NotFound';
 import Loading from '../components/Responses/Loading';
@@ -19,15 +19,16 @@ const RaceDetails = () => {
     const {
         data: teamData,
         loading: teamLoading,
-    } = useFetch(() => fetchTeams(Number(eventId)), [eventId]);
+    } = useFetch(() => fetchTeamsByEventId(Number(eventId)), [eventId]);
 
-    if (isRaceNotFound) {
+    if (raceLoading || teamLoading || !teamData) {
+        return <Loading />;
+    }
+
+    if (isRaceNotFound || !raceData) {
         return <NotFound itemType="Race" route={`/events/${eventId}/races`} />;
     }
 
-    if (raceLoading || teamLoading || !raceData || !teamData) {
-        return <Loading />;
-    }
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">

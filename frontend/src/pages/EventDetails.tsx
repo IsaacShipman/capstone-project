@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import TeamsView from '../components/ListView/TeamsView';
-import { createTeam, fetchTeams } from '../handlers/TeamHandlers';
-import { fetchRaces } from '../handlers/RaceHandlers';
+import { createTeam, fetchTeamsByEventId } from '../handlers/TeamHandlers';
+import { fetchRaces, fetchRacesByEventId } from '../handlers/RaceHandlers';
 import RacesView from '../components/ListView/RacesView';
 import EventSummary from '../components/EventDetails/EventSummary';
 import Button from '@mui/material/Button';
@@ -48,12 +48,12 @@ export default function EventDetails() {
         data: teams,
         loading: teamsLoading,
         refetch: refetchTeams,
-    } = useFetch(() => fetchTeams(Number(eventId)), [eventId]);
+    } = useFetch(() => fetchTeamsByEventId(Number(eventId)), [eventId]);
 
     const {
         data: races,
         loading: racesLoading,
-    } = useFetch(() => fetchRaces(Number(eventId)), [eventId]);
+    } = useFetch(() => fetchRacesByEventId(Number(eventId)), [eventId]);
 
     const handlePopupOpen = () => {
         setPopupOpen(true);
@@ -161,12 +161,12 @@ export default function EventDetails() {
         setTeamModalOpen(true);
     };
 
-    if (isNotFound) {
-        return <NotFound itemType="Event" route="/events" />;
+    if (eventLoading || teamsLoading || racesLoading) {
+        return <Loading />;
     }
 
-    if (eventLoading || teamsLoading || racesLoading || !event || !teams || !races) {
-        return <Loading />;
+    if (isNotFound || !event) {
+        return <NotFound itemType="Event" route="/events" />;
     }
 
     return (

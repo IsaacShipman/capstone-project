@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import TeamsView from '../ListView/TeamsView';
-import TeamListItem from '../ListView/TeamsView/TeamListItem';
 import { assignDeviceToTeam } from '../../handlers/DeviceHandlers';
-import { fetchTeams } from '../../handlers/TeamHandlers';
+import { fetchTeamsByEventId } from '../../handlers/TeamHandlers';
 import { Team } from '../../types/Types';
 
 interface AssignTeamPopupProps {
@@ -20,7 +19,7 @@ export default function AssignTeamPopup({ deviceId, onClose, onTeamSelect, event
         console.log("Device ID:", deviceId);
         const loadTeams = async () => {
             try {
-                const fetchedTeams = await fetchTeams(eventId);
+                const fetchedTeams = await fetchTeamsByEventId(eventId);
                 console.log('Fetched teams:', fetchedTeams);
                 setTeams(fetchedTeams);
             } catch (error) {

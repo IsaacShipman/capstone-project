@@ -47,7 +47,13 @@ def create_team(team: TeamCreate, db: Session = Depends(get_db)):
 def read_teams(skip: int = 0, limit: int = 100, event_id: Optional[int] = None,  db: Session = Depends(get_db)):
     query = db.query(Team)
     if event_id:
+        # Validate event_id
+        event = db.query(Event).filter(Event.id == event_id).first()
+        if event is None:
+            raise HTTPException(status_code=404, detail="Event not found")
         query = query.filter(Team.event_id == event_id)
+        if not query.first():
+            raise HTTPException(status_code=204, detail="No teams found for this event")
     teams = query.offset(skip).limit(limit).all()
     return teams
 

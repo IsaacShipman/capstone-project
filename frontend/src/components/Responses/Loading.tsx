@@ -1,9 +1,11 @@
-const Loading = () => {
-    return (
-        <div className="flex items-center justify-center h-full">
-            <span className="ml-4 text-gray-700 dark:text-white">Loading...</span>
-        </div>
-    );
-}
+import CarLogo from './CarLogo';
+import './ResponseStyling.css'
 
+const Loading = () => (
+    <div className="flex items-center justify-center h-full space-x-3">
+        <div className="car-drive-container">
+            <CarLogo />
+        </div>
+    </div>
+);
 export default Loading;

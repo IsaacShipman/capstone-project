@@ -3,6 +3,7 @@ import { useThemeMode } from './contexts/ThemeContext';
 import Sidebar from './components/navigation/Sidebar';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect, useMemo } from 'react';
+import Loading from './components/Responses/Loading';
 
 export const getMuiTheme = (mode: 'light' | 'dark') => {
     return createTheme({
@@ -75,6 +76,10 @@ export const getMuiTheme = (mode: 'light' | 'dark') => {
 
 const Layout: React.FC = () => {
     const { theme } = useThemeMode();
+    if (!theme) {
+        return null;
+    }
+
     const location = useLocation();
 
     const muiTheme = useMemo(() => getMuiTheme(theme), [theme]);

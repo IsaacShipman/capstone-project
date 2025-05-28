@@ -1,25 +1,28 @@
 import { useParams } from 'react-router-dom';
 import RacesView from '../components/ListView/RacesView';
-import { fetchRaces } from '../handlers/RaceHandlers';
+import { fetchRaces, fetchRacesByEventId } from '../handlers/RaceHandlers';
 import { useEffect, useState } from 'react';
 import { Race } from '../types/Types';
 import BackButton from '../components/navigation/BackButton';
+import { useFetch } from '../hooks/useFetch';
+import Loading from '../components/Responses/Loading';
+import NotFound from '../components/Responses/NotFound';
 
 const RacesList = () => {
     const { eventId } = useParams<{ eventId: string }>();
-    const [races, setRaces] = useState<Race[]>([]);
+    const {
+        data: races,
+        loading: racesLoading,
+        isNotFound: isRacesNotFound,
+    } = useFetch(() => fetchRacesByEventId(Number(eventId)), [eventId]);
 
-    useEffect(() => {
-        const loadRaces = async () => {
-            try {
-                const fetchedRaces = await fetchRaces(Number(eventId));
-                setRaces(fetchedRaces);
-            } catch (error) {
-                console.error('Failed to fetch');
-            }
-        };
-        loadRaces();
-    }, [eventId]);
+    if (racesLoading) {
+        return <Loading />;
+    }
+
+    if (isRacesNotFound || !races) {
+        return <NotFound itemType='Races' route={`/events/${eventId}`} />;
+    }
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4 select-none h-full">
