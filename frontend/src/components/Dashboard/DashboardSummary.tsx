@@ -30,6 +30,9 @@ const DashboardSummary: React.FC<DashboardSummaryProps> = ({ ongoingEventId }) =
                           }).format(new Date(ongoingEvent.date))
                         : 'No event is currently ongoing.'
                 }
+                titleRoute={
+                    ongoingEvent && !ongoingNotFound ? `/events/${ongoingEvent.id}` : undefined
+                }
             />
         </div>
     );

@@ -304,7 +304,7 @@ export default function EventDetails() {
                             <h1 className="font-bold text-lg ml-2 dark:text-white">Teams</h1>
                             <IconButton
                                 color="primary"
-                                onClick={handleOpenRaceModal}
+                                onClick={handleOpenTeamModal}
                                 size="small"
                                 sx={{
                                     color: theme.palette.text.secondary,

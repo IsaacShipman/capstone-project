@@ -2,15 +2,15 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import TabPanel from './TabPanel';
-import { Race, Team, TeamRaceData, Score } from '../../types/Types';
+import { Team, TeamRaceData, Score } from '../../types/Types';
 import TeamRaceChart from '../TeamDetails/TeamRaceChart';
 import { useState, useEffect } from 'react';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { useTheme } from '@mui/material';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import Button from '@mui/material/Button';
-import axios from 'axios';
 import { useFetch } from '../../hooks/useFetch';
+import { updateTeam } from '../../handlers/TeamHandlers';
 
 interface TeamRaceDataTabsProps {
     team: Team;
@@ -88,20 +88,15 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({
         const newStatusString = convertMapToStatusString(statusMap);
         team.race_status = newStatusString;
         console.log('Setting race status:', team.race_status);
-        await axios.put(`/teams/${team.id}`, team);
+
+        await updateTeam(team.id, team);
     }
 
     function parseStatusToMap(statusString: string): Record<number, number> {
         const map: Record<number, number> = {};
-        statusString.split(",").forEach(entry => {
-            const parts = entry.split(":");
-            if (parts.length === 2) {
-                const raceId = parts[0]?.trim();
-                const status = parts[1]?.trim();
-                if (raceId && status) {
-                    map[parseInt(raceId, 10)] = parseInt(status, 10);
-                }
-            }
+        statusString.split(',').forEach((entry) => {
+            const [raceId, status] = entry.split(':');
+            map[parseInt(raceId.trim(), 10)] = parseInt(status.trim(), 10);
         });
         return map;
     }
@@ -171,63 +166,60 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({
                 {races.map((race, index) => (
                     <TabPanel value={value} index={index} key={race.id}>
                         <div
-                            className="overflow-y-auto list-scroll-container"
+                            className="overflow-y-auto list-scroll-container relative"
                             style={{ maxHeight: '40vh' }}
                         >
+                            <div className="flex flex-row gap-2 absolute right-0 top-0 z-10 h-[40px]">
+                                {!dqStates[race.id] && (
+                                    <Button
+                                        variant={'contained'}
+                                        color={dnfStates[race.id] ? 'error' : 'primary'}
+                                        size="large"
+                                        className="rounded-md font-bold text-lg max-w-[150px]"
+                                        onClick={() => {
+                                            if (dnfStates[race.id]) {
+                                                setRaceStatus(race.id, 0);
+                                            } else {
+                                                setRaceStatus(race.id, 1);
+                                            }
+                                            window.location.reload();
+                                        }}
+                                    >
+                                        {dnfStates[race.id] ? 'Unmark DNF' : 'Mark As DNF'}
+                                    </Button>
+                                )}
+
+                                {!dnfStates[race.id] && (
+                                    <Button
+                                        variant={'contained'}
+                                        color={dqStates[race.id] ? 'error' : 'primary'}
+                                        size="large"
+                                        className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
+                                        onClick={() => {
+                                            if (dqStates[race.id]) {
+                                                setRaceStatus(race.id, 0);
+                                            } else {
+                                                setRaceStatus(race.id, 2);
+                                            }
+                                            setDqStates((prev) => ({
+                                                ...prev,
+                                                [race.id]: !prev[race.id],
+                                            }));
+                                            window.location.reload();
+                                        }}
+                                    >
+                                        {dqStates[race.id] ? 'Unmark DQ' : 'Mark As DQ'}
+                                    </Button>
+                                )}
+                            </div>
                             <TeamRaceChart
                                 race={race}
                                 teamRaceData={teamRaceData[race.id] ?? null}
                                 teamId={team?.id}
-                                score={scores?.[race.id]?.score}
+                                score={scores?.[race.id]}
+                                dqStates={dqStates}
+                                dnfStates={dnfStates}
                             />
-                        </div>
-                        <div className="flex flex-row gap-2 mt-4">
-                            {!dqStates[race.id] && (
-                                <Button
-                                    variant={'contained'}
-                                    color={dnfStates[race.id] ? 'error' : 'primary'}
-                                    size="large"
-                                    className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
-                                    onClick={() => {
-                                        if (dnfStates[race.id]) {
-                                            setRaceStatus(race.id, 0);
-                                        } else {
-                                            setRaceStatus(race.id, 1);
-                                        }
-                                        setDnfStates((prev) => ({
-                                            ...prev,
-                                            [race.id]: !prev[race.id],
-                                        }));
-                                        // Refresh the page to update the URL with
-                                        window.location.reload();
-                                    }}
-                                >
-                                    {dnfStates[race.id] ? 'Unmark DNF' : 'Mark As DNF'}
-                                </Button>
-                            )}
-
-                            {!dnfStates[race.id] && (
-                                <Button
-                                    variant={'contained'}
-                                    color={dqStates[race.id] ? 'error' : 'primary'}
-                                    size="large"
-                                    className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
-                                    onClick={() => {
-                                        if (dqStates[race.id]) {
-                                            setRaceStatus(race.id, 0);
-                                        } else {
-                                            setRaceStatus(race.id, 2);
-                                        }
-                                        setDqStates((prev) => ({
-                                            ...prev,
-                                            [race.id]: !prev[race.id],
-                                        }));
-                                        window.location.reload();
-                                    }}
-                                >
-                                    {dqStates[race.id] ? 'Unmark DQ' : 'Mark As DQ'}
-                                </Button>
-                            )}
                         </div>
                     </TabPanel>
                 ))}

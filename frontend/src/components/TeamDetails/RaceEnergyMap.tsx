@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useThemeMode } from '../../contexts/ThemeContext';
 import RaceTrackVisual from '../RaceDetails/RaceTrackVisual';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { PowerViolation, Race } from '../../types/Types';
 import { useFetch } from '../../hooks/useFetch';
-import { fetchPowerViolations } from '../../handlers/TeamRaceDataHandlers';
+import { fetchDataByTeam, fetchPowerViolations } from '../../handlers/TeamRaceDataHandlers';
+import { useNavigate } from 'react-router-dom';
 
 interface Highlight {
     startPercent: number;
@@ -21,6 +21,7 @@ interface RaceEnergyMapProps {
 
 const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
     const { theme } = useThemeMode();
+    const navigate = useNavigate();
     const [currentRace, setCurrentRace] = useState<Race>();
     const [highlights, setHighlights] = useState<Highlight[]>([]);
 
@@ -31,13 +32,19 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
     } = useFetch(() => fetchRacesByEventId(eventId), [eventId]);
 
     const {
+        data: teamRaceData,
+        loading: teamRaceDataLoading,
+        isNotFound: isTeamRaceDataNotFound,
+    } = useFetch(() => fetchDataByTeam(Number(teamId)), [teamId]);
+
+    const {
         data: powerViolations,
         loading: violationsLoading,
         isNotFound: isViolationsNotFound,
-    } = useFetch(
-        () => fetchPowerViolations(currentRace?.id, Number(teamId)),
-        [teamId, currentRace?.id]
-    );
+    } = useFetch(() => {
+        if (!teamId || !currentRace) return Promise.resolve([]);
+        return fetchPowerViolations(Number(teamId), currentRace.id);
+    }, [currentRace, teamId]);
 
     const getAnimDurationForRaceType = (type: string): number => {
         switch (type) {
@@ -168,39 +175,58 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
                             >
                                 Select Race Circuit
                             </label>
-                            <select
-                                value={currentRace ? currentRace.id : ''}
-                                onChange={handleRaceChange}
-                                className={`block w-full rounded-md ${
-                                    theme === 'dark'
-                                        ? 'bg-gray-700 border-gray-600 text-white'
-                                        : 'border-gray-300 text-gray-700'
-                                } shadow-sm focus:border-indigo-500 focus:ring-indigo-500`}
-                            >
-                                {races.map((race, index) => (
-                                    <option key={index} value={race.id}>
-                                        {race.name}
-                                    </option>
-                                ))}
-                            </select>
+                            <div className="flex flex-row w-full gap-x-2">
+                                <select
+                                    value={currentRace ? currentRace.id : ''}
+                                    onChange={handleRaceChange}
+                                    className={`block w-full rounded-md ${
+                                        theme === 'dark'
+                                            ? 'bg-gray-700 border-gray-600 text-white'
+                                            : 'border-gray-300 text-gray-700'
+                                    } shadow-sm focus:border-indigo-500 focus:ring-indigo-500`}
+                                >
+                                    {races.map((race, index) => (
+                                        <option key={index} value={race.id}>
+                                            {race.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                <span
+                                    className="whitespace-nowrap text-gray-500 cursor-pointer text-sm"
+                                    onClick={() =>
+                                        navigate(`/events/${eventId}/races/${currentRace?.id}`)
+                                    }
+                                >
+                                    Race details
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                {currentRace && (
-                    <div className="rounded-lg overflow-hidden relative w-[30vw] min-w-[200px] max-w-[400px] h-[30vh] min-h-[120px]">
-                        <RaceTrackVisual
-                            highlights={highlights.map((h) => ({
-                                percentage: h.startPercent,
-                                time_sec: h.time_sec,
-                                power: h.power,
-                            }))}
-                            type={currentRace.race_type}
-                            animDuration={getAnimDurationForRaceType(currentRace.race_type)}
-                            hasPowerViolations={false}
-                        />
-                    </div>
-                )}
+                {currentRace &&
+                    (teamRaceData &&
+                    teamRaceData[currentRace.id] &&
+                    teamRaceData[currentRace.id].length > 0 ? (
+                        <div className="rounded-lg overflow-hidden relative w-[30vw] min-w-[200px] max-w-[400px] h-[30vh] min-h-[120px]">
+                            <RaceTrackVisual
+                                highlights={highlights.map((h) => ({
+                                    percentage: h.startPercent,
+                                    time_sec: h.time_sec,
+                                    power: h.power,
+                                }))}
+                                type={currentRace.race_type}
+                                animDuration={getAnimDurationForRaceType(currentRace.race_type)}
+                                hasPowerViolations={false}
+                            />
+                        </div>
+                    ) : (
+                        <div
+                            className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} mt-4`}
+                        >
+                            No data available for this race.
+                        </div>
+                    ))}
             </div>
 
             {/* Power violation summary with themed styling */}

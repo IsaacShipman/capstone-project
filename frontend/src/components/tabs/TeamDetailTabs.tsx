@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
@@ -7,8 +7,8 @@ import TeamSummary from '../TeamDetails/TeamSummary';
 import TeamRaceDataTabs from './TeamRaceDataTabs';
 import { Team, TeamRaceData } from '../../types/Types';
 import { useTheme } from '@mui/material';
-import RaceEnergyMap from './RaceEnergyMap';
-import TeamDetail from './TeamDetail';
+import RaceEnergyMap from '../TeamDetails/RaceEnergyMap';
+import TeamDetail from '../TeamDetails/TeamDetail';
 import { fetchTeamsByEventId } from '../../handlers/TeamHandlers';
 import { useFetch } from '../../hooks/useFetch';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
@@ -44,11 +44,14 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
         setValue(0);
     }, [teamData.id]);
 
+    const stableTeams = useMemo(() => teams ?? [], [teams]);
+    const stableRaces = useMemo(() => races ?? [], [races]);
+
     const { scores, totalScore } = useTeamScoreData(
         teamData,
         teamRaceData,
-        teams ?? [],
-        races ?? []
+        stableTeams,
+        stableRaces
     );
 
     if (teamsLoading || racesLoading) {

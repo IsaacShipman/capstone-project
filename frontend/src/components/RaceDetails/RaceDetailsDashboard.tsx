@@ -9,6 +9,8 @@ import SaveIcon from '@mui/icons-material/Save';
 import CancelIcon from '@mui/icons-material/Cancel';
 import EditIcon from '@mui/icons-material/Edit';
 import Box from '@mui/material/Box';
+import { useFetch } from '../../hooks/useFetch';
+import { useNavigate } from 'react-router-dom';
 
 interface RaceDetailsDashboardProps {
     raceData: Race;
@@ -16,22 +18,15 @@ interface RaceDetailsDashboardProps {
 
 const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData }) => {
     const [currentRaceData, setcurrentRaceData] = useState<Race>(raceData);
-    const [event, setEvent] = useState<Event>();
     const [isEditing, setIsEditing] = useState(false);
     const [newRace, setNewRace] = useState<Race>(raceData);
+    const navigate = useNavigate();
 
-    useEffect(() => {
-        const fetchEventData = async () => {
-            const eventResponse = await fetchEventById(raceData.event_id);
-            if (!eventResponse) {
-                console.warn('No event data found');
-                return;
-            }
-            setEvent(eventResponse);
-        };
-
-        fetchEventData();
-    }, [currentRaceData]);
+    const {
+        data: event,
+        loading: eventLoading,
+        isNotFound: isEventNotFound,
+    } = useFetch(() => fetchEventById(raceData.event_id), [currentRaceData]);
 
     useEffect(() => {
         setNewRace(raceData);
@@ -60,6 +55,10 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
             return 'Invalid';
         }
     };
+
+    if (isEventNotFound || !event) {
+        return <div className="text-gray-800 dark:text-white">Event not found</div>;
+    }
 
     return (
         <div className="flex flex-col h-full p-4 gap-6 overflow-hidden">
@@ -158,8 +157,13 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
                                 </div>
                             )}
 
-                            <div>Event:</div>
-                            <div className="font-medium">{event?.name ?? 'Invalid'}</div>
+                            <div className="font-medium">Event: </div>
+                            <div
+                                className="font-medium cursor-pointer "
+                                onClick={() => navigate(`/events/${event.id}`)}
+                            >
+                                {event.name}
+                            </div>
                         </div>
                     </div>
 
