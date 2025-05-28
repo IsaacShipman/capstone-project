@@ -10,9 +10,18 @@ interface TeamRaceChartProps {
     teamRaceData: TeamRaceData[] | null;
     teamId: number;
     score?: number;
+    dqStates: Record<number, boolean>;
+    dnfStates: Record<number, boolean>;
 }
 
-const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId, score }) => {
+const TeamRaceChart: React.FC<TeamRaceChartProps> = ({
+    race,
+    teamRaceData,
+    teamId,
+    score,
+    dqStates,
+    dnfStates,
+}) => {
     const theme = useTheme();
 
     const {
@@ -36,7 +45,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
     }
 
     function calculateTotalWork(): number {
-        return Number(Number(totalEnergy).toFixed(2));
+        return Number(Number(totalEnergy?.max_energy_consumption).toFixed(2));
     }
 
     if (!teamRaceData || teamRaceData.length === 0) {
@@ -62,7 +71,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                 'Energy (J)': true,
             },
             textStyle: {
-                color: theme.palette.mode === 'dark' ? '#fff' : '#222', // Dark mode support
+                color: theme.palette.mode === 'dark' ? '#fff' : '#222',
             },
         },
         xAxis: {
@@ -125,17 +134,25 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
 
     return (
         <div className="flex flex-col gap-2 text-[#7b7e81] dark:text-white w-full">
-            <div className="grid grid-cols-3 items-center w-full mb-6">
+            <div className="flex flex-row gap-x-2 w-full mb-3">
+                <h1 className="text-lg font-medium text-[#2C3E50] dark:text-white">
+                    Accumulated Score:
+                </h1>
                 <h1 className="text-lg font-bold text-[#2C3E50] dark:text-white">
-                    Accumulated Score: {'100'}
+                    {String(score)}
                 </h1>
             </div>
             <div className="flex flex-row gap-2 justify-between items-start w-full">
-                <EChartsReact
-                    option={option}
-                    style={{ height: '280px', width: '50%' }}
-                    className="mx-auto"
-                />
+                <div className="relative w-[50%] h-[280px] mx-auto">
+                    <EChartsReact option={option} style={{ height: '100%', width: '100%' }} />
+                    {(dqStates[race.id] || dnfStates[race.id]) && (
+                        <div className="absolute top-0 left-0 w-full h-full bg-red-500 bg-opacity-30 z-10 flex items-center justify-center rounded">
+                            <h1 className="text-neutral-100 dark:text-white font-bold text-xl text-center z-20">
+                                Score Invalidated
+                            </h1>
+                        </div>
+                    )}
+                </div>
                 <div className="flex flex-1 flex-col items-start text-[#2C3E50] dark:text-white gap-1">
                     <TextBox
                         title="Average Power"
@@ -155,7 +172,6 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                         gap="gap-2"
                         fontSize=""
                     />
-                    <TextBox title="Score" text={String(score)} gap="gap-2" fontSize="" />
                 </div>
             </div>
         </div>

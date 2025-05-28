@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useThemeMode } from '../../contexts/ThemeContext';
 import RaceTrackVisual from '../RaceDetails/RaceTrackVisual';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { PowerViolation, Race } from '../../types/Types';
 import { useFetch } from '../../hooks/useFetch';
-import { fetchPowerViolations } from '../../handlers/TeamRaceDataHandlers';
+import { fetchDataByTeam, fetchPowerViolations } from '../../handlers/TeamRaceDataHandlers';
 
 interface Highlight {
     startPercent: number;
@@ -31,13 +30,19 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
     } = useFetch(() => fetchRacesByEventId(eventId), [eventId]);
 
     const {
+        data: teamRaceData,
+        loading: teamRaceDataLoading,
+        isNotFound: isTeamRaceDataNotFound,
+    } = useFetch(() => fetchDataByTeam(Number(teamId)), [teamId]);
+
+    const {
         data: powerViolations,
         loading: violationsLoading,
         isNotFound: isViolationsNotFound,
-    } = useFetch(
-        () => fetchPowerViolations(currentRace?.id, Number(teamId)),
-        [teamId, currentRace?.id]
-    );
+    } = useFetch(() => {
+        if (!teamId || !currentRace) return Promise.resolve([]);
+        return fetchPowerViolations(Number(teamId), currentRace.id);
+    }, [currentRace, teamId]);
 
     const getAnimDurationForRaceType = (type: string): number => {
         switch (type) {
@@ -187,20 +192,29 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
                     </div>
                 </div>
 
-                {currentRace && (
-                    <div className="rounded-lg overflow-hidden relative w-[30vw] min-w-[200px] max-w-[400px] h-[30vh] min-h-[120px]">
-                        <RaceTrackVisual
-                            highlights={highlights.map((h) => ({
-                                percentage: h.startPercent,
-                                time_sec: h.time_sec,
-                                power: h.power,
-                            }))}
-                            type={currentRace.race_type}
-                            animDuration={getAnimDurationForRaceType(currentRace.race_type)}
-                            hasPowerViolations={false}
-                        />
-                    </div>
-                )}
+                {currentRace &&
+                    (teamRaceData &&
+                    teamRaceData[currentRace.id] &&
+                    teamRaceData[currentRace.id].length > 0 ? (
+                        <div className="rounded-lg overflow-hidden relative w-[30vw] min-w-[200px] max-w-[400px] h-[30vh] min-h-[120px]">
+                            <RaceTrackVisual
+                                highlights={highlights.map((h) => ({
+                                    percentage: h.startPercent,
+                                    time_sec: h.time_sec,
+                                    power: h.power,
+                                }))}
+                                type={currentRace.race_type}
+                                animDuration={getAnimDurationForRaceType(currentRace.race_type)}
+                                hasPowerViolations={false}
+                            />
+                        </div>
+                    ) : (
+                        <div
+                            className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} mt-4`}
+                        >
+                            No data available for this race.
+                        </div>
+                    ))}
             </div>
 
             {/* Power violation summary with themed styling */}

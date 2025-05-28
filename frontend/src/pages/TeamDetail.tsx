@@ -25,10 +25,10 @@ export default function TeamDetail() {
         isNotFound,
     } = useFetch(() => fetchTeamById(teamIdNumber), [teamId]);
 
-    const {
-        data: teamRaceData,
-        loading: raceLoading,
-    } = useFetch(() => fetchDataByTeam(teamIdNumber), [teamId, teamData]);
+    const { data: teamRaceData, loading: raceLoading } = useFetch(
+        () => fetchDataByTeam(teamIdNumber),
+        [teamId, teamData]
+    );
 
     const {
         isOpen: editModalOpen,
@@ -54,7 +54,6 @@ export default function TeamDetail() {
         closeEditModal();
     };
 
-
     if (teamLoading || raceLoading) {
         return <Loading />;
     }
@@ -68,12 +67,12 @@ export default function TeamDetail() {
             <header className="mb-4 flex flex-row items-center justify-between">
                 <div className="flex flex-row items-center gap-x-2">
                     <BackButton route={`/events/${eventId}`} />
-                    <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 whitespace-nowrap">
                         Event {eventId} | {teamData.name}
                     </h1>
                 </div>
                 <button
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-1 sm:px-2 md:px-3 rounded"
                     onClick={() => openEditModal(teamData)}
                 >
                     Edit Team
