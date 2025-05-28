@@ -34,17 +34,24 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
     }, [race.id, teamId]);
 
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
-        return 1;
+    
+        if (!race || race.length === 0) return 0;
+        
+      
+        const totalPower = race.reduce((sum, data) => sum + (data.power || 0), 0);
+        
+    
+        return Number((totalPower / race.length).toFixed(2));
     }
 
     function getRaceTime(raceData: TeamRaceData[] | null): number {
         if (!raceData || raceData.length === 0) return 0;
-        const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
+        const times = raceData.map((d) => new Date(d.time).getTime());
         return times[times.length - 1] - times[0];
     }
 
-    function calculateTotalWork(raceData: TeamRaceData[] | null): string {
-        return totalEnergy;
+    function calculateTotalWork(raceData: TeamRaceData[] | null): number {
+        return Number(Number(totalEnergy).toFixed(2)); 
     }
 
     if (!teamRaceData || teamRaceData.length === 0) {
@@ -128,8 +135,8 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                 />
                 <div className="flex flex-1 flex-col items-start text-[#2C3E50] dark:text-white gap-1">
                     <TextBox
-                        title="Average Efficiency"
-                        text={String(getAverageEfficiency(teamRaceData) * 100) + '%'}
+                        title="Average Power"
+                        text={String(getAverageEfficiency(teamRaceData)) + 'W'}
                         gap="gap-2"
                         fontSize=""
                     />

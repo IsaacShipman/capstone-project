@@ -169,6 +169,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                             averageEfficiency={1}
                             bestRaceTime={getBestRaceTime(teamRaceData)}
                             totalScore={totalScore}
+                            teamRaceData={Object.values(teamRaceData).flat().filter((data): data is TeamRaceData => data !== null)}
                         />
                         <TeamRaceDataTabs
                             team={teamData}
