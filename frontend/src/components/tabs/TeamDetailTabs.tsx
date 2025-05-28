@@ -26,7 +26,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
 
     useEffect(() => {
         setValue(0);
-    }, [teamData?.id]);
+    }, [teamData.id]);
 
     function getRaceTime(raceData: TeamRaceData[]): number {
         const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
@@ -113,28 +113,17 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                             backgroundColor: theme.palette.background.paper,
                             color: theme.palette.text.primary,
                         }}
-                    >
-                    </div>
+                    ></div>
                 </TabPanel>
                 <TabPanel value={value} index={2}>
-                    <TeamDetail
-                        team={teamData}
-                        onTeamUpdate={(updatedTeam) => {
-
-                        }}
-                    />
+                    <TeamDetail team={teamData} onTeamUpdate={(updatedTeam) => {}} />
                 </TabPanel>
                 <TabPanel value={value} index={3}>
-                    <RaceEnergyMap
-                        teamId={teamData.id.toString()}
-                        eventId={eventId}
-                    />
+                    <RaceEnergyMap teamId={teamData.id.toString()} eventId={eventId} />
                 </TabPanel>
-
             </Box>
         </div>
     );
 };
 
 export default TeamDetailTabs;
-

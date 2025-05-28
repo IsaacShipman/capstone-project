@@ -1,7 +1,7 @@
 import Button from '@mui/material/Button';
 import DashboardSummary from '../components/Dashboard/DashboardSummary';
 import AddIcon from '@mui/icons-material/Add';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
     createEvent,
     deleteEvent,
@@ -37,10 +37,10 @@ export default function Dashboard() {
         refetch: refetchEvents,
     } = useFetch(() => fetchEvents(), []);
 
-    const {
-        data: ongoingEventId,
-        refetch: refetchOngoingEvent,
-    } = useFetch(() => fetchOngoingEventByAPI(), []);
+    const { data: ongoingEventId, refetch: refetchOngoingEvent } = useFetch(
+        () => fetchOngoingEventByAPI(),
+        []
+    );
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -111,49 +111,51 @@ export default function Dashboard() {
     }
 
     return (
-        events && (<div className="flex flex-col gap-4 rounded-lg p-4">
-            <header className="mb-4">
-                <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
-                    Dashboard
-                </h1>
-                {/* Search component */}
-            </header>
+        events && (
+            <div className="flex flex-col gap-4 rounded-lg p-4">
+                <header className="mb-4">
+                    <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300 ">
+                        Dashboard
+                    </h1>
+                    {/* Search component */}
+                </header>
 
-            {/* Array of statistics component */}
-            <div className="mb-4">
-                <DashboardSummary ongoingEventId={ongoingEventId} />
-            </div>
+                {/* Array of statistics component */}
+                <div className="mb-4">
+                    <DashboardSummary ongoingEventId={ongoingEventId} />
+                </div>
 
-            {/* Create new Event button component */}
-            <Button
-                variant="contained"
-                color="primary"
-                startIcon={<AddIcon />}
-                size="medium"
-                className="w-[180px] rounded-md font-bold text-lg"
-                onClick={handleOpenModal}
-            >
-                Create New Event
-            </Button>
+                {/* Create new Event button component */}
+                <Button
+                    variant="contained"
+                    color="primary"
+                    startIcon={<AddIcon />}
+                    size="medium"
+                    className="w-[180px] rounded-md font-bold text-lg"
+                    onClick={handleOpenModal}
+                >
+                    Create New Event
+                </Button>
 
-            <CreateEventModal
-                isOpen={isModalOpen}
-                onClose={handleCloseModal}
-                onCreate={handleCreateEvent}
-                eventData={newEvent}
-                onInputChange={handleInputChange}
-            />
-
-            {/* List of Upcoming Events component */}
-            <h1 className="font-bold text-lg ml-2 mt-2 dark:text-white">Upcoming Events</h1>
-            <div className="overflow-auto max-h-[48vh] rounded-lg list-scroll-container">
-                <EventsView
-                    items={events}
-                    ongoingEventId={ongoingEventId}
-                    toggleEventStatus={handleToggleEventStatus}
-                    deleteEvent={handleDeleteEvent}
+                <CreateEventModal
+                    isOpen={isModalOpen}
+                    onClose={handleCloseModal}
+                    onCreate={handleCreateEvent}
+                    eventData={newEvent}
+                    onInputChange={handleInputChange}
                 />
+
+                {/* List of Upcoming Events component */}
+                <h1 className="font-bold text-lg ml-2 mt-2 dark:text-white">Upcoming Events</h1>
+                <div className="overflow-auto max-h-[48vh] rounded-lg list-scroll-container">
+                    <EventsView
+                        items={events}
+                        ongoingEventId={ongoingEventId}
+                        toggleEventStatus={handleToggleEventStatus}
+                        deleteEvent={handleDeleteEvent}
+                    />
+                </div>
             </div>
-        </div>)
+        )
     );
 }

@@ -1,28 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { Race, TeamRaceData } from '../../types/Types';
-import { useTheme } from '@mui/material';
+import { Race } from '../../types/Types';
 import RaceTrackVisual from './RaceTrackVisual';
-import { fetchDataByRace } from '../../handlers/TeamRaceDataHandlers';
 interface RaceDetailsDashboardProps {
     raceData: Race;
 }
 
 const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData }) => {
-    const [raceTeamData, setRaceTeamData] = useState<Record<number, TeamRaceData[] | null>>({});
-
-    useEffect(() => {
-        const fetchRaceData = async () => {
-            const response = await fetchDataByRace(raceData.id);
-            if (!response) {
-                console.warn('No data found for race');
-                return;
-            }
-            setRaceTeamData(response);
-        };
-
-        fetchRaceData();
-    }, []);
-
     return (
         <div className="flex flex-col gap-4 h-full">
             <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">

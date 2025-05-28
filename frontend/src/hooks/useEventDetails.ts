@@ -1,4 +1,3 @@
-// hooks/useEventDetails.ts
 import { useFetch } from './useFetch';
 import {
     fetchEventById,

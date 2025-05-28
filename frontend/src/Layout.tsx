@@ -76,13 +76,8 @@ export const getMuiTheme = (mode: 'light' | 'dark') => {
 
 const Layout: React.FC = () => {
     const { theme } = useThemeMode();
-    if (!theme) {
-        return null;
-    }
-
     const location = useLocation();
-
-    const muiTheme = useMemo(() => getMuiTheme(theme), [theme]);
+    const muiTheme = useMemo(() => getMuiTheme(theme ?? 'light'), [theme]);
 
     useEffect(() => {
         const pathToTitle: Record<string, string> = {
@@ -97,6 +92,10 @@ const Layout: React.FC = () => {
         const page = pathToTitle[location.pathname] || '';
         document.title = page ? `EVolocity | ${page}` : 'EVolocity';
     }, [location.pathname]);
+
+    if (!theme) {
+        return null;
+    }
 
     return (
         <ThemeProvider theme={muiTheme}>

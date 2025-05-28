@@ -1,4 +1,4 @@
-import { Score, TeamRaceData } from '../types/Types';
+import { PowerViolation, Score, TeamRaceData } from '../types/Types';
 import { request } from './CentralHandler';
 
 export const fetchDataByTeam = (teamId: number) =>
@@ -9,3 +9,6 @@ export const fetchDataByRace = (raceId: number) =>
 
 export const fetchMaxEnergyUsage = (raceId: number, teamId: number) =>
     request<Score>(`/scores/${teamId}/${raceId}`);
+
+export const fetchPowerViolations = (raceId: number | undefined, teamId: number) =>
+    request<PowerViolation[]>(`/power-violations/${teamId}/${raceId}`);

@@ -27,9 +27,25 @@ def create_score(score: ScoreCreate):
     finally:
         db.close()
 
+# Get all scores for given race
+@router.get("/{race_id}", response_model=List[ScoreSchema])
+def read_scores(race_id: int, filter_nulls: bool = Query(False)):
+    db = SessionLocal()
+    scores = db.query(ScoreModel).filter(ScoreModel.race_id == race_id).all()
+    db.close()
+    if not scores:
+        raise HTTPException(status_code=204, detail="No scores found for race")
+    if filter_nulls:
+        cleaned_scores = []
+        for score in scores:
+            score_dict = score.__dict__.copy()
+            score_dict.pop('_sa_instance_state', None)
+            cleaned = {k: v for k, v in score_dict.items() if v is not None}
+            cleaned_scores.append(cleaned)
+        return cleaned_scores
+    return scores
 
-
-@router.get("/{team_id}/{race_id}", response_model=ScoreSchema)
+@router.get("/{race_id}/{team_id}", response_model=ScoreSchema)
 def read_score(team_id: int, race_id: int):
     db = SessionLocal()
     score = db.query(ScoreModel).filter(ScoreModel.team_id == team_id, ScoreModel.race_id == race_id).first()

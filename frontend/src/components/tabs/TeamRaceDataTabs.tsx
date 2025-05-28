@@ -8,9 +8,10 @@ import { useState, useEffect } from 'react';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { useTheme } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
+import { useFetch } from '../../hooks/useFetch';
 
 interface TeamRaceDataTabsProps {
-    team: Team | undefined;
+    team: Team;
     eventId: number;
     teamRaceData: Record<number, TeamRaceData[] | null>;
 }
@@ -18,37 +19,48 @@ interface TeamRaceDataTabsProps {
 const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, teamRaceData }) => {
     const theme = useTheme();
     const [value, setValue] = useState(0);
-    const [races, setRaces] = useState<Race[]>([]);
     const [searchParams] = useSearchParams();
 
-    useEffect(() => {
-        const getRaces = async () => {
-            if (!team) return;
-            const fetchedRaces = await fetchRacesByEventId(eventId);
-            setRaces(fetchedRaces);
+    const {
+        data: races,
+        loading: racesLoading,
+        isNotFound: isRacesNotFound,
+    } = useFetch(() => fetchRacesByEventId(eventId), [eventId]);
 
+    useEffect(() => {
+        const getSelectedRace = async () => {
             const raceIdFromQuery = searchParams.get('race_id');
             const raceId = raceIdFromQuery ? parseInt(raceIdFromQuery) : null;
 
-            if (raceId !== null && !isNaN(raceId)) {
-                const index = fetchedRaces.findIndex((r: { id: number; }) => r.id === raceId);
+            if (races && raceId !== null && !isNaN(raceId)) {
+                const index = races.findIndex((r: { id: number }) => r.id === raceId);
                 if (index !== -1) {
                     setValue(index);
                 }
             }
         };
 
-        getRaces();
+        getSelectedRace();
     }, []);
 
-    const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    const handleChange = (_: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
     };
 
-    if (!team || !teamRaceData) {
+    if (racesLoading) {
         return (
             <div className="flex flex-col gap-4">
-                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Not available</h1>
+                <h1 className="text-md font-semibold text-[#2C3E50] dark:text-white">Loading...</h1>
+            </div>
+        );
+    }
+
+    if (isRacesNotFound || !races) {
+        return (
+            <div className="flex flex-col gap-4">
+                <h1 className="text-xl font-semibold text-[#2C3E50] dark:text-white">
+                    Races not found
+                </h1>
             </div>
         );
     }
@@ -96,7 +108,7 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                             <TeamRaceChart
                                 race={race}
                                 teamRaceData={teamRaceData[race.id] ?? null}
-                                teamId={team?.id}
+                                teamId={team.id}
                             />
                         </div>
                     </TabPanel>

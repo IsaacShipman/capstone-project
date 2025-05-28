@@ -17,28 +17,10 @@ interface TeamRaceChartProps {
 const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId }) => {
     const theme = useTheme();
 
-    // const [totalEnergy, setTotalEnergy] = useState<string>('0');
-
-    // useEffect(() => {
-    //     const fetchEnergy = async () => {
-    //         if (!teamId || !race.id) return;
-
-    //         try {
-    //             const data = await fetchMaxEnergyUsage(race.id, teamId);
-    //             setTotalEnergy(String(data.max_energy_consumption));
-    //         } catch (error) {
-    //             console.error('Error fetching energy data:', error);
-    //         }
-    //     };
-
-    //     fetchEnergy();
-    // }, [race.id, teamId]);
-
     const {
         data: totalEnergy,
         loading: totalEnergyLoading,
         isNotFound: isTotalEnergyNotFound,
-        refetch: refetchTotalEnergy,
     } = useFetch(() => fetchMaxEnergyUsage(race.id, teamId), []);
 
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
@@ -120,7 +102,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
     if (totalEnergyLoading) {
         return (
             <div className="flex flex-col gap-2">
-                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Loading...</h1>
+                <h1 className="text-lg font-semibold text-[#2C3E50] dark:text-white">Loading...</h1>
             </div>
         );
     }
@@ -128,7 +110,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
     if (isTotalEnergyNotFound || !totalEnergy) {
         return (
             <div className="flex flex-col gap-2 text-[#7b7e81]">
-                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">
+                <h1 className="text-2xl font-semibold text-[#2C3E50] dark:text-white">
                     Data not found
                 </h1>
             </div>

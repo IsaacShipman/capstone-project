@@ -1,8 +1,7 @@
 import { request } from './CentralHandler';
 import { Race } from '../types/Types';
 
-export const fetchRaces = () =>
-    request<Race[]>(`/races`);
+export const fetchRaces = () => request<Race[]>(`/races/`);
 
 export const fetchRacesByEventId = (eventId: number) =>
     request<Race[]>(`/races/?event_id=${eventId}`);

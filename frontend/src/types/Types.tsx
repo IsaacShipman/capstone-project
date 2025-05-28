@@ -94,5 +94,10 @@ export interface SearchOption {
     type: 'team' | 'event' | 'race';
     id: number;
     eventId?: number;
-};
+}
 
+export interface PowerViolation {
+    time_sec: number;
+    power: number;
+    position_percent: number;
+}

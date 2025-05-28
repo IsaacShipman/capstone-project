@@ -11,24 +11,24 @@ const Navigation: React.FC = () => {
     const [searchOptions, setSearchOptions] = useState<SearchOption[]>([]);
     const currentPath = useLocation().pathname;
 
-    const { events, loading, error } = useNavigationDetails();
+    const { events, loading } = useNavigationDetails();
 
     useEffect(() => {
         if (!events) return;
 
         setNavItems(generateNavItems(events));
 
-        const options: SearchOption[] = events.flatMap(event => [
-            { label: event.name, type: "event" as const, id: event.id, eventId: event.id },
-            ...event.teams.map(team => ({
+        const options: SearchOption[] = events.flatMap((event) => [
+            { label: event.name, type: 'event' as const, id: event.id, eventId: event.id },
+            ...event.teams.map((team) => ({
                 label: team.name,
-                type: "team" as const,
+                type: 'team' as const,
                 id: team.id,
                 eventId: event.id,
             })),
-            ...event.races.map(race => ({
+            ...event.races.map((race) => ({
                 label: race.name,
-                type: "race" as const,
+                type: 'race' as const,
                 id: race.id,
                 eventId: event.id,
             })),

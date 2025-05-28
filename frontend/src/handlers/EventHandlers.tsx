@@ -3,15 +3,14 @@ import { Event, EventDraft } from '../types/Types';
 
 export const fetchEvents = () => request<Event[]>('/events/');
 
-export const fetchEventById = (id: number) => request<Event>(`/events/${id}`);
+export const fetchEventById = (id: number | null) => request<Event>(`/events/${id}`);
 
 export const fetchOngoingEventByAPI = () => request<number>('/events/getOnGoing');
 
 export const startEvent = (eventId: number) =>
     request<number>(`/events/setOnGoing/${eventId}`, { method: 'POST' });
 
-export const stopEvent = () =>
-    request<void>('/events/setOnGoing', { method: 'DELETE' });
+export const stopEvent = () => request<void>('/events/setOnGoing', { method: 'DELETE' });
 
 export const createEvent = (eventData: EventDraft) =>
     request<Event>('/events/', {

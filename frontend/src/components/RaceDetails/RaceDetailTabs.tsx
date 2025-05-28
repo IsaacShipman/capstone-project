@@ -9,6 +9,7 @@ import RaceDetailsDashboard from './RaceDetailsDashboard';
 import RaceLeaderboard from '../Leaderboard/RaceLeaderboard';
 import { fetchScoresById } from '../../handlers/ScoreHandlers';
 import { useTheme } from '@mui/material';
+import { useFetch } from '../../hooks/useFetch';
 
 interface RaceDetailTabsProps {
     raceData: Race;
@@ -29,7 +30,7 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ raceData, teamData }) =
             if (!teamData || teamData.length === 0) {
                 return;
             }
-            const promises = teamData.map(team => fetchScoresById(team.id, raceData.id));
+            const promises = teamData.map((team) => fetchScoresById(team.id, raceData.id));
             const results = await Promise.all(promises);
             const flatScores: Score[] = results.flat();
             setScores(flatScores);

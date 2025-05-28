@@ -37,7 +37,6 @@ def read_races(skip: int = 0, limit: int = 100, event_id: Optional[int] = None, 
             raise HTTPException(status_code=204, detail="No races found for this event")
 
     races = query.offset(skip).limit(limit).all()
-    print(f"Filtered races: {races}")
     return races
 
 
