@@ -1,22 +1,12 @@
 import React from 'react';
 import { Box, Button, Modal, TextField } from '@mui/material';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import { EventDraft } from '../../types/Types';
 
 interface EditEventModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onEdit: (eventData: {
-        name: string;
-        date: string;
-        location: string;
-        description: string;
-    }) => void;
-    eventData: {
-        name: string;
-        date: string;
-        location: string;
-        description: string;
-    };
+    onEdit: (eventData: EventDraft) => void;
+    eventData: EventDraft;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -67,7 +57,7 @@ const EditEventModal: React.FC<EditEventModalProps> = ({
                     name="name"
                     fullWidth
                     margin="normal"
-                    value={eventData.name}
+                    value={eventData.name ?? ''}
                     onChange={onInputChange}
                 />
                 <TextField
@@ -85,7 +75,7 @@ const EditEventModal: React.FC<EditEventModalProps> = ({
                     name="location"
                     fullWidth
                     margin="normal"
-                    value={eventData.location}
+                    value={eventData.location ?? ''}
                     onChange={onInputChange}
                 />
                 <TextField
@@ -95,7 +85,7 @@ const EditEventModal: React.FC<EditEventModalProps> = ({
                     margin="normal"
                     multiline
                     rows={3}
-                    value={eventData.description}
+                    value={eventData.description ?? ''}
                     onChange={onInputChange}
                 />
                 <Button

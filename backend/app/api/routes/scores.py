@@ -27,15 +27,31 @@ def create_score(score: ScoreCreate):
     finally:
         db.close()
 
+# Get all scores for given race
+@router.get("/{race_id}", response_model=List[ScoreSchema])
+def read_scores(race_id: int, filter_nulls: bool = Query(False)):
+    db = SessionLocal()
+    scores = db.query(ScoreModel).filter(ScoreModel.race_id == race_id).all()
+    db.close()
+    if not scores:
+        raise HTTPException(status_code=204, detail="No scores found for race")
+    if filter_nulls:
+        cleaned_scores = []
+        for score in scores:
+            score_dict = score.__dict__.copy()
+            score_dict.pop('_sa_instance_state', None)
+            cleaned = {k: v for k, v in score_dict.items() if v is not None}
+            cleaned_scores.append(cleaned)
+        return cleaned_scores
+    return scores
 
-
-@router.get("/{team_id}/{race_id}", response_model=ScoreSchema)
+@router.get("/{race_id}/{team_id}", response_model=ScoreSchema)
 def read_score(team_id: int, race_id: int):
     db = SessionLocal()
     score = db.query(ScoreModel).filter(ScoreModel.team_id == team_id, ScoreModel.race_id == race_id).first()
     db.close()
     if score is None:
-        raise HTTPException(status_code=404, detail="Score not found")
+        raise HTTPException(status_code=204, detail="Score not found")
     return score
 
 # Get max and min Energy consumption for a race
@@ -49,7 +65,7 @@ def read_energy_stats(race_id: int):
     db.close()
     
     if stats.min_energy is None or stats.max_energy is None:
-        raise HTTPException(status_code=404, detail="No scores found for this race")
+        raise HTTPException(status_code=204, detail="No scores found for this race")
     
     return {
         "min_energy": stats.min_energy,
@@ -67,7 +83,7 @@ def read_time_stats(race_id: int):
     db.close()
     
     if stats.min_time is None or stats.max_time is None:
-        raise HTTPException(status_code=404, detail="No scores found for this race")
+        raise HTTPException(status_code=204, detail="No scores found for this race")
     
     return {
         "min_time": stats.min_time,
@@ -114,6 +130,6 @@ def read_all_time(race_id: int, order: str = Query("asc", enum=["asc", "desc"]))
     db.close()
     
     if not results:
-        raise HTTPException(status_code=404, detail="No scores found for this race")
+        raise HTTPException(status_code=204, detail="No scores found for this race")
     
     return [{"team_id": result.team_id, "time": result.total_time} for result in results]

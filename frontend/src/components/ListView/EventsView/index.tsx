@@ -1,9 +1,10 @@
-import List from '@mui/material/List';
 import EventListItem from './EventListItem';
 import { useTheme } from '@mui/material';
+import ListView from '../ListView';
+import { Event } from '../../../types/Types';
 
 interface EventsViewProps {
-    items: any[];
+    items: Event[];
     ongoingEventId: number | null;
     toggleEventStatus: (eventId: number, isOngoing: boolean) => void;
     deleteEvent: (eventId: number) => void;
@@ -15,16 +16,10 @@ const EventsView: React.FC<EventsViewProps> = ({
     toggleEventStatus,
     deleteEvent,
 }) => {
-    const theme = useTheme();
-    const themeMode = theme.palette.mode;
     return (
-        <List
-            sx={{
-                p: 2,
-                borderRadius: 2,
-            }}
-        >
-            {items.map((item) => (
+        <ListView
+            items={items}
+            renderItem={(item) => (
                 <EventListItem
                     key={item.id}
                     event={item}
@@ -32,8 +27,8 @@ const EventsView: React.FC<EventsViewProps> = ({
                     toggleEventStatus={toggleEventStatus}
                     deleteEvent={deleteEvent}
                 />
-            ))}
-        </List>
+            )}
+        />
     );
 };
 

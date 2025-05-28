@@ -10,41 +10,47 @@ import { useTheme } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '@mui/material/Button';
 import axios from 'axios';
+import { useFetch } from '../../hooks/useFetch';
 
 interface TeamRaceDataTabsProps {
-    team: Team | undefined;
+    team: Team;
     eventId: number;
     teamRaceData: Record<number, TeamRaceData[] | null>;
     scores?: Record<number, Score>;
 }
 
-const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, teamRaceData, scores }) => {
+const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({
+    team,
+    eventId,
+    teamRaceData,
+    scores,
+}) => {
     const theme = useTheme();
     const [value, setValue] = useState(0);
-    const [races, setRaces] = useState<Race[]>([]);
     const [searchParams] = useSearchParams();
     const [dnfStates, setDnfStates] = useState<Record<number, boolean>>({});
     const [dqStates, setDqStates] = useState<Record<number, boolean>>({});
-    const navigate = useNavigate();
+
+    const {
+        data: races,
+        loading: racesLoading,
+        isNotFound: isRacesNotFound,
+    } = useFetch(() => fetchRacesByEventId(eventId), [eventId]);
 
     useEffect(() => {
-        const getRaces = async () => {
-            if (!team) return;
-            const fetchedRaces = await fetchRacesByEventId(eventId);
-            setRaces(fetchedRaces);
-
+        const getSelectedRace = async () => {
             const raceIdFromQuery = searchParams.get('race_id');
             const raceId = raceIdFromQuery ? parseInt(raceIdFromQuery) : null;
 
-            if (raceId !== null && !isNaN(raceId)) {
-                const index = fetchedRaces.findIndex((r: { id: number; }) => r.id === raceId);
+            if (races && raceId !== null && !isNaN(raceId)) {
+                const index = races.findIndex((r: { id: number }) => r.id === raceId);
                 if (index !== -1) {
                     setValue(index);
                 }
             }
         };
 
-        getRaces();
+        getSelectedRace();
     }, [eventId, team, searchParams]);
 
     useEffect(() => {
@@ -72,7 +78,7 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
         if (!team) return;
         if (!team.race_status) {
             team.race_status = raceId + ':' + status;
-            console.log("Setting race status:", team.race_status);
+            console.log('Setting race status:', team.race_status);
             return;
         }
 
@@ -81,14 +87,14 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
         statusMap[raceId] = status;
         const newStatusString = convertMapToStatusString(statusMap);
         team.race_status = newStatusString;
-        console.log("Setting race status:", team.race_status);
+        console.log('Setting race status:', team.race_status);
         await axios.put(`/teams/${team.id}`, team);
     }
 
     function parseStatusToMap(statusString: string): Record<number, number> {
         const map: Record<number, number> = {};
-        statusString.split(",").forEach(entry => {
-            const [raceId, status] = entry.split(":");
+        statusString.split(',').forEach((entry) => {
+            const [raceId, status] = entry.split(':');
             map[parseInt(raceId.trim(), 10)] = parseInt(status.trim(), 10);
         });
         return map;
@@ -97,17 +103,27 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
     function convertMapToStatusString(map: Record<number, number>): string {
         return Object.entries(map)
             .map(([raceId, status]) => `${raceId}:${status}`)
-            .join(",");
+            .join(',');
     }
 
-    const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    const handleChange = (_: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
     };
 
-    if (!team || !teamRaceData) {
+    if (racesLoading) {
         return (
             <div className="flex flex-col gap-4">
-                <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Not available</h1>
+                <h1 className="text-md font-semibold text-[#2C3E50] dark:text-white">Loading...</h1>
+            </div>
+        );
+    }
+
+    if (isRacesNotFound || !races) {
+        return (
+            <div className="flex flex-col gap-4">
+                <h1 className="text-xl font-semibold text-[#2C3E50] dark:text-white">
+                    Races not found
+                </h1>
             </div>
         );
     }
@@ -162,8 +178,8 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                         <div className="flex flex-row gap-2 mt-4">
                             {!dqStates[race.id] && (
                                 <Button
-                                    variant={"contained"}
-                                    color={dnfStates[race.id] ? "error" : "primary"}
+                                    variant={'contained'}
+                                    color={dnfStates[race.id] ? 'error' : 'primary'}
                                     size="large"
                                     className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
                                     onClick={() => {
@@ -180,14 +196,14 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                                         window.location.reload();
                                     }}
                                 >
-                                    {dnfStates[race.id] ? "Unmark DNF" : "Mark As DNF"}
+                                    {dnfStates[race.id] ? 'Unmark DNF' : 'Mark As DNF'}
                                 </Button>
                             )}
 
                             {!dnfStates[race.id] && (
                                 <Button
-                                    variant={"contained"}
-                                    color={dqStates[race.id] ? "error" : "primary"}
+                                    variant={'contained'}
+                                    color={dqStates[race.id] ? 'error' : 'primary'}
                                     size="large"
                                     className="flex-1 rounded-md font-bold text-lg max-w-[150px]"
                                     onClick={() => {
@@ -203,7 +219,7 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                                         window.location.reload();
                                     }}
                                 >
-                                    {dqStates[race.id] ? "Unmark DQ" : "Mark As DQ"}
+                                    {dqStates[race.id] ? 'Unmark DQ' : 'Mark As DQ'}
                                 </Button>
                             )}
                         </div>

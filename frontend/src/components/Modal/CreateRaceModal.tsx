@@ -10,22 +10,13 @@ import {
     FormControl,
     SelectChangeEvent,
 } from '@mui/material';
+import { RaceDraft } from '../../types/Types';
 
 interface CreateRaceModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onCreate: (raceData: {
-        name: string;
-        race_type: string;
-        start_time: string;
-        event_id: number;
-    }) => void;
-    raceData: {
-        name: string;
-        race_type: string;
-        start_time: string;
-        event_id: number;
-    };
+    onCreate: (raceData: RaceDraft) => void;
+    raceData: RaceDraft;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     eventId: number;
 }
@@ -34,7 +25,7 @@ const raceTypes = [
     { value: 'drag', label: 'Drag' },
     { value: 'agility', label: 'Agility' },
     { value: 'endurance', label: 'Endurance' },
-]
+];
 
 const CreateRaceModal: React.FC<CreateRaceModalProps> = ({
     isOpen,

@@ -1,21 +1,12 @@
 import React from 'react';
 import { Box, Button, Checkbox, FormControlLabel, Modal, TextField } from '@mui/material';
+import { EventDraft } from '../../types/Types';
 
 interface CreateEventModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onCreate: (eventData: {
-        name: string;
-        date: string;
-        location: string;
-        description: string;
-    }) => void;
-    eventData: {
-        name: string;
-        date: string;
-        location: string;
-        description: string;
-    };
+    onCreate: (eventData: EventDraft) => void;
+    eventData: EventDraft;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 

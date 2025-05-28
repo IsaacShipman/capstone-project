@@ -10,26 +10,13 @@ import {
     FormControl,
     SelectChangeEvent,
 } from '@mui/material';
+import { TeamDraft } from '../../types/Types';
 
 interface CreateTeamModalProps {
     isOpen: boolean;
     onClose: () => void;
-    onCreate: (teamData: {
-        name: string;
-        vehicle_type: string;
-        vehicle_class: string;
-        event_id: number;
-        position?: number;
-        lap_time?: number;
-    }) => void;
-    teamData: {
-        name: string;
-        vehicle_type: string;
-        vehicle_class: string;
-        event_id: number;
-        position?: number;
-        lap_time?: number;
-    };
+    onCreate: (teamData: TeamDraft) => void;
+    teamData: TeamDraft;
     onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 

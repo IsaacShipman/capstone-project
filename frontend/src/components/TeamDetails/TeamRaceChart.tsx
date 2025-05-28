@@ -2,44 +2,30 @@ import EChartsReact from 'echarts-for-react';
 import { Race, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
 import { useTheme } from '@mui/material';
-import { useState, useEffect } from 'react';
 import { fetchMaxEnergyUsage } from '../../handlers/TeamRaceDataHandlers';
+import { useFetch } from '../../hooks/useFetch';
 
 interface TeamRaceChartProps {
     race: Race;
     teamRaceData: TeamRaceData[] | null;
-    teamId?: number;
+    teamId: number;
     score?: number;
 }
 
 const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId, score }) => {
     const theme = useTheme();
 
-    const [totalEnergy, setTotalEnergy] = useState<string>('0');
-
-    useEffect(() => {
-        const fetchEnergy = async () => {
-            if (!teamId || !race.id) return;
-
-            try {
-                const data = await fetchMaxEnergyUsage(race.id, teamId);
-                setTotalEnergy(data.max_energy_consumption);
-            } catch (error) {
-                console.error('Error fetching energy data:', error);
-            }
-        };
-
-        fetchEnergy();
-    }, [race.id, teamId]);
+    const {
+        data: totalEnergy,
+        loading: totalEnergyLoading,
+        isNotFound: isTotalEnergyNotFound,
+    } = useFetch(() => fetchMaxEnergyUsage(race.id, teamId), []);
 
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
-    
         if (!race || race.length === 0) return 0;
-        
-      
+
         const totalPower = race.reduce((sum, data) => sum + (data.power || 0), 0);
-        
-    
+
         return Number((totalPower / race.length).toFixed(2));
     }
 
@@ -49,8 +35,8 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
         return times[times.length - 1] - times[0];
     }
 
-    function calculateTotalWork(raceData: TeamRaceData[] | null): number {
-        return Number(Number(totalEnergy).toFixed(2)); 
+    function calculateTotalWork(): number {
+        return Number(Number(totalEnergy).toFixed(2));
     }
 
     if (!teamRaceData || teamRaceData.length === 0) {
@@ -119,6 +105,24 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
         dataZoom: [{ type: 'inside' }, { type: 'slider', show: true, xAxisIndex: [0] }],
     };
 
+    if (totalEnergyLoading) {
+        return (
+            <div className="flex flex-col gap-2">
+                <h1 className="text-lg font-semibold text-[#2C3E50] dark:text-white">Loading...</h1>
+            </div>
+        );
+    }
+
+    if (isTotalEnergyNotFound || !totalEnergy) {
+        return (
+            <div className="flex flex-col gap-2 text-[#7b7e81]">
+                <h1 className="text-2xl font-semibold text-[#2C3E50] dark:text-white">
+                    Data not found
+                </h1>
+            </div>
+        );
+    }
+
     return (
         <div className="flex flex-col gap-2 text-[#7b7e81] dark:text-white w-full">
             <div className="grid grid-cols-3 items-center w-full mb-6">
@@ -147,16 +151,11 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                     />
                     <TextBox
                         title="Total Energy Consumption"
-                        text={calculateTotalWork(teamRaceData) + 'J'}
+                        text={calculateTotalWork() + 'J'}
                         gap="gap-2"
                         fontSize=""
                     />
-                    <TextBox
-                        title="Score"
-                        text={String(score)}
-                        gap="gap-2"
-                        fontSize=""
-                    />
+                    <TextBox title="Score" text={String(score)} gap="gap-2" fontSize="" />
                 </div>
             </div>
         </div>

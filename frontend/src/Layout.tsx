@@ -3,6 +3,7 @@ import { useThemeMode } from './contexts/ThemeContext';
 import Sidebar from './components/navigation/Sidebar';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect, useMemo } from 'react';
+import Loading from './components/Responses/Loading';
 
 export const getMuiTheme = (mode: 'light' | 'dark') => {
     return createTheme({
@@ -76,8 +77,7 @@ export const getMuiTheme = (mode: 'light' | 'dark') => {
 const Layout: React.FC = () => {
     const { theme } = useThemeMode();
     const location = useLocation();
-
-    const muiTheme = useMemo(() => getMuiTheme(theme), [theme]);
+    const muiTheme = useMemo(() => getMuiTheme(theme ?? 'light'), [theme]);
 
     useEffect(() => {
         const pathToTitle: Record<string, string> = {
@@ -92,6 +92,10 @@ const Layout: React.FC = () => {
         const page = pathToTitle[location.pathname] || '';
         document.title = page ? `EVolocity | ${page}` : 'EVolocity';
     }, [location.pathname]);
+
+    if (!theme) {
+        return null;
+    }
 
     return (
         <ThemeProvider theme={muiTheme}>

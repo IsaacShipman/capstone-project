@@ -84,8 +84,8 @@ export default function EventListItem({
                         theme.palette.mode === 'dark'
                             ? '#2a2a2a'
                             : isOngoing
-                              ? '#e8e8fc'
-                              : '#f4f4f4',
+                                ? '#e8e8fc'
+                                : '#f4f4f4',
                 },
                 flexDirection: { xs: 'column', sm: 'row' },
                 alignItems: { xs: 'flex-start', sm: 'center' },
@@ -149,10 +149,12 @@ export default function EventListItem({
                 open={open}
                 onClose={handleClose}
                 onClick={(e) => e.stopPropagation()}
-                MenuListProps={{
-                    sx: {
-                        bgcolor: theme.palette.background.paper,
-                        color: theme.palette.text.primary,
+                slotProps={{
+                    list: {
+                        sx: {
+                            bgcolor: theme.palette.background.paper,
+                            color: theme.palette.text.primary,
+                        },
                     },
                 }}
             >
@@ -163,6 +165,6 @@ export default function EventListItem({
                     Delete Event
                 </MenuItem>
             </Menu>
-        </ListItemButton>
+        </ListItemButton >
     );
 }

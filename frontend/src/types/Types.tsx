@@ -4,6 +4,7 @@ export interface Team {
     vehicle_type: string;
     vehicle_class: string;
     event_id: number;
+    created_at: string;
     position?: number;
     lap_time?: number;
     driver1_name?: string;
@@ -17,9 +18,24 @@ export interface Team {
     team_description?: string;
     sponsor_info?: string;
     technical_specs?: string;
-    created_at: string;
     updated_at?: string;
     race_status?: string;
+}
+
+export type TeamDraft = Omit<Team, 'id' | 'created_at'>;
+
+export interface Race {
+    id: number;
+    name: string;
+    event_id: number;
+    race_type: string;
+}
+
+export interface Race {
+    id: number;
+    name: string;
+    event_id: number;
+    race_type: string;
 }
 
 export interface Event {
@@ -31,6 +47,8 @@ export interface Event {
     created_at: string;
     updated_at?: string;
 }
+
+export type EventDraft = Omit<Event, 'id' | 'created_at' | 'updated_at'>;
 
 export interface EventWithTeamsRaces extends Event {
     teams: Team[];
@@ -55,6 +73,8 @@ export interface Race {
     updated_at: string;
 }
 
+export type RaceDraft = Omit<Race, 'id' | 'created_at' | 'updated_at' | 'end_time'>;
+
 export interface Device {
     id: number;
     ip: string;
@@ -64,6 +84,13 @@ export interface Device {
     status: string;
     created_at: string;
     updated_at?: string;
+}
+
+export interface NavItem {
+    title: string;
+    destination?: string;
+    icon?: React.ReactNode;
+    children?: NavItem[];
 }
 
 export interface TeamRaceData {
@@ -95,5 +122,10 @@ export interface SearchOption {
     type: 'team' | 'event' | 'race';
     id: number;
     eventId?: number;
-};
+}
 
+export interface PowerViolation {
+    time_sec: number;
+    power: number;
+    position_percent: number;
+}

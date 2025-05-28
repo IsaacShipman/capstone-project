@@ -28,7 +28,7 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
                 return;
             }
             setEvent(eventResponse);
-        }
+        };
 
         fetchEventData();
     }, [currentRaceData]);
@@ -41,7 +41,7 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
     const raceTypeOptions = [
         { value: 'drag', label: 'Drag' },
         { value: 'agility', label: 'Agility' },
-        { value: 'endurance', label: 'Endurance' }
+        { value: 'endurance', label: 'Endurance' },
     ];
 
     const formatDate = (dateString: string | null | undefined): string => {
@@ -65,7 +65,7 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
         <div className="flex flex-col h-full p-4 gap-6 overflow-hidden">
             <div className="flex justify-between items-center">
                 <h1 className="text-3xl font-bold text-[#2C3E50] dark:text-white">
-                    Race {currentRaceData.id}:{" "}
+                    Race {currentRaceData.id}:{' '}
                     {isEditing ? (
                         <input
                             className="border border-gray-300 rounded px-2 py-1 text-black"
@@ -91,7 +91,7 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
                                         await axios.put(`/races/${newRace.id}`, newRace);
                                         setIsEditing(false);
                                     } catch (error) {
-                                        console.error("Failed to update race:", error);
+                                        console.error('Failed to update race:', error);
                                     }
                                 }}
                                 sx={{ mr: 1 }}
@@ -127,14 +127,19 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
                 <div className="flex flex-col gap-6 overflow-auto">
                     {/* Race Info */}
                     <div className="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4">
-                        <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">Race Information</h2>
+                        <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">
+                            Race Information
+                        </h2>
                         <div className="grid grid-cols-2 gap-2 text-gray-600 dark:text-gray-200">
                             <div>Race Type:</div>
                             {isEditing ? (
                                 <select
                                     value={newRace.race_type || ''}
                                     onChange={(e) =>
-                                        setNewRace({ ...currentRaceData, race_type: e.target.value })
+                                        setNewRace({
+                                            ...currentRaceData,
+                                            race_type: e.target.value,
+                                        })
                                     }
                                     className="border rounded px-2 py-1"
                                 >
@@ -147,33 +152,41 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
                             ) : (
                                 <div className="font-medium">
                                     {currentRaceData.race_type
-                                        ? currentRaceData.race_type.charAt(0).toUpperCase() + currentRaceData.race_type.slice(1)
+                                        ? currentRaceData.race_type.charAt(0).toUpperCase() +
+                                          currentRaceData.race_type.slice(1)
                                         : 'Invalid'}
                                 </div>
                             )}
 
-
                             <div>Event:</div>
                             <div className="font-medium">{event?.name ?? 'Invalid'}</div>
-
                         </div>
                     </div>
 
                     <div className="flex flex-col flex-grow min-h-0 bg-white dark:bg-gray-800 shadow-md rounded-lg p-4">
-                        <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">Time Information</h2>
+                        <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">
+                            Time Information
+                        </h2>
                         <div className="grid grid-cols-2 gap-2 text-gray-600 dark:text-gray-200">
                             <div>Start Time:</div>
                             {isEditing ? (
                                 <input
                                     type="datetime-local"
                                     className="border rounded px-2 py-1"
-                                    value={newRace.start_time ? newRace.start_time.slice(0, 16) : ''}
+                                    value={
+                                        newRace.start_time ? newRace.start_time.slice(0, 16) : ''
+                                    }
                                     onChange={(e) =>
-                                        setNewRace({ ...newRace, start_time: new Date(e.target.value).toISOString() })
+                                        setNewRace({
+                                            ...newRace,
+                                            start_time: new Date(e.target.value).toISOString(),
+                                        })
                                     }
                                 />
                             ) : (
-                                <div className="font-medium">{formatDate(currentRaceData.start_time)}</div>
+                                <div className="font-medium">
+                                    {formatDate(currentRaceData.start_time)}
+                                </div>
                             )}
 
                             <div>End Time:</div>
@@ -183,25 +196,35 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
                                     className="border rounded px-2 py-1"
                                     value={newRace.end_time ? newRace.end_time.slice(0, 16) : ''}
                                     onChange={(e) =>
-                                        setNewRace({ ...newRace, end_time: new Date(e.target.value).toISOString() })
+                                        setNewRace({
+                                            ...newRace,
+                                            end_time: new Date(e.target.value).toISOString(),
+                                        })
                                     }
                                 />
                             ) : (
-                                <div className="font-medium">{formatDate(currentRaceData.end_time)}</div>
+                                <div className="font-medium">
+                                    {formatDate(currentRaceData.end_time)}
+                                </div>
                             )}
 
                             <div>Created At:</div>
-                            <div className="font-medium">{formatDate(currentRaceData.created_at)}</div>
+                            <div className="font-medium">
+                                {formatDate(currentRaceData.created_at)}
+                            </div>
 
                             <div>Updated At:</div>
-                            <div className="font-medium">{formatDate(currentRaceData.updated_at)}</div>
+                            <div className="font-medium">
+                                {formatDate(currentRaceData.updated_at)}
+                            </div>
                         </div>
                     </div>
-
                 </div>
 
                 <div className="col-span-2 flex flex-col bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 overflow-hidden">
-                    <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">Track Overview</h2>
+                    <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-white">
+                        Track Overview
+                    </h2>
                     <div className="flex-grow overflow-hidden flex items-center justify-center">
                         <RaceTrackVisual highlights={[]} type={newRace.race_type} />
                     </div>
@@ -209,7 +232,6 @@ const RaceDetailsDashboard: React.FC<RaceDetailsDashboardProps> = ({ raceData })
             </div>
         </div>
     );
-
 };
 
 export default RaceDetailsDashboard;
