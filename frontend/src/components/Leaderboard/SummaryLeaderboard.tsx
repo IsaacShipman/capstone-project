@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Team, ScoreSummary } from '../../types/Types';
 import { useNavigate } from 'react-router-dom';
+import Button from '@mui/material/Button';
 
 interface SummaryLeaderboardProps {
     teams: Team[];
@@ -10,36 +11,41 @@ interface SummaryLeaderboardProps {
 const SummaryLeaderboard: React.FC<SummaryLeaderboardProps> = ({ teams, scoreSummary }) => {
     const [sortBy, setSortBy] = useState<'time' | 'energy' | "score">('score');
     const [rankedEntries, setRankedEntries] = useState<RankedEntry[]>([]);
+    const [vehicleClassFilter, setVehicleClassFilter] = useState<'all' | 'standard' | 'open'>('all');
     const navigate = useNavigate();
 
-    const leaderboardEntries = teams.map(team => {
-        const summary = scoreSummary.find(s => s.team_id === team.id);
-        const isDNS =
-            !summary ||
-            !isFinite(summary.min_time) ||
-            !isFinite(summary.min_energy_consumption) ||
-            !isFinite(summary.score);
+    // const leaderboardEntries = teams.map(team => {
+    //     const summary = scoreSummary.find(s => s.team_id === team.id);
+    //     const isDNS =
+    //         !summary ||
+    //         !isFinite(summary.min_time) ||
+    //         !isFinite(summary.min_energy_consumption) ||
+    //         !isFinite(summary.score);
 
-        return {
-            team,
-            summary,
-            isDNS,
-        };
-    });
+    //     return {
+    //         team,
+    //         summary,
+    //         isDNS,
+    //     };
+    // });
 
-    const sortedEntries = leaderboardEntries.sort((a, b) => {
-        if (a.isDNS && !b.isDNS) return 1;
-        if (!a.isDNS && b.isDNS) return -1;
-        if (a.isDNS && b.isDNS) return 0;
+    const filteredTeams = teams.filter(team =>
+        vehicleClassFilter === 'all' ? true : team.vehicle_class === vehicleClassFilter
+    );
 
-        if (sortBy === 'time') {
-            return a.summary!.min_time - b.summary!.min_time;
-        } else if (sortBy === 'energy') {
-            return a.summary!.min_energy_consumption - b.summary!.min_energy_consumption;
-        } else {
-            return b.summary!.score - a.summary!.score;
-        }
-    });
+    // const sortedEntries = leaderboardEntries.sort((a, b) => {
+    //     if (a.isDNS && !b.isDNS) return 1;
+    //     if (!a.isDNS && b.isDNS) return -1;
+    //     if (a.isDNS && b.isDNS) return 0;
+
+    //     if (sortBy === 'time') {
+    //         return a.summary!.min_time - b.summary!.min_time;
+    //     } else if (sortBy === 'energy') {
+    //         return a.summary!.min_energy_consumption - b.summary!.min_energy_consumption;
+    //     } else {
+    //         return b.summary!.score - a.summary!.score;
+    //     }
+    // });
 
     type RankedEntry = {
         team: Team;
@@ -49,7 +55,7 @@ const SummaryLeaderboard: React.FC<SummaryLeaderboardProps> = ({ teams, scoreSum
     };
 
     useEffect(() => {
-        const newRankedEntries: RankedEntry[] = teams.map(team => {
+        const newRankedEntries: RankedEntry[] = filteredTeams.map(team => {
             const summary = scoreSummary.find(s => s.team_id === team.id);
             const isDNS =
                 !summary ||
@@ -100,9 +106,10 @@ const SummaryLeaderboard: React.FC<SummaryLeaderboardProps> = ({ teams, scoreSum
         }
 
         setRankedEntries(newRankedEntries);
-    }, [teams, scoreSummary, sortBy]);
+    }, [filteredTeams, scoreSummary, sortBy]);
 
-        if (!teams || teams.length === 0) {
+
+    if (!teams || teams.length === 0) {
         return <div>No teams available</div>;
     }
 
@@ -110,15 +117,31 @@ const SummaryLeaderboard: React.FC<SummaryLeaderboardProps> = ({ teams, scoreSum
         <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between mb-4">
                 <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">Overall Summary</h1>
-                <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as 'time' | 'energy' | 'score')}
-                    className="border border-gray-300 dark:border-gray-600 dark:bg-[#2e2e2e] dark:text-white rounded px-2 py-1 text-sm"
-                >
-                    <option value="time">Sort by Time</option>
-                    <option value="energy">Sort by Energy Used</option>
-                    <option value="score">Sort by Total Score</option>
-                </select>
+                <div className="flex gap-2">
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        size="large"
+                        className="flex-1 rounded-md font-bold text-lg max-w-[250px]"
+                        sx={{ alignSelf: 'right' }}
+                        onClick={() =>
+                            setVehicleClassFilter(prev =>
+                                prev === 'standard' ? 'open' : prev === 'open' ? 'all' : 'standard'
+                            )
+                        }
+                    >
+                        Vehicle Class: {vehicleClassFilter === 'all' ? 'All' : vehicleClassFilter === 'standard' ? 'Standard' : 'Open'}
+                    </Button>
+                    <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as 'time' | 'energy' | 'score')}
+                        className="border border-gray-300 dark:border-gray-600 dark:bg-[#2e2e2e] dark:text-white rounded px-2 py-1 text-sm"
+                    >
+                        <option value="time">Sort by Time</option>
+                        <option value="energy">Sort by Energy Used</option>
+                        <option value="score">Sort by Total Score</option>
+                    </select>
+                </div>
             </div>
             <table className="w-full border-collapse text-sm">
                 <thead>

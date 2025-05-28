@@ -11,6 +11,7 @@ interface RaceLeaderboardProps {
 
 const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }) => {
     const [sortBy, setSortBy] = useState<'time' | 'energy'>('time');
+    const [vehicleClassFilter, setVehicleClassFilter] = useState<'all' | 'standard' | 'open'>('all');
     const navigate = useNavigate();
     const location = useLocation();
     const isCurrentRacePage = location.pathname === `/events/${race.event_id}/races/${race.id}`;
@@ -19,7 +20,11 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
         return <div>No teams available</div>;
     }
 
-    const leaderboardEntries = teams.map((team) => {
+    const filteredTeams = teams.filter(team =>
+        vehicleClassFilter === 'all' ? true : team.vehicle_class === vehicleClassFilter
+    );
+
+    const leaderboardEntries = filteredTeams.map((team) => {
         const score = scores?.find((s) => s?.team_id === team.id);
         return {
             team,
@@ -76,11 +81,8 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
         <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-4">
-                    <h1
-                        className="text-2xl font-bold text-[#2C3E50] dark:text-white"
-                    >
+                    <h1 className="text-2xl font-bold text-[#2C3E50] dark:text-white">
                         Race type: {race.race_type.charAt(0).toUpperCase() + race.race_type.slice(1)}
-                        {/* Scoring mode: {(race.mark_on ?? 'time').charAt(0).toUpperCase() + (race.mark_on ?? 'time').slice(1)} */}
                     </h1>
                     {!isCurrentRacePage && (
                         <Button
@@ -95,14 +97,30 @@ const RaceLeaderboard: React.FC<RaceLeaderboardProps> = ({ teams, race, scores }
                         </Button>
                     )}
                 </div>
-                <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as 'time' | 'energy')}
-                    className="border border-gray-300 dark:border-gray-600 dark:bg-[#2e2e2e] dark:text-white rounded px-2 py-1 text-sm"
-                >
-                    <option value="time">Sort by Time</option>
-                    <option value="energy">Sort by Energy Used</option>
-                </select>
+                <div className="flex gap-2">
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        size="large"
+                        className="flex-1 rounded-md font-bold text-lg max-w-[250px]"
+                        sx={{ alignSelf: 'right' }}
+                        onClick={() =>
+                            setVehicleClassFilter(prev =>
+                                prev === 'standard' ? 'open' : prev === 'open' ? 'all' : 'standard'
+                            )
+                        }
+                    >
+                        Vehicle Class: {vehicleClassFilter === 'all' ? 'All' : vehicleClassFilter === 'standard' ? 'Standard' : 'Open'}
+                    </Button>
+                    <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value as 'time' | 'energy')}
+                        className="border border-gray-300 dark:border-gray-600 dark:bg-[#2e2e2e] dark:text-white rounded px-2 py-1 text-sm"
+                    >
+                        <option value="time">Sort by Time</option>
+                        <option value="energy">Sort by Energy Used</option>
+                    </select>
+                </div>
             </div>
 
             <table className="w-full border-collapse text-sm">
