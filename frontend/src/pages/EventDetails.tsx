@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import TeamsView from '../components/ListView/TeamsView';
 import { createTeam, fetchTeams } from '../handlers/TeamHandlers';
-import { fetchRaces } from '../handlers/RaceHandlers';
+import { createRace, fetchRaces } from '../handlers/RaceHandlers';
 import RacesView from '../components/ListView/RacesView';
 import EventSummary from '../components/EventDetails/EventSummary';
 import Button from '@mui/material/Button';
@@ -21,6 +21,7 @@ import EditEventModal from '../components/Modal/EditEventModal';
 import CreateTeamModal from '../components/Modal/CreateTeamModal';
 import { useNotification } from '../contexts/NotificationContext';
 import BackButton from '../components/navigation/BackButton';
+import CreateRaceModal from '../components/Modal/CreateRaceModal';
 
 export default function EventDetails() {
     const navigate = useNavigate();
@@ -46,6 +47,14 @@ export default function EventDetails() {
         name: '',
         vehicle_type: '',
         vehicle_class: '',
+        event_id: Number(eventId),
+    });
+
+    const [raceModalOpen, setRaceModalOpen] = useState(false);
+    const [newRace, setNewRace] = useState({
+        name: '',
+        race_type: '',
+        start_time: '',
         event_id: Number(eventId),
     });
 
@@ -181,6 +190,36 @@ export default function EventDetails() {
         }
     };
 
+    const handleRaceInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+        setNewRace((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
+
+    const handleCreateRace = async (raceData: typeof newRace) => {
+        try {
+            await createRace(raceData);
+            setRaceModalOpen(false);
+            // Refresh the races list:
+            const updatedRaces = await fetchRaces(raceData.event_id);
+            setRaces(updatedRaces);
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    const handleOpenRaceModal = () => {
+        setNewRace({
+            name: '',
+            race_type: '',
+            start_time: '',
+            event_id: Number(eventId),
+        });
+        setRaceModalOpen(true);
+    };
+
     // Update newTeam.event_id when eventId changes
     useEffect(() => {
         setNewTeam((prev) => ({
@@ -220,6 +259,16 @@ export default function EventDetails() {
                         onClick={() => navigate(`/events/${eventId}/leaderboard`)}
                     >
                         Leaderboard
+                    </Button>
+                    <Button
+                        variant="contained"
+                        color="primary"
+                        size="large"
+                        className="w-[180px] rounded-md font-bold text-lg"
+                        sx={{ alignSelf: 'right' }}
+                        onClick={handleOpenRaceModal}
+                    >
+                        Create Race
                     </Button>
                     <Button
                         variant="contained"
@@ -324,6 +373,15 @@ export default function EventDetails() {
                 onCreate={handleCreateTeam}
                 teamData={newTeam}
                 onInputChange={handleTeamInputChange}
+            />
+
+            <CreateRaceModal
+                isOpen={raceModalOpen}
+                onClose={() => setRaceModalOpen(false)}
+                onCreate={handleCreateRace}
+                raceData={newRace}
+                onInputChange={handleRaceInputChange}
+                eventId={Number(eventId)}
             />
         </div>
     );

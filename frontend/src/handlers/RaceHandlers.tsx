@@ -39,3 +39,20 @@ export const fetchRaceById = async (eventId: number, raceId: number): Promise<an
         return null;
     }
 };
+
+export async function createRace(raceData: {
+    name: string;
+    race_type: string;
+    start_time: string;
+    event_id: number;
+}) {
+    const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/races/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(raceData),
+    });
+    if (!response.ok) {
+        throw new Error('Failed to create race');
+    }
+    return await response.json();
+}
