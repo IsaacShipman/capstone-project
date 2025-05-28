@@ -1,13 +1,10 @@
-import { fetchTeamById } from '../../handlers/TeamHandlers';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Team, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
 
 interface TeamSummaryProps {
     team: Team | undefined;
     totalRaces: number;
-    averageEfficiency: number;
-    bestRaceTime: number;
     totalScore: number;
     teamRaceData: TeamRaceData[] | null;
 }
@@ -15,8 +12,6 @@ interface TeamSummaryProps {
 const TeamSummary: React.FC<TeamSummaryProps> = ({
     team,
     totalRaces,
-    averageEfficiency,
-    bestRaceTime,
     totalScore,
     teamRaceData,
 }) => {

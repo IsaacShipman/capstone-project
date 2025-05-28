@@ -1,4 +1,4 @@
-import React, { use, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
@@ -9,7 +9,6 @@ import { Team, TeamRaceData, Race, Score } from '../../types/Types';
 import { useTheme } from '@mui/material';
 import RaceEnergyMap from './RaceEnergyMap';
 import TeamDetail from './TeamDetail';
-import ResultsTabs from './ResultsTabs';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { fetchTeams } from '../../handlers/TeamHandlers';
 import { calculateScoreForRace } from '../../handlers/ScoreHandlers';
@@ -86,9 +85,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
 
         }
         getScore();
-    }, [teams]);
-
-
+    }, [teams, teamData, races, teamRaceData]);
 
     if (!teamData || !teamRaceData) {
         return (
@@ -98,26 +95,26 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
         );
     }
 
-    function getRaceTime(raceData: TeamRaceData[]): number {
-        const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
-        return times[times.length - 1] - times[0];
-    }
+    // function getRaceTime(raceData: TeamRaceData[]): number {
+    //     const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
+    //     return times[times.length - 1] - times[0];
+    // }
 
-    function getBestRaceTime(teamRaceData: Record<number, TeamRaceData[] | null>): number {
-        let bestTime = Number.MAX_VALUE;
-        // Go through all race data and find the best time
-        Object.values(teamRaceData).forEach((raceData) => {
-            if (!raceData || raceData.length === 0) return 0;
-            const raceTime = getRaceTime(raceData);
-            if (raceTime < bestTime) {
-                bestTime = raceTime;
-            }
-        });
-        if (bestTime === Number.MAX_VALUE) {
-            return 0;
-        }
-        return bestTime;
-    }
+    // function getBestRaceTime(teamRaceData: Record<number, TeamRaceData[] | null>): number {
+    //     let bestTime = Number.MAX_VALUE;
+    //     // Go through all race data and find the best time
+    //     Object.values(teamRaceData).forEach((raceData) => {
+    //         if (!raceData || raceData.length === 0) return 0;
+    //         const raceTime = getRaceTime(raceData);
+    //         if (raceTime < bestTime) {
+    //             bestTime = raceTime;
+    //         }
+    //     });
+    //     if (bestTime === Number.MAX_VALUE) {
+    //         return 0;
+    //     }
+    //     return bestTime;
+    // }
 
     return (
         <div
@@ -166,8 +163,6 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         <TeamSummary
                             team={teamData}
                             totalRaces={Object.values(teamRaceData).length}
-                            averageEfficiency={1}
-                            bestRaceTime={getBestRaceTime(teamRaceData)}
                             totalScore={totalScore}
                             teamRaceData={Object.values(teamRaceData).flat().filter((data): data is TeamRaceData => data !== null)}
                         />

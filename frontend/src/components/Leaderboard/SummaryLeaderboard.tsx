@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Team, ScoreSummary } from '../../types/Types';
 import { useNavigate } from 'react-router-dom';
 import Button from '@mui/material/Button';
@@ -29,9 +29,11 @@ const SummaryLeaderboard: React.FC<SummaryLeaderboardProps> = ({ teams, scoreSum
     //     };
     // });
 
-    const filteredTeams = teams.filter(team =>
-        vehicleClassFilter === 'all' ? true : team.vehicle_class === vehicleClassFilter
-    );
+    const filteredTeams = useMemo(() => {
+        return teams.filter(team =>
+            vehicleClassFilter === 'all' ? true : team.vehicle_class === vehicleClassFilter
+        );
+    }, [teams, vehicleClassFilter]);
 
     // const sortedEntries = leaderboardEntries.sort((a, b) => {
     //     if (a.isDNS && !b.isDNS) return 1;

@@ -1,4 +1,3 @@
-import { Team } from '../../types/Types';
 import EChartsReact from 'echarts-for-react';
 import { Race, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
