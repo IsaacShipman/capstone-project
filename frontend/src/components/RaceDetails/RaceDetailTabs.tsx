@@ -10,6 +10,7 @@ import RaceLeaderboard from '../Leaderboard/RaceLeaderboard';
 import { fetchScoresById } from '../../handlers/ScoreHandlers';
 import { useTheme } from '@mui/material';
 import { useFetch } from '../../hooks/useFetch';
+import TeamsView from '../ListView/TeamsView';
 
 interface RaceDetailTabsProps {
     raceData: Race;
@@ -37,7 +38,7 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ raceData, teamData }) =
         };
 
         getScores();
-    }, []);
+    }, [raceData.id, teamData]);
 
     if (!teamData) {
         return (
@@ -97,7 +98,10 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ raceData, teamData }) =
                     <RaceLeaderboard teams={teamData} race={raceData} scores={scores} />
                 </TabPanel>
                 <TabPanel value={value} index={2}>
-                    3
+                    <h1 className="font-bold text-lg ml-2 mb-2 dark:text-white">
+                        Participating Teams
+                    </h1>
+                    <TeamsView items={teamData} />
                 </TabPanel>
             </Box>
         </div>

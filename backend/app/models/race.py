@@ -11,7 +11,6 @@ class RaceType(enum.Enum):
     AGILITY = "agility"
     ENDURANCE = "endurance"
 
-
 class Race(Base):
     __tablename__ = "races"
     

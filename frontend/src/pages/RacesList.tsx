@@ -1,12 +1,11 @@
 import { useParams } from 'react-router-dom';
 import RacesView from '../components/ListView/RacesView';
 import { fetchRaces, fetchRacesByEventId } from '../handlers/RaceHandlers';
-import { useEffect, useState } from 'react';
-import { Race } from '../types/Types';
 import BackButton from '../components/navigation/BackButton';
 import { useFetch } from '../hooks/useFetch';
 import Loading from '../components/Responses/Loading';
 import NotFound from '../components/Responses/NotFound';
+import { fetchEventById } from '../handlers/EventHandlers';
 
 const RacesList = () => {
     const { eventId } = useParams<{ eventId: string }>();
@@ -15,13 +14,14 @@ const RacesList = () => {
         loading: racesLoading,
         isNotFound: isRacesNotFound,
     } = useFetch(() => fetchRacesByEventId(Number(eventId)), [eventId]);
+    const { data: event } = useFetch(() => fetchEventById(Number(eventId)), [eventId]);
 
     if (racesLoading) {
         return <Loading />;
     }
 
     if (isRacesNotFound || !races) {
-        return <NotFound itemType='Races' route={`/events/${eventId}`} />;
+        return <NotFound itemType="Races" route={`/events/${eventId}`} />;
     }
 
     return (
@@ -30,7 +30,7 @@ const RacesList = () => {
                 <div className="flex flex-row items-center gap-x-2">
                     <BackButton route={`/events/${eventId}`} />
                     <h1 className="text-3xl font-extrabold text-[#2C3E50] dark:text-neutral-300">
-                        Event {eventId} | Races
+                        {event?.name ?? 'Event'} | Races
                     </h1>
                 </div>
             </header>

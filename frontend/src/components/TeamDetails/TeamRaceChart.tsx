@@ -1,20 +1,18 @@
-import { Team } from '../../types/Types';
 import EChartsReact from 'echarts-for-react';
 import { Race, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
 import { useTheme } from '@mui/material';
-import { useState, useEffect } from 'react';
 import { fetchMaxEnergyUsage } from '../../handlers/TeamRaceDataHandlers';
 import { useFetch } from '../../hooks/useFetch';
-import Loading from '../Responses/Loading';
 
 interface TeamRaceChartProps {
     race: Race;
     teamRaceData: TeamRaceData[] | null;
     teamId: number;
+    score?: number;
 }
 
-const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId }) => {
+const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId, score }) => {
     const theme = useTheme();
 
     const {
@@ -24,13 +22,21 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
     } = useFetch(() => fetchMaxEnergyUsage(race.id, teamId), []);
 
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
-        return 1;
+        if (!race || race.length === 0) return 0;
+
+        const totalPower = race.reduce((sum, data) => sum + (data.power || 0), 0);
+
+        return Number((totalPower / race.length).toFixed(2));
     }
 
     function getRaceTime(raceData: TeamRaceData[] | null): number {
         if (!raceData || raceData.length === 0) return 0;
-        const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
+        const times = raceData.map((d) => new Date(d.time).getTime());
         return times[times.length - 1] - times[0];
+    }
+
+    function calculateTotalWork(): number {
+        return Number(Number(totalEnergy).toFixed(2));
     }
 
     if (!teamRaceData || teamRaceData.length === 0) {
@@ -132,8 +138,8 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                 />
                 <div className="flex flex-1 flex-col items-start text-[#2C3E50] dark:text-white gap-1">
                     <TextBox
-                        title="Average Efficiency"
-                        text={String(getAverageEfficiency(teamRaceData) * 100) + '%'}
+                        title="Average Power"
+                        text={String(getAverageEfficiency(teamRaceData)) + 'W'}
                         gap="gap-2"
                         fontSize=""
                     />
@@ -145,10 +151,11 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                     />
                     <TextBox
                         title="Total Energy Consumption"
-                        text={totalEnergy.max_energy_consumption + 'J'}
+                        text={calculateTotalWork() + 'J'}
                         gap="gap-2"
                         fontSize=""
                     />
+                    <TextBox title="Score" text={String(score)} gap="gap-2" fontSize="" />
                 </div>
             </div>
         </div>

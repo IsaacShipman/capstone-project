@@ -1,20 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import TeamsView from '../components/ListView/TeamsView';
 import { createTeam, fetchTeamsByEventId } from '../handlers/TeamHandlers';
-import { fetchRaces, fetchRacesByEventId } from '../handlers/RaceHandlers';
+import { createRace, fetchRacesByEventId } from '../handlers/RaceHandlers';
 import RacesView from '../components/ListView/RacesView';
 import EventSummary from '../components/EventDetails/EventSummary';
 import Button from '@mui/material/Button';
 import EditIcon from '@mui/icons-material/Edit';
-import {
-    editEvent,
-    startEvent,
-    stopEvent,
-} from '../handlers/EventHandlers';
-import { EventDraft, TeamDraft } from '../types/Types';
+import { editEvent, startEvent, stopEvent } from '../handlers/EventHandlers';
+import { EventDraft, RaceDraft, TeamDraft } from '../types/Types';
 import CSVUploader from '../components/EventDetails/CSVUploader';
-import { Modal } from '@mui/material';
+import { Modal, useTheme } from '@mui/material';
 import EditEventModal from '../components/Modal/EditEventModal';
 import CreateTeamModal from '../components/Modal/CreateTeamModal';
 import { useNotification } from '../contexts/NotificationContext';
@@ -23,26 +19,26 @@ import NotFound from '../components/Responses/NotFound';
 import { useFetch } from '../hooks/useFetch';
 import { useEventDetails } from '../hooks/useEventDetails';
 import Loading from '../components/Responses/Loading';
+import CreateRaceModal from '../components/Modal/CreateRaceModal';
+import IconButton from '@mui/material/IconButton';
+import AddIcon from '@mui/icons-material/Add';
 
 export default function EventDetails() {
     const { addNotification } = useNotification();
     const navigate = useNavigate();
+    const theme = useTheme();
     const { eventId } = useParams<{ eventId: string }>();
+    const [newTeam, setNewTeam] = useState<TeamDraft>();
+    const [newRace, setNewRace] = useState<RaceDraft>();
     const [_, setImportData] = useState<any>(null); // TODO: Add typing to import
     const [popupOpen, setPopupOpen] = useState(false);
     const [editModalOpen, setEditModalOpen] = useState(false);
     const [editEventData, setEditEventData] = useState<EventDraft>();
     const [teamModalOpen, setTeamModalOpen] = useState(false);
-    const [newTeam, setNewTeam] = useState<TeamDraft>();
+    const [raceModalOpen, setRaceModalOpen] = useState(false);
 
-    const {
-        event,
-        eventLoading,
-        isOngoing,
-        refetchEvent,
-        refetchOngoing,
-        isNotFound,
-    } = useEventDetails(Number(eventId));
+    const { event, eventLoading, isOngoing, refetchEvent, refetchOngoing, isNotFound } =
+        useEventDetails(Number(eventId));
 
     const {
         data: teams,
@@ -53,6 +49,7 @@ export default function EventDetails() {
     const {
         data: races,
         loading: racesLoading,
+        refetch: refetchRaces,
     } = useFetch(() => fetchRacesByEventId(Number(eventId)), [eventId]);
 
     const handlePopupOpen = () => {
@@ -98,7 +95,7 @@ export default function EventDetails() {
 
     const handleEditInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setEditEventData((prev) => prev ? { ...prev, [name]: value } : undefined);
+        setEditEventData((prev) => (prev ? { ...prev, [name]: value } : undefined));
     };
 
     const handleEditEvent = async (updatedData: typeof editEventData) => {
@@ -149,6 +146,42 @@ export default function EventDetails() {
         }
     };
 
+    const handleRaceInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setNewRace(
+            (prev) =>
+                ({
+                    name: prev?.name ?? '',
+                    race_type: prev?.race_type ?? '',
+                    start_time: prev?.start_time ?? '',
+                    event_id: prev?.event_id ?? Number(eventId),
+                    [name]: name === 'event_id' ? Number(value) : value,
+                }) as RaceDraft
+        );
+    };
+
+    const handleCreateRace = async (raceData: typeof newRace) => {
+        try {
+            if (raceData) {
+                await createRace(raceData);
+                setRaceModalOpen(false);
+                refetchRaces();
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    const handleOpenRaceModal = () => {
+        setNewRace({
+            name: '',
+            race_type: '',
+            start_time: '',
+            event_id: Number(eventId),
+        } as RaceDraft);
+        setRaceModalOpen(true);
+    };
+
     // Modified version to reset the form when opening
     const handleOpenTeamModal = () => {
         // Reset form with current eventId when opening modal
@@ -188,16 +221,6 @@ export default function EventDetails() {
                         onClick={() => navigate(`/events/${eventId}/leaderboard`)}
                     >
                         Leaderboard
-                    </Button>
-                    <Button
-                        variant="contained"
-                        color="primary"
-                        size="large"
-                        className="w-[180px] rounded-md font-bold text-lg"
-                        sx={{ alignSelf: 'right' }}
-                        onClick={handleOpenTeamModal} // Use the new handler instead
-                    >
-                        Add Team
                     </Button>
                     <Button
                         variant="contained"
@@ -259,13 +282,37 @@ export default function EventDetails() {
                 {event && <EventSummary event={event} isOngoing={isOngoing} />}
 
                 <div className="flex gap-4 w-full overflow-y-auto pb-2">
-                    <div className="flex-1 bg-[#f6f6f6] dark:bg-[#242838] rounded-lg p-4 shadow-md overflow-y-auto list-scroll-container">
-                        <h1 className="font-bold text-lg ml-2 dark:text-white">Races</h1>
+                    <div className="flex-1 bg-[#f6f6f6] dark:bg-[#242838] rounded-lg p-4 shadow-md overflow-y-auto list-scroll-container relative">
+                        <div className="flex justify-between items-center mb-2">
+                            <h1 className="font-bold text-lg ml-2 dark:text-white">Races</h1>
+                            <IconButton
+                                color="primary"
+                                onClick={handleOpenRaceModal}
+                                size="small"
+                                sx={{
+                                    color: theme.palette.text.secondary,
+                                }}
+                            >
+                                <AddIcon />
+                            </IconButton>
+                        </div>
                         <RacesView items={races ?? []} />
                     </div>
 
-                    <div className="flex-1 bg-[#f6f6f6] dark:bg-[#242838] rounded-lg p-4 shadow-md overflow-y-auto list-scroll-container">
-                        <h1 className="font-bold text-lg ml-2 dark:text-white">Teams</h1>
+                    <div className="flex-1 bg-[#f6f6f6] dark:bg-[#242838] rounded-lg p-4 shadow-md overflow-y-auto list-scroll-container relative">
+                        <div className="flex justify-between items-center mb-2">
+                            <h1 className="font-bold text-lg ml-2 dark:text-white">Teams</h1>
+                            <IconButton
+                                color="primary"
+                                onClick={handleOpenRaceModal}
+                                size="small"
+                                sx={{
+                                    color: theme.palette.text.secondary,
+                                }}
+                            >
+                                <AddIcon />
+                            </IconButton>
+                        </div>
                         <TeamsView items={teams ?? []} />
                     </div>
                 </div>
@@ -298,6 +345,22 @@ export default function EventDetails() {
                     }
                 }
                 onInputChange={handleTeamInputChange}
+            />
+
+            <CreateRaceModal
+                isOpen={raceModalOpen}
+                onClose={() => setRaceModalOpen(false)}
+                onCreate={handleCreateRace}
+                raceData={
+                    newRace ?? {
+                        name: '',
+                        race_type: '',
+                        start_time: '',
+                        event_id: Number(eventId),
+                    }
+                }
+                onInputChange={handleRaceInputChange}
+                eventId={Number(eventId)}
             />
         </div>
     );

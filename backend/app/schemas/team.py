@@ -22,6 +22,7 @@ class TeamBase(BaseModel):
     team_description: Optional[str] = None
     sponsor_info: Optional[str] = None
     technical_specs: Optional[str] = None
+    race_status: Optional[str] = None
 
 class TeamCreate(TeamBase):
     pass
@@ -42,6 +43,7 @@ class TeamUpdate(BaseModel):
     technical_specs: Optional[str] = None
     position: Optional[int] = None
     lap_time: Optional[float] = None
+    race_status: Optional[str] = None
 
 class TeamInRace(BaseModel):
     id: int

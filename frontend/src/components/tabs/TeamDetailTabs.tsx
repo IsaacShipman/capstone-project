@@ -1,4 +1,4 @@
-import React, { use, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
@@ -9,6 +9,10 @@ import { Team, TeamRaceData } from '../../types/Types';
 import { useTheme } from '@mui/material';
 import RaceEnergyMap from './RaceEnergyMap';
 import TeamDetail from './TeamDetail';
+import { fetchTeamsByEventId } from '../../handlers/TeamHandlers';
+import { useFetch } from '../../hooks/useFetch';
+import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
+import { useTeamScoreData } from '../../hooks/useTeamScore';
 
 interface TeamDetailTabsProps {
     eventId: number;
@@ -20,6 +24,18 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
     const [value, setValue] = useState(0);
     const theme = useTheme();
 
+    const {
+        data: teams,
+        loading: teamsLoading,
+        isNotFound: isTeamsNotFound,
+    } = useFetch(() => fetchTeamsByEventId(eventId), [eventId]);
+
+    const {
+        data: races,
+        loading: racesLoading,
+        isNotFound: isRacesNotFound,
+    } = useFetch(() => fetchRacesByEventId(eventId), [eventId]);
+
     const handleChange = (_: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
     };
@@ -28,25 +44,23 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
         setValue(0);
     }, [teamData.id]);
 
-    function getRaceTime(raceData: TeamRaceData[]): number {
-        const times = raceData.map((d) => new Date(d.time).getTime() / 1000);
-        return times[times.length - 1] - times[0];
+    const { scores, totalScore } = useTeamScoreData(
+        teamData,
+        teamRaceData,
+        teams ?? [],
+        races ?? []
+    );
+
+    if (teamsLoading || racesLoading) {
+        return <div className="text-gray-800 dark:text-white">Loading...</div>;
     }
 
-    function getBestRaceTime(teamRaceData: Record<number, TeamRaceData[] | null>): number {
-        let bestTime = Number.MAX_VALUE;
-        // Go through all race data and find the best time
-        Object.values(teamRaceData).forEach((raceData) => {
-            if (!raceData || raceData.length === 0) return 0;
-            const raceTime = getRaceTime(raceData);
-            if (raceTime < bestTime) {
-                bestTime = raceTime;
-            }
-        });
-        if (bestTime === Number.MAX_VALUE) {
-            return 0;
-        }
-        return bestTime;
+    if (isTeamsNotFound || !teams || teams.length === 0) {
+        return <div className="text-gray-800 dark:text-white">No teams found for this event.</div>;
+    }
+
+    if (isRacesNotFound || !races || races.length === 0) {
+        return <div className="text-gray-800 dark:text-white">No races found for this event.</div>;
     }
 
     return (
@@ -80,7 +94,6 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         }}
                     >
                         <Tab label="Summary" />
-                        <Tab label="Results" />
                         <Tab label="Team Details" />
                         <Tab label="Power Usage" />
                     </Tabs>
@@ -95,30 +108,24 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                     >
                         <TeamSummary
                             team={teamData}
-                            totalRaces={teamRaceData ? Object.values(teamRaceData).length : 0}
-                            averageEfficiency={1}
-                            bestRaceTime={getBestRaceTime(teamRaceData ?? {})}
+                            totalRaces={Object.values(teamRaceData ?? {}).length}
+                            totalScore={totalScore}
+                            teamRaceData={Object.values(teamRaceData ?? {})
+                                .flat()
+                                .filter((data): data is TeamRaceData => data !== null)}
                         />
                         <TeamRaceDataTabs
                             team={teamData}
                             eventId={eventId}
                             teamRaceData={teamRaceData ?? {}}
+                            scores={scores}
                         />
                     </div>
                 </TabPanel>
                 <TabPanel value={value} index={1}>
-                    <div
-                        className="overflow-y-auto h-[70dvh] px-2 list-scroll-container"
-                        style={{
-                            backgroundColor: theme.palette.background.paper,
-                            color: theme.palette.text.primary,
-                        }}
-                    ></div>
-                </TabPanel>
-                <TabPanel value={value} index={2}>
                     <TeamDetail team={teamData} onTeamUpdate={(updatedTeam) => {}} />
                 </TabPanel>
-                <TabPanel value={value} index={3}>
+                <TabPanel value={value} index={2}>
                     <RaceEnergyMap teamId={teamData.id.toString()} eventId={eventId} />
                 </TabPanel>
             </Box>

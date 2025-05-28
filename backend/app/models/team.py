@@ -30,6 +30,8 @@ class Team(Base):
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    race_status = Column(String, nullable=True)  # e.g. "1:0,2:1", race of id 1 is DNS, race of id 2 is DNF
     
     # Relationships
     event = relationship("Event", back_populates="teams")

@@ -103,7 +103,6 @@ export default function EventsList() {
         return <NotFound itemType="Events" route="/dashboard" />;
     }
 
-
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">
             <header className="mb-4">
@@ -146,5 +145,5 @@ export default function EventsList() {
                 />
             </div>
         </div>
-    )
+    );
 }

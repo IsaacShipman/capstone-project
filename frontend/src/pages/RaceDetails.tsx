@@ -16,19 +16,18 @@ const RaceDetails = () => {
         isNotFound: isRaceNotFound,
     } = useFetch(() => fetchRaceById(Number(eventId), Number(raceId)), [eventId, raceId]);
 
-    const {
-        data: teamData,
-        loading: teamLoading,
-    } = useFetch(() => fetchTeamsByEventId(Number(eventId)), [eventId]);
+    const { data: teamData, loading: teamLoading } = useFetch(
+        () => fetchTeamsByEventId(Number(eventId)),
+        [eventId]
+    );
 
-    if (raceLoading || teamLoading || !teamData) {
+    if (raceLoading || teamLoading) {
         return <Loading />;
     }
 
-    if (isRaceNotFound || !raceData) {
+    if (isRaceNotFound || !raceData || !teamData) {
         return <NotFound itemType="Race" route={`/events/${eventId}/races`} />;
     }
-
 
     return (
         <div className="flex flex-col gap-4 rounded-lg p-4">
