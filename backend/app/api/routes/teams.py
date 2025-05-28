@@ -79,7 +79,7 @@ def update_team(team_id: int, team: TeamUpdate, db: Session = Depends(get_db)):
             setattr(db_team, key, value)
         
         # Update the updated_at timestamp
-        db_team.updated_at = Datetime.now()
+        db_team.updated_at = datetime.now()
         
         db.commit()
         db.refresh(db_team)

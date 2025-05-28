@@ -93,9 +93,15 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({
 
     function parseStatusToMap(statusString: string): Record<number, number> {
         const map: Record<number, number> = {};
-        statusString.split(',').forEach((entry) => {
-            const [raceId, status] = entry.split(':');
-            map[parseInt(raceId.trim(), 10)] = parseInt(status.trim(), 10);
+        statusString.split(",").forEach(entry => {
+            const parts = entry.split(":");
+            if (parts.length === 2) {
+                const raceId = parts[0]?.trim();
+                const status = parts[1]?.trim();
+                if (raceId && status) {
+                    map[parseInt(raceId, 10)] = parseInt(status, 10);
+                }
+            }
         });
         return map;
     }
