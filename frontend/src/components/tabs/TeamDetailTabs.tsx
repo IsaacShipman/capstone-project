@@ -147,7 +147,6 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         }}
                     >
                         <Tab label="Summary" />
-                        <Tab label="Results" />
                         <Tab label="Team Details" />
                         <Tab label="Power Usage" />
                     </Tabs>
@@ -175,16 +174,6 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                     </div>
                 </TabPanel>
                 <TabPanel value={value} index={1}>
-                    <div
-                        className="overflow-y-auto h-[70dvh] px-2 list-scroll-container"
-                        style={{
-                            backgroundColor: theme.palette.background.paper,
-                            color: theme.palette.text.primary,
-                        }}
-                    >
-                    </div>
-                </TabPanel>
-                <TabPanel value={value} index={2}>
                     <TeamDetail
                         team={teamData}
                         onTeamUpdate={(updatedTeam) => {
@@ -192,7 +181,7 @@ const TeamDetailTabs: React.FC<TeamDetailTabsProps> = ({ eventId, teamData, team
                         }}
                     />
                 </TabPanel>
-                <TabPanel value={value} index={3}>
+                <TabPanel value={value} index={2}>
                     <RaceEnergyMap
                         teamId={teamData.id.toString()}
                         eventId={eventId}

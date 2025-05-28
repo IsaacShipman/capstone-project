@@ -19,6 +19,7 @@ export interface Team {
     technical_specs?: string;
     created_at: string;
     updated_at?: string;
+    race_status?: string;
 }
 
 export interface Event {

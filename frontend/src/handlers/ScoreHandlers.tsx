@@ -38,7 +38,14 @@ export const calculateScoreForTeam = (teams: Team[], scores: Score[], race: Race
     scores.forEach(score => {
         // If the current team's vehicle class does not match, skip the score
         const currentTeam = teams.find(t => t.id === score.team_id);
-        if (currentTeam && currentTeam.vehicle_class !== vehicle_class) {
+        if (!currentTeam || currentTeam.vehicle_class !== vehicle_class) {
+            return;
+        }
+
+        // If the current team is DNF or DQ, skip the score
+        const statusMap = parseStatusToMap(currentTeam.race_status ?? "");
+        // If the team is DNF or DQ for this race, return a score of 0
+        if (statusMap[race.id] === 1 || statusMap[race.id] === 2) {
             return;
         }
 
@@ -63,6 +70,15 @@ export const calculateScoreForTeam = (teams: Team[], scores: Score[], race: Race
         //     max_power: 0,
         // }
         return undefined;
+    }
+
+    const statusMap = parseStatusToMap(team.race_status ?? "");
+    // If the team is DNF or DQ for this race, return a score of 0
+    if (statusMap[race.id] === 1 || statusMap[race.id] === 2) {
+        return {
+            ...teamScore,
+            score: 0, // DNF or DQ score
+        };
     }
 
     // Score calculation
@@ -111,3 +127,12 @@ export const calculateScore = (teams: Team[], scores: Score[], race: Race): Scor
 
     return scored;
 }
+
+    function parseStatusToMap(statusString: string): Record<number, number> {
+        const map: Record<number, number> = {};
+        statusString.split(",").forEach(entry => {
+            const [raceId, status] = entry.split(":");
+            map[parseInt(raceId.trim(), 10)] = parseInt(status.trim(), 10);
+        });
+        return map;
+    }
