@@ -2,8 +2,6 @@ import EChartsReact from 'echarts-for-react';
 import { Race, Score, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
 import { useTheme } from '@mui/material';
-import { fetchMaxEnergyUsage } from '../../handlers/TeamRaceDataHandlers';
-import { useFetch } from '../../hooks/useFetch';
 
 interface TeamRaceChartProps {
     race: Race;
