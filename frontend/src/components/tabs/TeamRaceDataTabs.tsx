@@ -2,7 +2,7 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import TabPanel from './TabPanel';
-import { Race, Team, TeamRaceData } from '../../types/Types';
+import { Race, Team, TeamRaceData, Score } from '../../types/Types';
 import TeamRaceChart from '../TeamDetails/TeamRaceChart';
 import { useState, useEffect } from 'react';
 import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
@@ -13,9 +13,10 @@ interface TeamRaceDataTabsProps {
     team: Team | undefined;
     eventId: number;
     teamRaceData: Record<number, TeamRaceData[] | null>;
+    scores?: Record<number, Score>;
 }
 
-const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, teamRaceData }) => {
+const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, teamRaceData, scores }) => {
     const theme = useTheme();
     const [value, setValue] = useState(0);
     const [races, setRaces] = useState<Race[]>([]);
@@ -97,6 +98,7 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({ team, eventId, team
                                 race={race}
                                 teamRaceData={teamRaceData[race.id] ?? null}
                                 teamId={team?.id}
+                                score={scores?.[race.id]?.score}
                             />
                         </div>
                     </TabPanel>

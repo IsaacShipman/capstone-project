@@ -1,19 +1,19 @@
-import { fetchTeamById } from '../../handlers/TeamHandlers';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Team, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
 
 interface TeamSummaryProps {
     team: Team | undefined;
     totalRaces: number;
+    totalScore: number;
     teamRaceData: TeamRaceData[] | null;
 }
 
 const TeamSummary: React.FC<TeamSummaryProps> = ({
     team,
     totalRaces,
+    totalScore,
     teamRaceData,
-    
 }) => {
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
         if (!race || race.length === 0) return 0;
@@ -44,7 +44,8 @@ const TeamSummary: React.FC<TeamSummaryProps> = ({
                             title="Average Power"
                             text={averageEfficiency + 'W'}
                         ></TextBox>
-                        <TextBox title="Complete Time" text={bestRaceTime + 's'}></TextBox>
+                        <TextBox title="Best Race Time" text={String(bestRaceTime) + 's'}></TextBox>
+                        <TextBox title="Total Score" text={String(totalScore)}></TextBox>
                     </div>
                 </div>
             ) : (

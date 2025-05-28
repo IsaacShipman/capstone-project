@@ -1,4 +1,3 @@
-import { Team } from '../../types/Types';
 import EChartsReact from 'echarts-for-react';
 import { Race, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
@@ -10,9 +9,10 @@ interface TeamRaceChartProps {
     race: Race;
     teamRaceData: TeamRaceData[] | null;
     teamId?: number;
+    score?: number;
 }
 
-const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId }) => {
+const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamId, score }) => {
     const theme = useTheme();
 
     const [totalEnergy, setTotalEnergy] = useState<string>('0');
@@ -148,6 +148,12 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({ race, teamRaceData, teamI
                     <TextBox
                         title="Total Energy Consumption"
                         text={calculateTotalWork(teamRaceData) + 'J'}
+                        gap="gap-2"
+                        fontSize=""
+                    />
+                    <TextBox
+                        title="Score"
+                        text={String(score)}
                         gap="gap-2"
                         fontSize=""
                     />
