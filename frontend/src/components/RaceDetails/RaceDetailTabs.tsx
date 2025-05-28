@@ -37,7 +37,7 @@ const RaceDetailTabs: React.FC<RaceDetailTabsProps> = ({ raceData, teamData }) =
         };
 
         getScores();
-    }, []);
+    }, [raceData.id, teamData]);
 
     if (!teamData) {
         return (
