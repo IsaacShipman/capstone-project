@@ -14,6 +14,8 @@ export const fetchScoresById = async (teamId: number, raceId: number): Promise<a
     }
 };
 
+// export const calculateScoreForTeam
+
 export const calculateScoreForRace = async (teams: Team[], race: Race): Promise<Score[]> => {
     // Get scores for all teams in race
     const scores: Score[] = [];
@@ -27,12 +29,19 @@ export const calculateScoreForRace = async (teams: Team[], race: Race): Promise<
     return calculateScore(teams, scores, race);
 }
 
-export const calculateScore = (teams: Team[], scores: Score[], race: Race): Score[] => {
+export const calculateScoreForTeam = (teams: Team[], scores: Score[], race: Race, team: Team): Score | undefined => {
     let maxTime = 0;
     let minTime = Number.MAX_VALUE;
     let maxEnergyConsumption = 0;
     let minEnergyConsumption = Number.MAX_VALUE;
+    const vehicle_class = team.vehicle_class;
     scores.forEach(score => {
+        // If the current team's vehicle class does not match, skip the score
+        const currentTeam = teams.find(t => t.id === score.team_id);
+        if (currentTeam && currentTeam.vehicle_class !== vehicle_class) {
+            return;
+        }
+
         if (score.total_time > maxTime) maxTime = score.total_time;
         if (score.total_time < minTime) minTime = score.total_time;
         if (score.max_energy_consumption < minEnergyConsumption) {
@@ -43,39 +52,62 @@ export const calculateScore = (teams: Team[], scores: Score[], race: Race): Scor
         }
     });
 
+    const teamScore = scores.find(s => s.team_id === team.id);
+    if (!teamScore) {
+        // If no score found for the team, return a default score object
+        // return {
+        //     team_id: team.id,
+        //     race_id: race.id,
+        //     max_energy_consumption: 0,
+        //     total_time: 0,
+        //     max_power: 0,
+        // }
+        return undefined;
+    }
+
+    // Score calculation
+    let score = 0;
+    if (maxTime !== minTime) {
+        score = ((maxTime - teamScore.total_time) / (maxTime - minTime)) * 75 + 25;
+    } else {
+        score = 100;
+    }
+    if (race.race_type === "endurance") {
+        if (maxEnergyConsumption !== minEnergyConsumption) {
+            score += ((maxEnergyConsumption - teamScore.max_energy_consumption) / (maxEnergyConsumption - minEnergyConsumption)) * 75 + 25;
+        } else {
+            score += 100;
+        }
+    }
+
+    // Create a new score object, inheriting from the original
+    const newScore: Score = {
+        ...teamScore,
+        score: Math.round(score * 100) / 100, // Round to 2 decimal places
+    };
+
+    return newScore;
+}
+
+export const calculateScore = (teams: Team[], scores: Score[], race: Race): Score[] => {
+    if (!teams || teams.length === 0) {
+        return [];
+    }
+
+    if (!scores || scores.length === 0) {
+        return [];
+    }
+
     const scored: Score[] = [];
 
     for (const team of teams) {
-        const teamScore = scores.find(s => s.team_id === team.id);
+        const teamScore = calculateScoreForTeam(teams, scores, race, team);
         if (!teamScore) {
+            // If no score was calculated for the team, skip it
             continue;
         }
-
-        // Score calculation
-        let score = 0;
-        if (maxTime !== minTime) {
-            score = ((maxTime - teamScore.total_time) / (maxTime - minTime)) * 75 + 25;
-        } else {
-            score = 100;
-        }
-        if (race.race_type === "endurance") {
-            if (maxEnergyConsumption !== minEnergyConsumption) {
-                score += ((maxEnergyConsumption - teamScore.max_energy_consumption) / (maxEnergyConsumption - minEnergyConsumption)) * 75 + 25;
-            } else {
-                score += 100;
-            }
-        }
-
-        // Create a new score object, inheriting from the original
-        const newScore: Score = {
-            ...teamScore,
-            score: Math.round(score * 100) / 100, // Round to 2 decimal places
-        };
-
-        scored.push(newScore);
+        scored.push(teamScore);
     }
-
-    console.log("Scored Teams:", scored);
 
     return scored;
 }
