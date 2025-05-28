@@ -216,7 +216,7 @@ const TeamRaceDataTabs: React.FC<TeamRaceDataTabsProps> = ({
                                 race={race}
                                 teamRaceData={teamRaceData[race.id] ?? null}
                                 teamId={team?.id}
-                                score={scores?.[race.id]?.score}
+                                score={scores?.[race.id]}
                                 dqStates={dqStates}
                                 dnfStates={dnfStates}
                             />

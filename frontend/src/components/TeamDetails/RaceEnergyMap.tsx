@@ -5,6 +5,7 @@ import { fetchRacesByEventId } from '../../handlers/RaceHandlers';
 import { PowerViolation, Race } from '../../types/Types';
 import { useFetch } from '../../hooks/useFetch';
 import { fetchDataByTeam, fetchPowerViolations } from '../../handlers/TeamRaceDataHandlers';
+import { useNavigate } from 'react-router-dom';
 
 interface Highlight {
     startPercent: number;
@@ -20,6 +21,7 @@ interface RaceEnergyMapProps {
 
 const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
     const { theme } = useThemeMode();
+    const navigate = useNavigate();
     const [currentRace, setCurrentRace] = useState<Race>();
     const [highlights, setHighlights] = useState<Highlight[]>([]);
 
@@ -173,21 +175,31 @@ const RaceEnergyMap: React.FC<RaceEnergyMapProps> = ({ teamId, eventId }) => {
                             >
                                 Select Race Circuit
                             </label>
-                            <select
-                                value={currentRace ? currentRace.id : ''}
-                                onChange={handleRaceChange}
-                                className={`block w-full rounded-md ${
-                                    theme === 'dark'
-                                        ? 'bg-gray-700 border-gray-600 text-white'
-                                        : 'border-gray-300 text-gray-700'
-                                } shadow-sm focus:border-indigo-500 focus:ring-indigo-500`}
-                            >
-                                {races.map((race, index) => (
-                                    <option key={index} value={race.id}>
-                                        {race.name}
-                                    </option>
-                                ))}
-                            </select>
+                            <div className="flex flex-row w-full gap-x-2">
+                                <select
+                                    value={currentRace ? currentRace.id : ''}
+                                    onChange={handleRaceChange}
+                                    className={`block w-full rounded-md ${
+                                        theme === 'dark'
+                                            ? 'bg-gray-700 border-gray-600 text-white'
+                                            : 'border-gray-300 text-gray-700'
+                                    } shadow-sm focus:border-indigo-500 focus:ring-indigo-500`}
+                                >
+                                    {races.map((race, index) => (
+                                        <option key={index} value={race.id}>
+                                            {race.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                <span
+                                    className="whitespace-nowrap text-gray-500 cursor-pointer text-sm"
+                                    onClick={() =>
+                                        navigate(`/events/${eventId}/races/${currentRace?.id}`)
+                                    }
+                                >
+                                    Race details
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>

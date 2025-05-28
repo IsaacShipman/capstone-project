@@ -1,5 +1,5 @@
 import EChartsReact from 'echarts-for-react';
-import { Race, TeamRaceData } from '../../types/Types';
+import { Race, Score, TeamRaceData } from '../../types/Types';
 import TextBox from './TextBox';
 import { useTheme } from '@mui/material';
 import { fetchMaxEnergyUsage } from '../../handlers/TeamRaceDataHandlers';
@@ -9,7 +9,7 @@ interface TeamRaceChartProps {
     race: Race;
     teamRaceData: TeamRaceData[] | null;
     teamId: number;
-    score?: number;
+    score?: Score;
     dqStates: Record<number, boolean>;
     dnfStates: Record<number, boolean>;
 }
@@ -23,12 +23,6 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({
     dnfStates,
 }) => {
     const theme = useTheme();
-
-    const {
-        data: totalEnergy,
-        loading: totalEnergyLoading,
-        isNotFound: isTotalEnergyNotFound,
-    } = useFetch(() => fetchMaxEnergyUsage(race.id, teamId), []);
 
     function getAverageEfficiency(race: TeamRaceData[] | null): number {
         if (!race || race.length === 0) return 0;
@@ -45,7 +39,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({
     }
 
     function calculateTotalWork(): number {
-        return Number(Number(totalEnergy?.max_energy_consumption).toFixed(2));
+        return Number(Number(score?.max_energy_consumption).toFixed(2));
     }
 
     if (!teamRaceData || teamRaceData.length === 0) {
@@ -114,24 +108,6 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({
         dataZoom: [{ type: 'inside' }, { type: 'slider', show: true, xAxisIndex: [0] }],
     };
 
-    if (totalEnergyLoading) {
-        return (
-            <div className="flex flex-col gap-2">
-                <h1 className="text-lg font-semibold text-[#2C3E50] dark:text-white">Loading...</h1>
-            </div>
-        );
-    }
-
-    if (isTotalEnergyNotFound || !totalEnergy) {
-        return (
-            <div className="flex flex-col gap-2 text-[#7b7e81]">
-                <h1 className="text-2xl font-semibold text-[#2C3E50] dark:text-white">
-                    Data not found
-                </h1>
-            </div>
-        );
-    }
-
     return (
         <div className="flex flex-col gap-2 text-[#7b7e81] dark:text-white w-full">
             <div className="flex flex-row gap-x-2 w-full mb-3">
@@ -139,7 +115,7 @@ const TeamRaceChart: React.FC<TeamRaceChartProps> = ({
                     Accumulated Score:
                 </h1>
                 <h1 className="text-lg font-bold text-[#2C3E50] dark:text-white">
-                    {String(score)}
+                    {String(score?.score ?? 0)}
                 </h1>
             </div>
             <div className="flex flex-row gap-2 justify-between items-start w-full">
