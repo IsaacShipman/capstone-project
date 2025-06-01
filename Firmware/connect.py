@@ -1,15 +1,16 @@
 import network
+import time
 
-# Connect to Wi-Fi (Replace with your hotspot credentials)
-ssid = "hotspot_username"
-password = "hotspot_password"
+def connectToInternet(ssid, password):
+    wlan = network.WLAN(network.STA_IF)
+    wlan.active(True)
+    wlan.connect(ssid, password)
 
-wlan = network.WLAN(network.STA_IF)
-wlan.active(True)
-wlan.connect(ssid, password)
+    # Wait for connection
+    while not wlan.isconnected():
+        time.sleep(1)
+        print("Connecting...")
 
-while not wlan.isconnected():
-    pass  
+    print("Connected to Wi-Fi!")
+    print("IP Address:", wlan.ifconfig()[0])
 
-print("Connected to WiFi:", wlan.ifconfig()) 
-    
